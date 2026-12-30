@@ -29,6 +29,15 @@ public struct Settings: Codable, Equatable, Sendable {
   public var presetID: String? = nil
   var orbitReplay: OrbitDeck?
   public init() {}
+
+  // Keep the core's live simulation defaults independent of the app's first run.
+  static var appDefaults: Settings {
+    var settings = Settings()
+    settings.mode = .cinematic
+    settings.scenes = .choreography
+    return settings
+  }
+
   public mutating func sanitize() {
     if ![0.5, 1, 2].contains(speed) { speed = 1 }
     trailSeconds = trailSeconds.isFinite ? min(25, max(8, trailSeconds)) : 18
@@ -38,7 +47,7 @@ public struct Settings: Codable, Equatable, Sendable {
   public static func load(_ defaults: UserDefaults) -> Settings {
     guard let data = defaults.data(forKey: "configuration"),
       var s = try? JSONDecoder().decode(Self.self, from: data)
-    else { return Settings() }
+    else { return .appDefaults }
     s.sanitize()
     return s
   }

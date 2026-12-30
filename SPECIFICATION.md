@@ -47,7 +47,7 @@ Do not show text, logos, clocks, equations, legends, FPS, or controls by default
 
 ## 4. Two complete visual modes
 
-### Gravity Fabric, the default
+### Gravity Fabric
 
 Place stars and trails above a fine perspective grid with smoothly changing depressions. Motion and field must form one scene, not separate widgets.
 
@@ -61,6 +61,8 @@ Place stars and trails above a fine perspective grid with smoothly changing depr
 This is an artistic depiction of Newtonian potential, not general relativity. Grid deformation does not affect physics; do not invent gravitational waves.
 
 ### Cinematic
+
+Use Cinematic with Choreography on first launch and Reset. Keep saved visual and scene preferences when updating.
 
 Use the same stars and physics without the grid: clean dark space, expressive trails, and light. This is a finished composition, not a debug mode.
 

@@ -1,6 +1,6 @@
 # ThreeBody
 
-A native macOS screensaver with three stars, live Newtonian dynamics, 50 optional precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
+A native macOS screensaver with three stars, live Newtonian dynamics, 50 precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
 
 ![Gravity Fabric](docs/media/gravity-fabric.png)
 
@@ -40,7 +40,7 @@ The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Meta
 
 ## Choreography
 
-Choose **Scenes → Choreography** in the preview or screen saver settings. Three stars draw one of 50 handpicked paths, from the wings of Dragonfly to the seven petals of Dahlia. A faint line remains as their colored trails fade. After two full periods the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
+The first launch and **Reset** select **Cinematic** and **Scenes → Choreography**. Existing preferences are preserved. Each orbit uses one of five palettes. When two stars pass close together, their halos brighten. Three stars draw one of 50 handpicked paths, from the wings of Dragonfly to the seven petals of Dahlia. A faint line remains as their colored trails fade. After two full periods the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
 
 Each random round shows all 50 once. The next round starts with a different orbit from the last one shown. With **Randomize each start** enabled, the preview app and full screen saver remember their progress separately across launches. System Settings previews have a temporary queue. Turn randomization off for a repeatable sequence. JSON exports include the current orbit, its phase seed and the remaining choices.
 

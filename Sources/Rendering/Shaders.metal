@@ -5,8 +5,8 @@ struct Uniforms {
     float4 camera; // center x, center z, opacity, fabric
     float4 style; // glow, grid, time, choreography
     float4 bodies[3];
+    float4 palette[3];
 };
-constant float3 palette[3] = {float3(.20,.72,1.0), float3(1.0,.25,.43), float3(1.0,.65,.25)};
 struct Out { float4 position [[position]]; float2 uv; float3 color; float alpha; float2 world; };
 float2 project(float3 p, constant Uniforms &u) {
     p.x -= u.camera.x; p.z -= u.camera.y;
@@ -35,11 +35,11 @@ vertex Out gridVertex(uint id [[vertex_id]], constant Uniforms &u [[buffer(0)]])
     uint cell = id/6, corner = id%6;
     constexpr uint2 offsets[6] = {uint2(0,0),uint2(1,0),uint2(0,1),uint2(1,0),uint2(1,1),uint2(0,1)};
     float2 w = (float2(uint2(cell%n,cell/n)+offsets[corner])/float(n)-.5) * u.viewport.w*4.8;
-    float potential=0; float3 tint=0; float total=0;
+    float potential=0; float3 tint=0;
     for(uint j=0;j<3;j++) {
         float r2=dot(w-u.bodies[j].xy,w-u.bodies[j].xy);
         potential += .18*u.bodies[j].z*rsqrt(r2+.04);
-        float weight=exp(-r2*.5); tint += palette[j]*weight; total+=weight;
+        float weight=exp(-r2*.5); tint += u.palette[j].rgb*weight;
     }
     float height=-.30-1.3*(1-exp(-potential*.85));
     Out o; o.position=float4(project(float3(w.x,height,w.y),u),.5,1);
@@ -57,7 +57,7 @@ fragment float4 gridFragment(Out in [[stage_in]], constant Uniforms &u [[buffer(
     float intensity=line*alias*fade*edge*horizon*u.style.y*u.camera.z*.045;
     return float4(in.color*intensity,1);
 }
-struct TrailVertex { float4 point; float4 tangent; float4 color; };
+struct TrailVertex { float4 point; float4 tangent; };
 vertex Out trailVertex(uint id [[vertex_id]], const device TrailVertex *v [[buffer(1)]], constant Uniforms &u [[buffer(0)]]) {
     TrailVertex a=v[id];
     float2 p=project(float3(a.point.x,.42,a.point.y),u);
@@ -67,7 +67,16 @@ vertex Out trailVertex(uint id [[vertex_id]], const device TrailVertex *v [[buff
     float width=mix(.35,1.45,sqrt(a.point.w))*max(.65,u.viewport.y/1080.0);
     if (u.style.w > .5) width = max(1.15, width * 1.25);
     Out o; o.position=float4(p+normal*a.point.z*width*2/u.viewport.xy,0,1);
-    o.uv=float2(a.point.z,0); o.color=a.color.xyz; o.alpha=a.point.w; return o;
+    o.uv=float2(a.point.z,0); o.alpha=a.point.w;
+    uint slot=uint(a.tangent.z);
+    if (slot == 0) {
+        // A cool, lightly tinted contour underneath the brighter moving trails.
+        float t=smoothstep(-1.5,1.5,a.point.x + .45*a.point.y);
+        o.color=mix(float3(.17,.26,.46),mix(u.palette[0].rgb,u.palette[1].rgb,t),.24);
+    } else {
+        o.color=u.palette[slot-1].rgb;
+    }
+    return o;
 }
 fragment float4 trailFragment(Out in [[stage_in]], constant Uniforms &u [[buffer(0)]]) {
     float aa=1-smoothstep(.2,1,abs(in.uv.x));
@@ -79,15 +88,23 @@ vertex Out starVertex(uint id [[vertex_id]], uint instance [[instance_id]], cons
     float2 p=project(float3(u.bodies[instance].x,.42,u.bodies[instance].y),u);
     float size=90*max(.45,u.viewport.y/1080.0);
     if (u.style.w > .5) size *= 1.25;
-    Out o; o.position=float4(p+uv*size*2/u.viewport.xy,0,1); o.uv=uv; o.color=palette[instance]; o.alpha=float(instance); return o;
+    // Use each star's own closest companion, in simulation units independent of zoom.
+    float2 center=u.bodies[instance].xy;
+    float nearDistance=min(distance(center,u.bodies[(instance+1)%3].xy),
+                           distance(center,u.bodies[(instance+2)%3].xy));
+    Out o; o.position=float4(p+uv*size*2/u.viewport.xy,0,1);
+    o.uv=uv; o.color=u.palette[instance].rgb;
+    o.alpha=1-smoothstep(.32,1.28,nearDistance);
+    return o;
 }
 fragment float4 starFragment(Out in [[stage_in]], constant Uniforms &u [[buffer(0)]]) {
     float r=length(in.uv);
     float core=exp(-r*r/0.0012);
-    float corona=exp(-r*37)*1.3;
-    float halo=exp(-r*7.5)*.08*(1-smoothstep(.7,1.,r));
+    float corona=exp(-r*26)*1.28;
+    float halo=exp(-r*5.5)*.135*(1-smoothstep(.65,1.,r));
     float rays=exp(-abs(in.uv.x)*230)*exp(-abs(in.uv.y)*26)+exp(-abs(in.uv.y)*230)*exp(-abs(in.uv.x)*26);
-    float3 col=mix(in.color,float3(1),.5)*core*4.8 + in.color*(corona+halo+rays*.055)*u.style.x;
+    float glow=corona*(1+.28*in.alpha)+halo*(1+.85*in.alpha)+rays*.055;
+    float3 col=mix(in.color,float3(1),.5)*core*4.8 + in.color*glow*u.style.x;
     return float4(col*u.camera.z,1);
 }
 fragment float4 bloomHorizontal(Out in [[stage_in]], texture2d<float> source [[texture(0)]]) {

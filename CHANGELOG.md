@@ -4,6 +4,7 @@ Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labe
 
 ## [0.2.0] - 2026-12-30
 
+- Default to Cinematic and Choreography on first launch and Reset. Add five replayable palettes, brighter contours, soft close-pass lighting and a slow zoom.
 - Add Choreography with 50 precomputed orbits, progressive drawing and a shuffle that remembers the remaining orbits.
 - Support seeded starting phases, JSON replay and `--preset dragonfly`. Keep the existing live preset sequence.
 - Bundle the orbits and attribution with the preview and saver. Verify both during package checks.

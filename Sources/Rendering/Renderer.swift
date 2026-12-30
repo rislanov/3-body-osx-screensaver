@@ -2,6 +2,28 @@ import AppKit
 import IOKit.ps
 import MetalKit
 
+// Linear RGB. Each field matches one float4 in the Metal uniform block.
+private struct Palette {
+  let first, second, third: SIMD4<Float>
+
+  static let options = [
+    Palette(
+      first: SIMD4(0.13, 0.64, 1, 1), second: SIMD4(1, 0.16, 0.35, 1),
+      third: SIMD4(1, 0.61, 0.16, 1)),
+    Palette(
+      first: SIMD4(0.05, 0.94, 0.69, 1), second: SIMD4(0.49, 0.25, 1, 1),
+      third: SIMD4(0.50, 0.83, 1, 1)),
+    Palette(
+      first: SIMD4(0.34, 0.38, 1, 1), second: SIMD4(1, 0.22, 0.14, 1),
+      third: SIMD4(1, 0.76, 0.32, 1)),
+    Palette(
+      first: SIMD4(0.04, 0.76, 1, 1), second: SIMD4(0.92, 0.20, 0.78, 1),
+      third: SIMD4(1, 0.52, 0.34, 1)),
+    Palette(
+      first: SIMD4(0.14, 0.45, 1, 1), second: SIMD4(0.12, 1, 0.63, 1),
+      third: SIMD4(1, 0.72, 0.20, 1)),
+  ]
+}
 private struct GPUUniforms {
   var viewport: SIMD4<Float>
   var camera: SIMD4<Float>
@@ -9,11 +31,11 @@ private struct GPUUniforms {
   var a: SIMD4<Float>
   var b: SIMD4<Float>
   var c: SIMD4<Float>
+  var palette: Palette
 }
 private struct GPUVertex {
   var point: SIMD4<Float>
-  var tangent: SIMD4<Float>
-  var color: SIMD4<Float>
+  var tangent: SIMD4<Float>  // xy tangent point, z is 0 for the guide or 1…3 for a star
 }
 enum RenderError: Error { case unavailable(String) }
 final class Renderer: NSObject, MTKViewDelegate {
@@ -57,10 +79,8 @@ final class Renderer: NSObject, MTKViewDelegate {
     }
     return batteryPower
   }
-  private static let colors: [SIMD4<Float>] = [
-    SIMD4(0.20, 0.72, 1, 1), SIMD4(1, 0.25, 0.43, 1), SIMD4(1, 0.65, 0.25, 1),
-  ]
   init(scene: Scene, bundle: Bundle) throws {
+    assert(MemoryLayout<GPUUniforms>.stride == 9 * 16 && MemoryLayout<GPUVertex>.stride == 2 * 16)
     guard let d = MTLCreateSystemDefaultDevice(), let q = d.makeCommandQueue() else {
       throw RenderError.unavailable("Metal is unavailable")
     }
@@ -164,7 +184,7 @@ final class Renderer: NSObject, MTKViewDelegate {
   }
   private func uniforms(width: Int, height: Int) -> GPUUniforms {
     let aspect = Double(width) / Double(height)
-    let scale = scene.orbit?.scale(aspect: aspect, mode: scene.settings.mode) ?? scene.cameraScale
+    let scale = scene.viewScale(aspect: aspect)
     let p = scene.positions
     let b = p.enumerated().map {
       SIMD4<Float>(
@@ -179,7 +199,8 @@ final class Renderer: NSObject, MTKViewDelegate {
       style: SIMD4(
         Float(scene.settings.glow), Float(scene.settings.grid), Float(scene.simulationTime),
         scene.orbit == nil ? 0 : 1),
-      a: b[0], b: b[1], c: b[2])
+      a: b[0], b: b[1], c: b[2],
+      palette: Palette.options[Int(scene.paletteSeed % UInt64(Palette.options.count))])
   }
   // Immutable closed triangle strip. All three stars share this path.
   private func drawGuide(_ orbit: Orbit, on encoder: MTLRenderCommandEncoder) {
@@ -195,9 +216,8 @@ final class Renderer: NSObject, MTKViewDelegate {
         let q = p + (orbit.points[(i + 1) % n] - orbit.points[(i + n - 1) % n])
         for j in 0...1 {
           vertices[2 * i + j] = GPUVertex(
-            point: SIMD4(Float(p.x), Float(p.y), j == 0 ? -1 : 1, 0.22),
-            tangent: SIMD4(Float(q.x), Float(q.y), 0, 0),
-            color: SIMD4(0.24, 0.38, 0.62, 1))
+            point: SIMD4(Float(p.x), Float(p.y), j == 0 ? -1 : 1, 0.30),
+            tangent: SIMD4(Float(q.x), Float(q.y), 0, 0))
         }
       }
       guide = buffer
@@ -231,7 +251,7 @@ final class Renderer: NSObject, MTKViewDelegate {
           let age = Float(max(0, min(1, 1 - (scene.simulationTime - samples[index].time) / duration)))
           pointer[count] = GPUVertex(
             point: SIMD4(Float(p.x), Float(p.y), side, age),
-            tangent: SIMD4(Float(tangent.x), Float(tangent.y), 0, 0), color: Self.colors[body])
+            tangent: SIMD4(Float(tangent.x), Float(tangent.y), Float(body + 1), 0))
           count += 1
         }
       }

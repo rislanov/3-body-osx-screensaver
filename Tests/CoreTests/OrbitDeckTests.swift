@@ -13,6 +13,46 @@ final class OrbitDeckTests: XCTestCase {
     for _ in 0..<12 { scene.advance(seconds: 0.25) }
   }
 
+  func testAppDefaultsRespectSavedPreferences() throws {
+    let suite = "ThreeBodyTest-" + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let fresh = Settings.load(defaults)
+    XCTAssertEqual(fresh.mode, .cinematic)
+    XCTAssertEqual(fresh.scenes, .choreography)
+    XCTAssertTrue(Scene.launch(settings: fresh).orbit != nil)
+    var saved = fresh
+    saved.mode = .fabric
+    saved.scenes = .auto
+    saved.save(defaults)
+    XCTAssertEqual(Settings.load(defaults), saved)
+    defaults.set(Data("{}".utf8), forKey: "configuration")
+    XCTAssertEqual(Settings.load(defaults), fresh)
+  }
+
+  func testPaletteAndZoomFollowTheActiveEpisode() throws {
+    let scene = Scene(settings: settings, seed: 42)
+    let palette = scene.paletteSeed
+    let base = scene.viewScale(aspect: 1.6)
+    for _ in 0..<60 { scene.advance(seconds: 0.25) }
+    XCTAssertEqual(scene.viewScale(aspect: 1.6), base * 1.02, accuracy: 1e-10)
+    for _ in 0..<120 { scene.advance(seconds: 0.25) }
+    XCTAssertEqual(scene.viewScale(aspect: 1.6), base * 0.98, accuracy: 1e-10)
+    scene.restart()
+    XCTAssertEqual(scene.viewScale(aspect: 1.6), base)
+    XCTAssertEqual(scene.paletteSeed, palette)
+    var changed = settings
+    changed.seed = 77
+    scene.apply(changed)
+    scene.advance(seconds: 0.25)
+    XCTAssertEqual(scene.paletteSeed, palette)
+    finishFade(scene)
+    XCTAssertNotEqual(scene.paletteSeed, palette)
+    XCTAssertEqual(Scene.launch(settings: scene.replaySettings).paletteSeed, scene.paletteSeed)
+    let live = Scene()
+    XCTAssertEqual(live.viewScale(aspect: 1.6), live.cameraScale)
+  }
+
   func testAllOrbitsAndFraming() {
     XCTAssertEqual(Orbit.catalog.count, 50)
     XCTAssertEqual(Set(Orbit.ids).count, 50)
@@ -32,6 +72,8 @@ final class OrbitDeckTests: XCTestCase {
             let y = (abs(p[0].y) + 0.035) * factor * (mode == .fabric ? 0.74 : 0.98)
               + (mode == .fabric ? 0.08 : 0.03)
             XCTAssertLessThan(max(x, y), 0.86, orbit.entry.id)
+            // Conservative bound at the closest point of the zoom cycle.
+            XCTAssertLessThan(max(x, y) / 0.98, 0.87, orbit.entry.id)
           }
         }
       }
@@ -71,6 +113,7 @@ final class OrbitDeckTests: XCTestCase {
     for _ in 0..<60 {
       XCTAssertEqual(scene.title, replay.title)
       XCTAssertEqual(scene.positions, replay.positions)
+      XCTAssertEqual(scene.paletteSeed, replay.paletteSeed)
       scene.next()
       replay.next()
       finishFade(scene)

@@ -40,6 +40,14 @@ public final class Scene {
   private var deck: OrbitDeck?
   private var orbitTime = 0.0
   private var orbitStart = 0.0
+  private(set) var paletteSeed: UInt64 = 0
+  // Vary the framing by at most 2% over a minute, independent of playback speed.
+  func viewScale(aspect: Double) -> Double {
+    guard let orbit else { return cameraScale }
+    return orbit.scale(aspect: aspect, mode: settings.mode)
+      * (1 + 0.02 * sin(episodeTime * (2 * .pi / 60)))
+  }
+
   public var simulationTime: Double { orbit == nil ? physics.time : orbitTime }
   public var title: String { orbit?.entry.title ?? Preset.catalog[presetIndex].title }
   public private(set) var trails = TrailBuffer()
@@ -115,6 +123,9 @@ public final class Scene {
     episodeSeed = random
     random = nextRandom
     orbit = chooseOrbit(restarting: restarting)
+    // Change colors only at the dark midpoint. Mix the replay seed independently
+    // so choosing a palette never consumes an orbit draw.
+    paletteSeed = orbit == nil ? 0 : (episodeSeed &* 0x9E37_79B9_7F4A_7C15) >> 32
     let fraction = Double(random >> 32) / Double(UInt32.max)
     trails = TrailBuffer()
     tick = 0

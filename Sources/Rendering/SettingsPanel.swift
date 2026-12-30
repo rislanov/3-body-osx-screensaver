@@ -99,8 +99,8 @@ final class SettingsPanel: NSObject {
     orbitCredit.isHidden = value.scenes != .choreography
   }
   @objc private func update() {
-    value.mode = VisualMode(rawValue: mode.titleOfSelectedItem ?? "") ?? .fabric
-    let selection = SceneMode(rawValue: scenes.titleOfSelectedItem ?? "") ?? .auto
+    value.mode = VisualMode(rawValue: mode.titleOfSelectedItem ?? "") ?? value.mode
+    let selection = SceneMode(rawValue: scenes.titleOfSelectedItem ?? "") ?? value.scenes
     if selection != value.scenes || (randomStart.state == .on && value.randomizeStart == false)
       || UInt64(seed.stringValue) != value.seed {
       value.orbitReplay = nil
@@ -119,7 +119,7 @@ final class SettingsPanel: NSObject {
     changed(value, false)
   }
   @objc private func reset() {
-    value = Settings()
+    value = .appDefaults
     sync()
     changed(value, false)
   }
