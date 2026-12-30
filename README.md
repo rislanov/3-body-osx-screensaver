@@ -44,7 +44,14 @@ The first launch and **Reset** select **Cinematic** and **Scenes → Choreograph
 
 Each random round shows all 50 once. The next round starts with a different orbit from the last one shown. With **Randomize each start** enabled, the preview app and full screen saver remember their progress separately across launches. System Settings previews have a temporary queue. Turn randomization off for a repeatable sequence. JSON exports include the current orbit, its phase seed and the remaining choices.
 
-The paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). The [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) data was integrated, rotated and resampled for offline playback. See [all 50 orbits and original sources](Resources/Orbits.txt). Auto, Chaotic and Figure Eight continue to use live physics.
+## Scientific Background & Credits
+
+In a three-body choreography, three equal masses follow the same closed path, each a third of a period behind the next. Together they trace the entire curve in one third of a period. ThreeBody plays these paths from precomputed samples. Auto, Chaotic and Figure Eight use live Newtonian simulations.
+
+Thank you to **Milovan Šuvakov** for making the [Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/) and its [data and tools on GitHub](https://github.com/suvakov/three-body-catalogue) publicly available. His paper, [*A catalogue of over a million periodic orbits of the planar three-body problem*](https://arxiv.org/abs/2612.44942), describes the research behind the catalogue.
+
+- **Orbit data** © 2026 Milovan Šuvakov, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 50 sets of initial conditions, integrated the trajectories, rotated the curves and resampled them for offline playback. [Orbit credits](Resources/Orbits.txt) match each display name to its catalogue ID and list earlier publications where applicable.
+- **Numerical solver** adapted from Šuvakov’s `data/check_orbit.py` under the [MIT License](https://opensource.org/license/mit). The offline generator `script/make_orbits.py` retains the original copyright and license notice.
 
 ## Controls and settings
 
