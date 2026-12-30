@@ -4,9 +4,9 @@ Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labe
 
 ## [0.2.0] - 2026-12-30
 
-- Add Choreography with the precomputed Dragonfly orbit, a faint guide and continuous playback in both visual modes.
+- Add Choreography with 50 precomputed orbits, progressive drawing and a shuffle that remembers the remaining orbits.
 - Support seeded starting phases, JSON replay and `--preset dragonfly`. Keep the existing live preset sequence.
-- Bundle the orbit and attribution with the preview and saver. Verify both during package checks.
+- Bundle the orbits and attribution with the preview and saver. Verify both during package checks.
 
 ## [0.1.3] - 2026-11-10
 

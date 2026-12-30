@@ -6,22 +6,23 @@ final class DragonflyTests: XCTestCase {
   private func settings(speed: Double = 1, trail: Double = 18) -> Settings {
     var s = Settings()
     s.scenes = .choreography
+    s.orbitReplay = OrbitDeck(startingWith: "dragonfly")
     s.speed = speed
     s.trailSeconds = trail
     return s
   }
 
   func testOrbitIdentityAndSeam() throws {
-    let orbit = try XCTUnwrap(Dragonfly.shared)
-    XCTAssertNil(Dragonfly(data: Data(count: Dragonfly.count * 8)))
-    XCTAssertNil(Dragonfly(data: Data()))
-    let period = Dragonfly.period
+    let orbit = try XCTUnwrap(Orbit.catalog.first { $0.entry.id == "dragonfly" })
+    XCTAssertNil(Orbit(entry: orbit.entry, data: Data(count: Orbit.count * 8)))
+    XCTAssertNil(Orbit(entry: orbit.entry, data: Data()))
+    let period = orbit.period
     let start = orbit.positions(at: 0)
     XCTAssertEqual(start[0].length, 0.0562066094, accuracy: 1e-7)
     XCTAssertEqual(start[1].length, 1.998961058, accuracy: 1e-6)
     var closest = Double.infinity
-    for j in 0..<(Dragonfly.count * 4) {
-      let t = Double(j) * period / Double(Dragonfly.count * 4)
+    for j in 0..<(Orbit.count * 4) {
+      let t = Double(j) * period / Double(Orbit.count * 4)
       let p = orbit.positions(at: t)
       closest = min(closest, (p[0] - p[1]).length)
       XCTAssertLessThan((p[0] + p[1] + p[2]).length, 1e-6)
@@ -46,11 +47,11 @@ final class DragonflyTests: XCTestCase {
 
     // At this seed one star crosses the end of the shared point buffer.
     for _ in 0..<1200 { scene.advance(seconds: 1 / 30) }
-    let n = Dragonfly.count
+    let n = Orbit.count
     let drawn = scene.guideSegments.flatMap { $0 }
     XCTAssertEqual(scene.guideSegments.count, 4)
     XCTAssertEqual(Set(drawn).count, drawn.count)
-    let spacing = Dragonfly.period / Double(n)
+    let spacing = scene.orbit!.period / Double(n)
     let first = Int(ceil(start / spacing))
     let last = Int(floor(scene.simulationTime / spacing))
     let expected = (0..<3).flatMap { body in
@@ -72,12 +73,12 @@ final class DragonflyTests: XCTestCase {
       let b = Scene(settings: s)
       let start = a.positions
       let generation = a.generation
-      let duration = Dragonfly.period / (speed * Scene.unitsPerSecond)
+      let duration = a.orbit!.period / (speed * Scene.unitsPerSecond)
       for (scene, fps) in [(a, 30), (b, 60)] {
         let count = Int(duration * Double(fps))
         for _ in 0..<count { scene.advance(seconds: 1 / Double(fps)) }
         scene.advance(seconds: duration - Double(count) / Double(fps))
-        XCTAssertEqual(scene.guideSegments, [0..<Dragonfly.count])
+        XCTAssertEqual(scene.guideSegments, [0..<Orbit.count])
         XCTAssertEqual(scene.generation, generation)
         XCTAssertFalse(scene.isTransitioning)
         XCTAssertEqual(scene.opacity, 1)

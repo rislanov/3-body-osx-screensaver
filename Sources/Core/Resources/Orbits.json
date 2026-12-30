@@ -1,0 +1,352 @@
+[
+  {
+    "id": "dragonfly",
+    "title": "Dragonfly",
+    "source": "20.3934p1-D1c-30-2",
+    "period": 44.53650160837326,
+    "digest": "f80b2d2dc59e8b2a62c7b897aaf41bf5c28561aa33bba9960a97e3ca3842a8d1"
+  },
+  {
+    "id": "infinity",
+    "title": "Infinity",
+    "source": "4.4p1-D2c-6",
+    "period": 9.237681250724549,
+    "digest": "aea357e63303d22a5f3bbd2d595e24bdf73b032e3779a592fd1d9efe5ecd7017"
+  },
+  {
+    "id": "heart",
+    "title": "Heart",
+    "source": "0p1-D1c-6",
+    "period": 14.857436660808045,
+    "digest": "7eafc5cf2c84a3661edfe79416a47ef417e03126bd861e4798e4fbbde4483458"
+  },
+  {
+    "id": "ram",
+    "title": "Ram",
+    "source": "4.4p1-D1c-6",
+    "period": 20.93150247966235,
+    "digest": "1af1030198408c3d70bc032db9b23668b1502d808919555cbd7efab3dfe8f20d"
+  },
+  {
+    "id": "comet",
+    "title": "Comet",
+    "source": "12.633p1-D1c-18",
+    "period": 26.39097761405938,
+    "digest": "8edeef9b0777745e882e5bd4122a7d95a9b817fcd2d2871f6abcb23f89206a6d"
+  },
+  {
+    "id": "clover",
+    "title": "Clover",
+    "source": "4.4p2-D1c-30",
+    "period": 63.747167950574024,
+    "digest": "65390d57b82c721e5b0bff0555c23a9971b4ca0e4ca4d076dd7c10dab65aae10"
+  },
+  {
+    "id": "star-knot",
+    "title": "Star Knot",
+    "source": "4.4p4-D4c-24",
+    "period": 35.11349683732009,
+    "digest": "2b52fdc2997dabdac39d71b58671310dfc95671023255e2baddac7751549ed29"
+  },
+  {
+    "id": "lantern",
+    "title": "Lantern",
+    "source": "0p1-D1c-12",
+    "period": 36.21514171807743,
+    "digest": "78369298e79f65ae538cfd4914890e4ca8c50b4317e59ba59e163f9e1d3960e5"
+  },
+  {
+    "id": "hourglass",
+    "title": "Hourglass",
+    "source": "0p1-D2c-12",
+    "period": 36.64999498239435,
+    "digest": "ae512004797d7f8427f1ff84433b1c7671f9db5a8f55836f7d8c2c777e84f0b6"
+  },
+  {
+    "id": "lyre",
+    "title": "Lyre",
+    "source": "0p1-D1c-18-1",
+    "period": 37.01571790067492,
+    "digest": "d77d80f554bdfb8b02b0fddb0ef5d3759eb011c2369e3d7cad7eacc7ba4316fd"
+  },
+  {
+    "id": "quatrefoil",
+    "title": "Quatrefoil",
+    "source": "0p1-D4c-24",
+    "period": 37.33732437132386,
+    "digest": "d84a6fa7dcd57a205b8136b0e3488b5a2d5254c73cd579fdcfb12bac54ece4a2"
+  },
+  {
+    "id": "crown",
+    "title": "Crown",
+    "source": "0p1-D1c-12-1",
+    "period": 37.51818764406165,
+    "digest": "7b392888d391419b8141be60ad82ca57db43e53a127ab41c2c30d018b1c805b4"
+  },
+  {
+    "id": "lion",
+    "title": "Lion",
+    "source": "0p1-D1c-18-2",
+    "period": 38.51812429217408,
+    "digest": "a42dfdab46d57904209e3140458d2f549951c40e5d58659f66cad0f631294fd7"
+  },
+  {
+    "id": "lotus",
+    "title": "Lotus",
+    "source": "4.4p1-D1c-18",
+    "period": 42.465826349605734,
+    "digest": "97b62c4d399dc376ab959b1f96eabe14944431dd18538fc11de6cc4c25b68ea4"
+  },
+  {
+    "id": "whirlpool",
+    "title": "Whirlpool",
+    "source": "4.4p1-C1c-12-2",
+    "period": 43.18517559314134,
+    "digest": "db8ffac7dd7032d80c5535ffb5b52b56a2d8bef6273dbd7d007805d332f308f8"
+  },
+  {
+    "id": "chalice",
+    "title": "Chalice",
+    "source": "4.4p1-D1c-18-1",
+    "period": 43.541020297005495,
+    "digest": "0f6d25ac2060219598b4976d91260989f721e1d8f2b367f6eb8a7022f15180ad"
+  },
+  {
+    "id": "moth",
+    "title": "Moth",
+    "source": "20.3814p1-D1c-30",
+    "period": 47.31119441307533,
+    "digest": "9f8b9d3b0c9415d48b618dbbdfa39c5422e18e79f732be28b8878ec4d3cf075e"
+  },
+  {
+    "id": "trinity",
+    "title": "Trinity",
+    "source": "4.4p1-D1c-30",
+    "period": 43.706202748771446,
+    "digest": "89837100b8f0a7435970bb19e757ff8a8f896a24ecf9ce3204c9803d0d03093f"
+  },
+  {
+    "id": "starfish",
+    "title": "Starfish",
+    "source": "4.4p5-D5c-30",
+    "period": 44.84251796768545,
+    "digest": "c92c3a5c2b74c9a724ac6451aaabfdec68b20bd6484a3b67a638ffe2e658d121"
+  },
+  {
+    "id": "shuttle",
+    "title": "Shuttle",
+    "source": "20.3858p1-D1c-30-1",
+    "period": 45.38826693673515,
+    "digest": "83a41fc41da200d9d9bb67cd2154a8440f2f10d132b9cbc63f68aef52c1d065c"
+  },
+  {
+    "id": "rabbit",
+    "title": "Rabbit",
+    "source": "8.72p2-D1c-24",
+    "period": 45.95963013603928,
+    "digest": "632d0c1b886f4ee20842615247ad5b4c1940209d9ecec3f36cc8eccb2c062140"
+  },
+  {
+    "id": "iris",
+    "title": "Iris",
+    "source": "4.4p5-D2c-30",
+    "period": 46.012531813979415,
+    "digest": "747789a25288c586ba1c6953a60af631003f8527b0c082336c37f9919b16aa33"
+  },
+  {
+    "id": "compass",
+    "title": "Compass",
+    "source": "4.4p5-D2c-30-1",
+    "period": 46.01569765763606,
+    "digest": "65e98a24ec35ed697bcc2cdb145c6e009c2aa47696b65808ccd6eb424634a235"
+  },
+  {
+    "id": "bow-tie",
+    "title": "Bow Tie",
+    "source": "4.4p5-D2c-30-2",
+    "period": 46.06386336812124,
+    "digest": "7287a80e251d8643a07fcb53e14b3417d12166078afc922d84b078c7346b81c4"
+  },
+  {
+    "id": "scissors",
+    "title": "Scissors",
+    "source": "12.633p1-D1c-18-1",
+    "period": 48.460203915328044,
+    "digest": "555a44cff270d2256834f1ef6eb0462f9e11ab800954c3f45088153004164b17"
+  },
+  {
+    "id": "mask",
+    "title": "Mask",
+    "source": "8.72p1-D1c-12-2",
+    "period": 48.65375325727504,
+    "digest": "3b60520313a5e31a2d9f7730e2ae4e0a976524b18648d80d025835b92a0e0c70"
+  },
+  {
+    "id": "trillium",
+    "title": "Trillium",
+    "source": "0p1-D1c-6-4",
+    "period": 48.733668487585284,
+    "digest": "f67e7cb74e05e06190c75f0d6113c1bf6b670d9dda16489e7f3fa781181fdffb"
+  },
+  {
+    "id": "orchid",
+    "title": "Orchid",
+    "source": "20.2209p1-C1c-30",
+    "period": 49.16421353015707,
+    "digest": "a92bcb133bec20a7aac10bc708989232a6eae6201d7062300e55a8ce86f0d9b7"
+  },
+  {
+    "id": "trefoil",
+    "title": "Trefoil",
+    "source": "8.72p1-D1c-12-6",
+    "period": 49.85240885757995,
+    "digest": "00813301d5932f972be3da73b6565e65382f9d73978efeee10c8cc344492ca94"
+  },
+  {
+    "id": "spindle",
+    "title": "Spindle",
+    "source": "12.407p2-D2c-36",
+    "period": 49.980925785525,
+    "digest": "f35851803f273d785823726bfa6168b5760edc71d95ff14fb3a49b10d676d003"
+  },
+  {
+    "id": "eclipse",
+    "title": "Eclipse",
+    "source": "0p1-D2c-12-2",
+    "period": 50.86721864791754,
+    "digest": "699f2ce6bd6231165127549e6ca274ee5471b5cb12d859b6d24682cec3e851ea"
+  },
+  {
+    "id": "wild-rose",
+    "title": "Wild Rose",
+    "source": "0p1-D5c-30",
+    "period": 51.95345386285762,
+    "digest": "dfb097d7e356a3e03173267fa8b6e6c5ed1b932359a1fab24798d4eeeb70ef1d"
+  },
+  {
+    "id": "tumble",
+    "title": "Tumble",
+    "source": "24.914p1-C2c-36",
+    "period": 53.132713353347924,
+    "digest": "1630015dee87ce6558aa89000e863b113c0e6e4b9da50c6819240663274697ff"
+  },
+  {
+    "id": "arrow",
+    "title": "Arrow",
+    "source": "24.962p1-D1c-36-2",
+    "period": 53.601326860400555,
+    "digest": "ddb2345947336920e5022b8bfeb624bb3a6944727e0218609f180a919c9f4006"
+  },
+  {
+    "id": "heron",
+    "title": "Heron",
+    "source": "24.850p1-D1c-36",
+    "period": 55.77653070906552,
+    "digest": "1215e193eb8ef32346a09862528532a8df2b792b823aa42d9b67178c7a1c942d"
+  },
+  {
+    "id": "pendant",
+    "title": "Pendant",
+    "source": "12.407p1-D1c-24-3",
+    "period": 56.47001580832337,
+    "digest": "4a0bf934484839595a722eb2d3dc39bd6f90badbcca99785692047a9a3bf8a82"
+  },
+  {
+    "id": "cathedral",
+    "title": "Cathedral",
+    "source": "0p1-D1c-24-4",
+    "period": 57.75712013039695,
+    "digest": "3333bd4881c611247f2bfda70bc5ff25adc928cd28774995f22ce5bac51cc779"
+  },
+  {
+    "id": "water-lily",
+    "title": "Water Lily",
+    "source": "0p1-D1c-24-8",
+    "period": 59.01862998654467,
+    "digest": "626b919da2664bcc2b93427c6ff9826204b58d08dbf57b7f4d719c543a3fb2c7"
+  },
+  {
+    "id": "gale",
+    "title": "Gale",
+    "source": "28.806p1-C1c-42",
+    "period": 59.96128465280258,
+    "digest": "0ffea8fd9d9f342d82e0d2e825a4f9bb2be1682a9768fa2b66f46c6b39f8df9e"
+  },
+  {
+    "id": "seven-sisters",
+    "title": "Seven Sisters",
+    "source": "0p1-D7c-42",
+    "period": 60.516920879528456,
+    "digest": "6429dba17dfbe317e20948060a2884d32cbdbfff6b72faca2509cd57aa426805"
+  },
+  {
+    "id": "harp",
+    "title": "Harp",
+    "source": "28.1365p1-D2c-42",
+    "period": 60.88579401365109,
+    "digest": "62f56c86e072834f08b05a3b3f8c882ba5b45bcde9b5bb42a3cc72255e263c07"
+  },
+  {
+    "id": "lens",
+    "title": "Lens",
+    "source": "4.4p2-D2c-24-1",
+    "period": 62.63278427608343,
+    "digest": "e6f027b672a62c795f2ff8773f420898b4c23387640408cc44609cd051f2861a"
+  },
+  {
+    "id": "canopy",
+    "title": "Canopy",
+    "source": "4.4p2-D1c-18",
+    "period": 62.882171431843396,
+    "digest": "e299c21a7d570cf01a2e69dbf7c5e9ce0fa6817c193bf36f6b6f7166fce980eb"
+  },
+  {
+    "id": "dahlia",
+    "title": "Dahlia",
+    "source": "4.4p7-D7c-42",
+    "period": 63.74898724909779,
+    "digest": "97c55a56c01c6212e3d85e07807cd649e6d84debdf83c3031390d16ffc2d132a"
+  },
+  {
+    "id": "spiral",
+    "title": "Spiral",
+    "source": "4.4p1-C1c-30-6",
+    "period": 63.85166508299598,
+    "digest": "63d48010d859397af04afc0b0171f294b6df07350b51dacdb2d0584f58dfaa59"
+  },
+  {
+    "id": "silk",
+    "title": "Silk",
+    "source": "4.4p7-D1c-42-2",
+    "period": 64.65173227509725,
+    "digest": "19f265f1031284cecd8f585ce8c5a599acad7297bf45732f3fcdabd883b56b81"
+  },
+  {
+    "id": "heartwood",
+    "title": "Heartwood",
+    "source": "4.4p1-D1c-36-1",
+    "period": 66.09650125907659,
+    "digest": "e12e5e6f164cc0047ce97a1a5247d338b519b2859f9334f8d9b48af522b472fc"
+  },
+  {
+    "id": "halo",
+    "title": "Halo",
+    "source": "0p1-D1c-6-7",
+    "period": 67.47849963321617,
+    "digest": "43bfd1a6289886ab8fb6dfc2d58eaad8cd314c590a10e37c4e66e1e3d55eae50"
+  },
+  {
+    "id": "firefly",
+    "title": "Firefly",
+    "source": "28.1273p1-D1c-42",
+    "period": 70.3329662782813,
+    "digest": "b93ea08518f33f3d1f01f094143a2c60c3acc9821751b71a7cf6ef42d951a8af"
+  },
+  {
+    "id": "monarch",
+    "title": "Monarch",
+    "source": "20.2209p1-D1c-36",
+    "period": 71.04008802184981,
+    "digest": "1bcd8888f2e067b14266457526358c6d3770ec2db6ee6000be47db6e7104d524"
+  }
+]

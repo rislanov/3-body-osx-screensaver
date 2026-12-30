@@ -1,10 +1,10 @@
 ThreeBody 0.2.0 adds Choreography.
 
-- Choose Scenes → Choreography for the Dragonfly orbit in Gravity Fabric or Cinematic.
-- Follow three stars around a shared path with continuous playback and adjustable trails.
-- Use a fixed seed to replay the starting phase. Auto, Chaotic and Figure Eight keep their original live simulations.
-- The precomputed orbit comes from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). Data integrated, rotated and resampled under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- Build 15 targets Apple Silicon and macOS 14 or later.
+- Choose Scenes → Choreography for 50 orbits including Dragonfly in Gravity Fabric or Cinematic.
+- Each orbit plays for two periods. Random rounds show every orbit once before reshuffling.
+- Use a fixed seed to replay the sequence. Auto, Chaotic and Figure Eight keep their original live simulations.
+- The precomputed paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). Data integrated, rotated and resampled under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Build 16 targets Apple Silicon and macOS 14 or later.
 
 The PKG installs the preview to `/Applications` and the saver to `/Library/Screen Savers` with administrator authorization. Screen saver selection remains manual. ZIP and SHA-256 checksums are also provided.
 

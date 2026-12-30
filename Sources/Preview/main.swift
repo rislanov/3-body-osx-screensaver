@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       var settings = Settings.load(defaults)
       if let seed = argument("--seed").flatMap(UInt64.init) {
         settings.seed = seed
+        settings.orbitReplay = nil
         settings.randomizeStart = false
       }
       if let q = argument("--quality").flatMap({ Quality(rawValue: $0.capitalized) }) {
@@ -44,17 +45,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       if argument("--mode") == "cinematic" { settings.mode = .cinematic }
       if argument("--mode") == "fabric" { settings.mode = .fabric }
       let index = argument("--preset").flatMap { id in Preset.catalog.firstIndex { $0.id == id } }
-      if argument("--preset") == "dragonfly" {
+      if let id = argument("--preset"), id == "choreography" || (index == nil && Orbit.ids.contains(id)) {
         settings.scenes = .choreography
         settings.presetID = nil
+        settings.orbitReplay = OrbitDeck(startingWith: id)
       } else if index != nil && settings.scenes == .choreography {
         settings.scenes = .auto
+      }
+      let automated = ["--snapshot", "--capture", "--benchmark", "--lifecycle-test"].contains {
+        args.contains($0)
       }
       renderer = try Renderer(
         scene: Scene(
           settings: settings,
           seed: settings.randomizeStart == false ? settings.seed : UInt64.random(in: .min ... .max),
-          presetIndex: index), bundle: .main)
+          presetIndex: index, history: automated ? nil : defaults), bundle: .main)
       let size = argument("--size")?.split(separator: "x").compactMap { Int($0) } ?? [1440, 900]
       let width = size.count == 2 ? max(1, min(8192, size[0])) : 1440
       let height = size.count == 2 ? max(1, min(8192, size[1])) : 900
@@ -347,7 +352,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   @objc func settings(_ sender: Any?) {
     panel = SettingsPanel(
       settings: renderer.scene.settings,
-      replay: { [weak self] in self?.renderer.scene.replaySettings ?? Settings() }
+      replay: { [weak self] in self?.renderer.scene.replaySettings }
     ) { [weak self] s, importing in
       guard let self else { return }
       s.save(self.defaults)

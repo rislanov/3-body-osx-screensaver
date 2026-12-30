@@ -32,6 +32,7 @@ final class Renderer: NSObject, MTKViewDelegate {
   private var bloomA: MTLTexture?
   private var bloomB: MTLTexture?
   private var guide: MTLBuffer?
+  private var guideID: String?
   private var buffers: [MTLBuffer] = []
   private var slot = 0
   private let inflight = DispatchSemaphore(value: 3)
@@ -163,7 +164,7 @@ final class Renderer: NSObject, MTKViewDelegate {
   }
   private func uniforms(width: Int, height: Int) -> GPUUniforms {
     let aspect = Double(width) / Double(height)
-    let scale = scene.orbit == nil ? scene.cameraScale : max(1.88, 3.82 / aspect)
+    let scale = scene.orbit?.scale(aspect: aspect, mode: scene.settings.mode) ?? scene.cameraScale
     let p = scene.positions
     let b = p.enumerated().map {
       SIMD4<Float>(
@@ -181,10 +182,10 @@ final class Renderer: NSObject, MTKViewDelegate {
       a: b[0], b: b[1], c: b[2])
   }
   // Immutable closed triangle strip. All three stars share this path.
-  private func drawGuide(_ orbit: Dragonfly, on encoder: MTLRenderCommandEncoder) {
+  private func drawGuide(_ orbit: Orbit, on encoder: MTLRenderCommandEncoder) {
     let n = orbit.points.count
     let count = (n + 1) * 2
-    if guide == nil {
+    if guideID != orbit.entry.id {
       guard let buffer = device.makeBuffer(
         length: count * MemoryLayout<GPUVertex>.stride, options: .storageModeShared)
       else { return }
@@ -200,6 +201,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         }
       }
       guide = buffer
+      guideID = orbit.entry.id
     }
     encoder.setVertexBuffer(guide, offset: 0, index: 1)
     for range in scene.guideSegments {

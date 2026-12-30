@@ -1,0 +1,72 @@
+ThreeBody · Choreography
+Three-Body Catalogue © 2026 Milovan Šuvakov
+https://suvakov.github.io/three-body-catalogue/
+M. Šuvakov, "A catalogue of over a million periodic orbits of the planar
+three-body problem", https://arxiv.org/abs/2612.44942
+
+The selected rows in script/orbits.csv and the derived Orbits.bin and Orbits.json
+are licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Changes include selection, numerical integration, rotation by the catalogue
+display angle, quarter turns for three narrow curves, resampling and conversion to single precision for playback.
+
+The titles below are display names chosen for ThreeBody. Numbers in brackets
+refer to the original publications listed below.
+
+Dragonfly · 20.3934p1-D1c-30-2
+Infinity · 4.4p1-D2c-6 [4]
+Heart · 0p1-D1c-6 [5]
+Ram · 4.4p1-D1c-6
+Comet · 12.633p1-D1c-18
+Clover · 4.4p2-D1c-30
+Star Knot · 4.4p4-D4c-24
+Lantern · 0p1-D1c-12
+Hourglass · 0p1-D2c-12
+Lyre · 0p1-D1c-18-1
+Quatrefoil · 0p1-D4c-24
+Crown · 0p1-D1c-12-1
+Lion · 0p1-D1c-18-2
+Lotus · 4.4p1-D1c-18
+Whirlpool · 4.4p1-C1c-12-2
+Chalice · 4.4p1-D1c-18-1
+Moth · 20.3814p1-D1c-30
+Trinity · 4.4p1-D1c-30
+Starfish · 4.4p5-D5c-30
+Shuttle · 20.3858p1-D1c-30-1
+Rabbit · 8.72p2-D1c-24
+Iris · 4.4p5-D2c-30 [14]
+Compass · 4.4p5-D2c-30-1 [14]
+Bow Tie · 4.4p5-D2c-30-2 [14]
+Scissors · 12.633p1-D1c-18-1
+Mask · 8.72p1-D1c-12-2
+Trillium · 0p1-D1c-6-4
+Orchid · 20.2209p1-C1c-30
+Trefoil · 8.72p1-D1c-12-6 [5]
+Spindle · 12.407p2-D2c-36
+Eclipse · 0p1-D2c-12-2
+Wild Rose · 0p1-D5c-30
+Tumble · 24.914p1-C2c-36 [22]
+Arrow · 24.962p1-D1c-36-2
+Heron · 24.850p1-D1c-36
+Pendant · 12.407p1-D1c-24-3
+Cathedral · 0p1-D1c-24-4
+Water Lily · 0p1-D1c-24-8
+Gale · 28.806p1-C1c-42
+Seven Sisters · 0p1-D7c-42
+Harp · 28.1365p1-D2c-42 [14]
+Lens · 4.4p2-D2c-24-1
+Canopy · 4.4p2-D1c-18
+Dahlia · 4.4p7-D7c-42
+Spiral · 4.4p1-C1c-30-6
+Silk · 4.4p7-D1c-42-2
+Heartwood · 4.4p1-D1c-36-1
+Halo · 0p1-D1c-6-7
+Firefly · 28.1273p1-D1c-42
+Monarch · 20.2209p1-D1c-36
+
+[4] Moore, C. (1993). Braids in classical dynamics. Physical Review Letters, 70(24), 3675–3679. https://doi.org/10.1103/PhysRevLett.70.3675
+
+[5] Simó, C. (2002). Dynamical properties of the figure eight solution of the three-body problem. In Celestial Mechanics (Contemporary Mathematics, Vol. 292, pp. 209–228). American Mathematical Society. https://doi.org/10.1090/conm/292/04926
+
+[14] Šuvakov, M., & Shibayama, M. (2016). Three topologically nontrivial choreographic motions of three bodies. Celestial Mechanics and Dynamical Astronomy, 124(2), 155–162. https://doi.org/10.1007/s10569-015-9657-9
+
+[22] Hristov, I., & Hristova, R. (2024). An efficient approach for searching three-body periodic orbits passing through Eulerian configuration. Astronomy and Computing, 49, 100880. https://doi.org/10.1016/j.ascom.2024.100880

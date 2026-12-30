@@ -6,6 +6,7 @@ See [README](../README.md) for prerequisites and build commands, and [RELEASING]
 
 ```sh
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --size 1440x900
+open -n dist/ThreeBodyPreview.app --args --preset choreography --seed 42
 open -n dist/ThreeBodyPreview.app --args --preset dragonfly --seed 42 --mode cinematic
 open -n dist/ThreeBodyPreview.app --args --preset binary --seed 17 --mode cinematic
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --time 12 --size 1920x1200 --snapshot "$PWD/artifacts/eight.png"
@@ -29,13 +30,15 @@ GPU work is capped at three in-flight commands. Vertex buffers are reused; trail
 
 Auto requests 30 FPS on battery/Low Power Mode or above 8.4 million pixels, otherwise 60 FPS. Low uses 30 FPS and quarter-size bloom; High requests 60 FPS. Auto/High normally use half-size bloom. The equations and fixed physics step are unchanged by render quality.
 
-## Dragonfly playback
+## Choreography playback
 
-Choreography is opt-in. Its seed chooses a starting phase in [Šuvakov’s catalogue entry 20.3934p1-D1c-30-2](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). This unstable orbit is a numerical solution. We integrate the original decimal conditions offline because errors from the live fixed-step solver grow before the first return.
+The 50 selected entries in `script/orbits.csv` are full choreographies from the [Three-Body Catalogue](https://github.com/suvakov/three-body-catalogue/tree/f1b85b8883e3b884a1753710277eda0fcc652ab0/data), volumes 01–03. ThreeBody supplies the display names and quarter turns for narrow shapes. Each is a numerical solution. Fixed-step live integration can drift before the first return.
 
-Run `python3 script/make_dragonfly.py` to regenerate the 96 KiB resource from `script/dragonfly.csv`. The adapted Taylor solver checks closure before saving 12,288 equally timed little-endian Float32 pairs for the first body. The build uses the committed resource. Both bundles carry [the source and licence notice](../Resources/Dragonfly.txt). Changes to the data require reviewing the SHA-256 value in Dragonfly.swift.
+Run `python3 script/make_orbits.py` to regenerate the committed resources offline. The Taylor solver checks closure, phase offsets and interpolation at midpoints. Each orbit occupies 96 KiB in Orbits.bin, in manifest order, with 12,288 equally timed little-endian Float32 coordinate pairs. Orbits.json includes the period, catalogue ID and SHA-256 per entry. Both bundles carry [attribution and original references](../Resources/Orbits.txt).
 
-Periodic Catmull–Rom interpolation evaluates one curve at offsets of 0, T/3 and 2T/3, with T ≈ 44.5365. Trails begin at the seeded starting positions and sample every 0.005 units. The Metal renderer draws only the segments traversed since the scene started, splitting each strip at the buffer boundary. After T/3 the stars have covered the whole curve. The guide stays complete through subsequent wraps, with a slight camera drift over one period. No automatic fades or live escape checks apply during playback. A missing or invalid resource falls back to Figure Eight.
+Use `--preset choreography` to shuffle, or pass a manifest ID such as `dragonfly` or `star-knot` to start there. An episode lasts two periods at the selected speed. Random starts draw from the remaining IDs, excluding the last ID on the first draw of each new round. The preview app and the saver store separate queues in their own defaults. System Settings previews, captures, benchmarks and fixed seeds use in-memory queues. JSON replay saves the current ID and the remaining choices alongside the seed.
+
+Periodic Catmull–Rom interpolation evaluates one curve at offsets of 0, T/3 and 2T/3. Trails begin at the seeded starting positions and sample every 0.005 units. The Metal renderer draws only the segments traversed since the scene started. After T/3 the guide is complete. Camera scale fits the curve and a slight drift. The guide buffer changes at the dark midpoint of the transition. Invalid curves are skipped. If the catalogue is unavailable, Figure Eight provides live motion.
 
 ## Live physics and scenes
 

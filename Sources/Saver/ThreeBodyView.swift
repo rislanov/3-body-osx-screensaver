@@ -38,9 +38,17 @@ final class ThreeBodyView: ScreenSaverView {
     layer?.backgroundColor = NSColor.black.cgColor
     guard renderer == nil else { return }
     let settings = Settings.load(defaults)
+    // A Settings thumbnail can report isPreview == false. Only full-screen
+    // sessions advance the shared deck. The standalone lifecycle harness never does.
+    let coversDisplay = window?.screen.map {
+      bounds.width >= $0.frame.width && bounds.height >= $0.frame.height
+    } ?? false
+    let remember = !isPreview && (engine != nil || coversDisplay)
+      && !CommandLine.arguments.contains("--lifecycle-test")
     do {
       let r = try Renderer(
-        scene: Scene.launch(settings: settings), bundle: Bundle(for: Self.self))
+        scene: Scene.launch(settings: settings, history: remember ? defaults : nil),
+        bundle: Bundle(for: Self.self))
       let v = MTKView(frame: bounds, device: r.device)
       v.autoresizingMask = [.width, .height]
       r.configure(v)
@@ -62,11 +70,6 @@ final class ThreeBodyView: ScreenSaverView {
       return
     }
     guard !active else { return }
-    setup()
-    guard renderer != nil else { return }
-    active = true
-    capturedDiagnostics = false
-    powerCheck = 0
     if !isPreview {
       // Tahoe can label the Settings preview as non-preview. Only bind an
       // Engine that exists when this view starts, never a later fullscreen run.
@@ -74,6 +77,11 @@ final class ThreeBodyView: ScreenSaverView {
         withBundleIdentifier: "com.apple.ScreenSaver.Engine"
       ).first { !$0.isTerminated }
     }
+    setup()
+    guard renderer != nil else { return }
+    active = true
+    capturedDiagnostics = false
+    powerCheck = 0
     if engine != nil {
       let timer = Timer(timeInterval: 0.5, repeats: true) { [weak self] _ in
         self?.checkEngineSession()
@@ -251,7 +259,7 @@ final class ThreeBodyView: ScreenSaverView {
     if settingsPanel == nil {
       settingsPanel = SettingsPanel(
         settings: Settings.load(defaults),
-        replay: { [weak self] in self?.renderer?.scene.replaySettings ?? Settings() }
+        replay: { [weak self] in self?.renderer?.scene.replaySettings }
       ) { [weak self] settings, importing in
         guard let self else { return }
         settings.save(self.defaults)

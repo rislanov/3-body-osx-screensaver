@@ -6,6 +6,6 @@ let package = Package(
   products: [.library(name: "ThreeBodyCore", targets: ["ThreeBodyCore"])],
   targets: [
     .target(name: "ThreeBodyCore", path: "Sources/Core",
-            resources: [.copy("Resources/Dragonfly.bin")]),
+            resources: [.copy("Resources/Orbits.bin"), .copy("Resources/Orbits.json")]),
     .testTarget(name: "CoreTests", dependencies: ["ThreeBodyCore"], path: "Tests/CoreTests"),
   ])

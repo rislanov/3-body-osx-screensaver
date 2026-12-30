@@ -1,6 +1,6 @@
 # ThreeBody
 
-A native macOS screensaver with three stars, live Newtonian dynamics, an optional precomputed orbit, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
+A native macOS screensaver with three stars, live Newtonian dynamics, 50 optional precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
 
 ![Gravity Fabric](docs/media/gravity-fabric.png)
 
@@ -40,9 +40,11 @@ The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Meta
 
 ## Choreography
 
-Choose **Scenes → Choreography** in the preview or screen saver settings. Three stars trace the wings of **Dragonfly** along a shared path, each one a third of a period behind the next. As the colored trails fade, a faint line remains where the stars have passed. Together they complete the drawing in about 82 seconds at 1×. It stays visible until you restart or change scenes. A full loop takes about 4 minutes 7 seconds at 1×. Press N in the preview to start at another phase or R to replay the same start.
+Choose **Scenes → Choreography** in the preview or screen saver settings. Three stars draw one of 50 handpicked paths, from the wings of Dragonfly to the seven petals of Dahlia. A faint line remains as their colored trails fade. After two full periods the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
 
-Dragonfly plays a precomputed numerical solution from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). The [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) data was integrated, rotated and resampled for offline playback. See [credits and source](Resources/Dragonfly.txt). Auto, Chaotic and Figure Eight continue to use live physics.
+Each random round shows all 50 once. The next round starts with a different orbit from the last one shown. With **Randomize each start** enabled, the preview app and full screen saver remember their progress separately across launches. System Settings previews have a temporary queue. Turn randomization off for a repeatable sequence. JSON exports include the current orbit, its phase seed and the remaining choices.
+
+The paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). The [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) data was integrated, rotated and resampled for offline playback. See [all 50 orbits and original sources](Resources/Orbits.txt). Auto, Chaotic and Figure Eight continue to use live physics.
 
 ## Controls and settings
 

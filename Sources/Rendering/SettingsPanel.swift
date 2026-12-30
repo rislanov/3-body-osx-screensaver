@@ -5,17 +5,17 @@ final class SettingsPanel: NSObject {
   let window: NSWindow
   private var value: Settings
   private let changed: (Settings, _ importing: Bool) -> Void
-  private let replay: (() -> Settings)?
+  private let replay: (() -> Settings?)?
   private var mode = NSPopUpButton(), scenes = NSPopUpButton(), speed = NSPopUpButton(),
     quality = NSPopUpButton()
   private var trail = NSSlider(), glow = NSSlider(), grid = NSSlider()
   private let seed = NSTextField()
   private let orbitCredit = NSTextField(
-    labelWithString: "Dragonfly · Precomputed orbit by Milovan Šuvakov · CC BY 4.0")
+    labelWithString: "50 orbits · Three-Body Catalogue · M. Šuvakov · CC BY 4.0")
   private var randomStart = NSButton(
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
   init(
-    settings: Settings, replay: (() -> Settings)? = nil,
+    settings: Settings, replay: (() -> Settings?)? = nil,
     changed: @escaping (Settings, _ importing: Bool) -> Void
   ) {
     value = settings
@@ -100,7 +100,12 @@ final class SettingsPanel: NSObject {
   }
   @objc private func update() {
     value.mode = VisualMode(rawValue: mode.titleOfSelectedItem ?? "") ?? .fabric
-    value.scenes = SceneMode(rawValue: scenes.titleOfSelectedItem ?? "") ?? .auto
+    let selection = SceneMode(rawValue: scenes.titleOfSelectedItem ?? "") ?? .auto
+    if selection != value.scenes || (randomStart.state == .on && value.randomizeStart == false)
+      || UInt64(seed.stringValue) != value.seed {
+      value.orbitReplay = nil
+    }
+    value.scenes = selection
     value.speed = [0.5, 1, 2][max(0, speed.indexOfSelectedItem)]
     value.quality = Quality(rawValue: quality.titleOfSelectedItem ?? "") ?? .auto
     value.trailSeconds = trail.doubleValue
@@ -130,6 +135,10 @@ final class SettingsPanel: NSObject {
       guard response == .OK, let url = p.url else { return }
       do {
         var s = try JSONDecoder().decode(Settings.self, from: Data(contentsOf: url))
+        // Previous Choreography exports only had Dragonfly and a phase seed.
+        if s.scenes == .choreography && s.randomizeStart == false && s.orbitReplay == nil {
+          s.orbitReplay = OrbitDeck(startingWith: "dragonfly")
+        }
         s.sanitize()
         self.value = s
         self.sync()
@@ -150,7 +159,12 @@ final class SettingsPanel: NSObject {
       do {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        try encoder.encode(self.replay?() ?? self.value).write(to: url, options: .atomic)
+        var exported = self.replay?() ?? self.value
+        // The system can open the sheet without a running renderer.
+        if exported.scenes == .choreography && exported.orbitReplay == nil {
+          exported = Scene.launch(settings: exported).replaySettings
+        }
+        try encoder.encode(exported).write(to: url, options: .atomic)
       } catch {
         let a = NSAlert(error: error)
         a.beginSheetModal(for: self.window)

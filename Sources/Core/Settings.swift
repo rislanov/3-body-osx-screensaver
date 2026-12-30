@@ -27,6 +27,7 @@ public struct Settings: Codable, Equatable, Sendable {
   public var randomizeStart: Bool? = true
   public var seed: UInt64 = 42
   public var presetID: String? = nil
+  var orbitReplay: OrbitDeck?
   public init() {}
   public mutating func sanitize() {
     if ![0.5, 1, 2].contains(speed) { speed = 1 }
@@ -42,6 +43,9 @@ public struct Settings: Codable, Equatable, Sendable {
     return s
   }
   public func save(_ defaults: UserDefaults) {
-    if let d = try? JSONEncoder().encode(self) { defaults.set(d, forKey: "configuration") }
+    // A one-off --preset should not pin a randomized launch to that orbit.
+    var saved = self
+    if saved.randomizeStart != false { saved.orbitReplay = nil }
+    if let d = try? JSONEncoder().encode(saved) { defaults.set(d, forKey: "configuration") }
   }
 }

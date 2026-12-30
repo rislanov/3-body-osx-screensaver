@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the closed curve offline with Python 3. See Resources/Dragonfly.txt.
+"""Regenerate all 50 closed curves offline with Python 3. See Resources/Orbits.txt.
 
 Taylor solver adapted from data/check_orbit.py in
 https://github.com/suvakov/three-body-catalogue/tree/f1b85b8883e3b884a1753710277eda0fcc652ab0
@@ -25,7 +25,10 @@ SOFTWARE.
 """
 
 import csv
+import hashlib
+import json
 import math
+from concurrent.futures import ProcessPoolExecutor
 import struct
 from decimal import Decimal as D, getcontext
 from operator import mul
@@ -103,20 +106,18 @@ def integrate(o, sample):
     return float(max(abs(a - b) for a, b in zip(s, start)))
 
 
-def generate():
-    folder = Path(__file__).resolve().parent
-    with (folder / "dragonfly.csv").open(encoding="utf8") as f:
-        row = next(csv.DictReader(f))
-    angle = math.radians(float(row["display_angle"]))
+def generate(row):
+    angle = math.radians(float(row["display_angle"]) + int(row["turn"]))
     rotation = complex(math.cos(angle), math.sin(angle))
-    track = []
+    samples = []
+    resolution = 2 * COUNT
 
     def sample(end, h, coefficients, period):
         # Evaluate body 1 about the barycentre, (2 * side12 + side23) / 3.
         # Convert only the local polynomial to double. Keep the solver in Decimal.
         sides = [[float(c) for c in v] for v in coefficients[:4]]
-        while len(track) < COUNT and period * len(track) / COUNT < end:
-            dt = float(period * len(track) / COUNT - end + h)
+        while len(samples) < resolution and period * len(samples) / resolution < end:
+            dt = float(period * len(samples) / resolution - end + h)
             values = []
             for series in sides:
                 value = 0.0
@@ -124,16 +125,63 @@ def generate():
                     value = value * dt + c
                 values.append(value)
             ax, ay, bx, by = values
-            track.append(rotation * (2 * complex(ax, ay) + complex(bx, by)) / 3)
+            samples.append(rotation * (2 * complex(ax, ay) + complex(bx, by)) / 3)
 
     error = integrate(row, sample)
-    if error > 1e-20 or len(track) != COUNT:
-        raise ValueError(f"Orbit did not close: {error}, {len(track)} samples")
+    track = samples[::2]
+    if row["choreography"] != "full" or error > 1e-10 or len(track) != COUNT:
+        raise ValueError(f"{row['id']}: closure error {error}, {len(track)} samples")
+    # Check the shared path against all three catalogue starting positions.
+    x1, x2 = float(row["x1"]), float(row["x2"])
+    start = [x1, x2, -x1 - x2]
+    if (
+        min(
+            max(
+                abs(track[j * COUNT // 3] - start[sign * j] * rotation)
+                for j in range(3)
+            )
+            for sign in (1, -1)
+        )
+        > 1e-9
+    ):
+        raise ValueError(f"{row['id']}: wrong phase offsets")
     data = b"".join(struct.pack("<ff", z.real, z.imag) for z in track)
-    path = folder.parent / "Sources/Core/Resources/Dragonfly.bin"
-    path.write_bytes(data)
-    print(f"{path}: {len(data)} bytes, closure error {error:.3g}")
+    entry = dict(
+        id=row["title"].lower().replace(" ", "-"),
+        title=row["title"],
+        source=row["id"],
+        period=float(row["period"]),
+        digest=hashlib.sha256(data).hexdigest(),
+    )
+    # Compare the actual Float32 playback curve to independently sampled midpoints.
+    points = [complex(x, y) for x, y in struct.iter_unpack("<ff", data)]
+    mid_error = max(
+        abs(
+            (
+                9 * (points[i] + points[(i + 1) % COUNT])
+                - points[i - 1]
+                - points[(i + 2) % COUNT]
+            )
+            / 16
+            - samples[2 * i + 1]
+        )
+        for i in range(COUNT)
+    )
+    if mid_error > 0.001:
+        raise ValueError(f"{row['id']}: interpolation error {mid_error}")
+    print(row["title"], error, mid_error, flush=True)
+    return entry, data
 
 
 if __name__ == "__main__":
-    generate()
+    folder = Path(__file__).resolve().parent
+    with (folder / "orbits.csv").open(encoding="utf8") as f:
+        rows = list(csv.DictReader(f))
+    if len(rows) != 50 or any(len({r[k] for r in rows}) != 50 for k in ("id", "title")):
+        raise ValueError("Expected 50 distinct choreographies")
+    with ProcessPoolExecutor(max_workers=6) as pool:
+        entries, data = zip(*pool.map(generate, rows))
+    output = folder.parent / "Sources/Core/Resources"
+    output.mkdir(exist_ok=True)
+    (output / "Orbits.bin").write_bytes(b"".join(data))
+    (output / "Orbits.json").write_text(json.dumps(entries, indent=2) + "\n")
