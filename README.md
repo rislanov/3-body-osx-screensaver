@@ -2,7 +2,11 @@
 
 A native macOS screensaver with three stars, live Newtonian dynamics, 50 precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
 
-![Gravity Fabric](docs/media/gravity-fabric.png)
+[![Three stars trace the butterfly-shaped wings of Dragonfly in Cinematic mode](docs/media/dragonfly.gif)](docs/gallery.md)
+
+*Dragonfly · Cinematic · accelerated playback*
+
+**Explore all 50 orbits** · [Cinematic gallery](docs/gallery.md) · [Gravity Fabric gallery](docs/gallery-fabric.md)
 
 **Current version: 0.2.0.** Apple Silicon only; macOS 14 or later is the deployment target. See the [validation report](docs/ACCEPTANCE.md) for the hardware and OS versions actually tested.
 
