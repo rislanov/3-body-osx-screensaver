@@ -35,7 +35,7 @@ Choreography is opt-in. Its seed chooses a starting phase in [Šuvakov’s catal
 
 Run `python3 script/make_dragonfly.py` to regenerate the 96 KiB resource from `script/dragonfly.csv`. The adapted Taylor solver checks closure before saving 12,288 equally timed little-endian Float32 pairs for the first body. The build uses the committed resource. Both bundles carry [the source and licence notice](../Resources/Dragonfly.txt). Changes to the data require reviewing the SHA-256 value in Dragonfly.swift.
 
-Periodic Catmull–Rom interpolation evaluates one curve at offsets of 0, T/3 and 2T/3, with T ≈ 44.5365. The trail clock runs continuously through wraps, sampled every 0.005 units including the initial history. The Metal renderer reuses a closed strip for the guide and drifts the camera slightly over one period. No automatic fades or live escape checks apply during playback. A missing or invalid resource falls back to Figure Eight.
+Periodic Catmull–Rom interpolation evaluates one curve at offsets of 0, T/3 and 2T/3, with T ≈ 44.5365. Trails begin at the seeded starting positions and sample every 0.005 units. The Metal renderer draws only the segments traversed since the scene started, splitting each strip at the buffer boundary. After T/3 the stars have covered the whole curve. The guide stays complete through subsequent wraps, with a slight camera drift over one period. No automatic fades or live escape checks apply during playback. A missing or invalid resource falls back to Figure Eight.
 
 ## Live physics and scenes
 

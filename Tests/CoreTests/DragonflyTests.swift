@@ -38,6 +38,33 @@ final class DragonflyTests: XCTestCase {
     }
   }
 
+  func testGuideGrowsFromEachStartingPositionAcrossTheSeam() {
+    let scene = Scene(settings: settings(), seed: 42)
+    let start = scene.simulationTime
+    XCTAssertTrue(scene.guideSegments.isEmpty)
+    XCTAssertEqual(scene.trails.samples.map(\.time), [start])
+
+    // At this seed one star crosses the end of the shared point buffer.
+    for _ in 0..<1200 { scene.advance(seconds: 1 / 30) }
+    let n = Dragonfly.count
+    let drawn = scene.guideSegments.flatMap { $0 }
+    XCTAssertEqual(scene.guideSegments.count, 4)
+    XCTAssertEqual(Set(drawn).count, drawn.count)
+    let spacing = Dragonfly.period / Double(n)
+    let first = Int(ceil(start / spacing))
+    let last = Int(floor(scene.simulationTime / spacing))
+    let expected = (0..<3).flatMap { body in
+      (first..<last).map { ($0 + body * (n / 3)) % n }
+    }
+    XCTAssertEqual(drawn, expected)
+    scene.settings.speed = 2
+    for _ in 0..<720 { scene.advance(seconds: 1 / 30) }
+    XCTAssertEqual(scene.guideSegments, [0..<n])
+    scene.restart()
+    XCTAssertTrue(scene.guideSegments.isEmpty)
+    XCTAssertEqual(scene.trails.samples.map(\.time), [start])
+  }
+
   func testUninterruptedPlaybackAndTrails() {
     for (speed, trail) in [(0.5, 8.0), (1.0, 18.0), (2.0, 25.0)] {
       let s = settings(speed: speed, trail: trail)
@@ -50,6 +77,7 @@ final class DragonflyTests: XCTestCase {
         let count = Int(duration * Double(fps))
         for _ in 0..<count { scene.advance(seconds: 1 / Double(fps)) }
         scene.advance(seconds: duration - Double(count) / Double(fps))
+        XCTAssertEqual(scene.guideSegments, [0..<Dragonfly.count])
         XCTAssertEqual(scene.generation, generation)
         XCTAssertFalse(scene.isTransitioning)
         XCTAssertEqual(scene.opacity, 1)

@@ -202,7 +202,11 @@ final class Renderer: NSObject, MTKViewDelegate {
       guide = buffer
     }
     encoder.setVertexBuffer(guide, offset: 0, index: 1)
-    encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: count)
+    for range in scene.guideSegments {
+      // Each segment joins two vertex pairs. Separate strips never bridge unseen arcs.
+      encoder.drawPrimitives(
+        type: .triangleStrip, vertexStart: range.lowerBound * 2, vertexCount: (range.count + 1) * 2)
+    }
   }
   private func writeTrails(buffer: MTLBuffer) -> Int {
     var samples = scene.trails.samples

@@ -35,6 +35,7 @@ public final class Scene {
   public var physics: Physics
   private(set) var orbit: Dragonfly?
   private var orbitTime = 0.0
+  private var orbitStart = 0.0
   public var simulationTime: Double { orbit == nil ? physics.time : orbitTime }
   public var title: String { orbit == nil ? Preset.catalog[presetIndex].title : "Dragonfly" }
   public private(set) var trails = TrailBuffer()
@@ -94,11 +95,8 @@ public final class Scene {
     episodeTime = 0
     generation += 1
     if let orbit {
-      orbitTime = fraction * Dragonfly.period
-      cameraCenter = .zero
-      // Pre-roll through the seam. The clock stays monotonic for fading trails.
-      tick = Int(floor(orbitTime / Self.sampleInterval))
-        - Int(settings.trailSeconds * Self.unitsPerSecond / Self.sampleInterval)
+      orbitStart = fraction * Dragonfly.period
+      orbitTime = orbitStart
       sampleOrbit(orbit)
       return
     }
@@ -121,11 +119,31 @@ public final class Scene {
     cameraCenter = physics.center
     cameraScale = max(2.6, radius * (settings.mode == .cinematic ? 2.1 : 1.65))
   }
+  // Ranges of completed segments in the closed guide. Each star draws a third
+  // of the curve, even if its starting phase crosses the end of the buffer.
+  var guideSegments: [Range<Int>] {
+    guard let orbit else { return [] }
+    let n = orbit.points.count
+    if orbitTime - orbitStart >= Dragonfly.period / 3 { return [0..<n] }
+    let rate = Double(n) / Dragonfly.period
+    let first = Int(ceil(orbitStart * rate))
+    let length = Int(floor(orbitTime * rate)) - first
+    guard length > 0 else { return [] }
+    var ranges: [Range<Int>] = []
+    for body in 0..<3 {
+      let start = (first + body * (n / 3)) % n
+      let end = start + length
+      ranges.append(start..<min(end, n))
+      if end > n { ranges.append(0..<(end - n)) }
+    }
+    return ranges
+  }
+
   private static let sampleInterval = Physics.dt * 12
   private func sampleOrbit(_ orbit: Dragonfly) {
     let cutoff = orbitTime - settings.trailSeconds * Self.unitsPerSecond
-    while Double(tick) * Self.sampleInterval <= orbitTime {
-      let time = Double(tick) * Self.sampleInterval
+    while orbitStart + Double(tick) * Self.sampleInterval <= orbitTime {
+      let time = orbitStart + Double(tick) * Self.sampleInterval
       trails.append(TrailSample(positions: orbit.positions(at: time), time: time), cutoff: cutoff)
       tick += 1
     }

@@ -40,7 +40,7 @@ The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Meta
 
 ## Choreography
 
-Choose **Scenes → Choreography** in the preview or screen saver settings. Three stars trace the wings of **Dragonfly** along a shared path, each one a third of a period behind the next. The faint line shows the full orbit, and the colored trails show recent motion. A full loop takes about 4 minutes 7 seconds at 1×. Press N in the preview to start at another phase or R to replay the same start.
+Choose **Scenes → Choreography** in the preview or screen saver settings. Three stars trace the wings of **Dragonfly** along a shared path, each one a third of a period behind the next. As the colored trails fade, a faint line remains where the stars have passed. Together they complete the drawing in about 82 seconds at 1×. It stays visible until you restart or change scenes. A full loop takes about 4 minutes 7 seconds at 1×. Press N in the preview to start at another phase or R to replay the same start.
 
 Dragonfly plays a precomputed numerical solution from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). The [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) data was integrated, rotated and resampled for offline playback. See [credits and source](Resources/Dragonfly.txt). Auto, Chaotic and Figure Eight continue to use live physics.
 
