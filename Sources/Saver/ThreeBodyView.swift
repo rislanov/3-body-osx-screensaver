@@ -118,7 +118,7 @@ final class ThreeBodyView: ScreenSaverView {
       let frames = r.submittedFrames - statsFrames
       NSLog(
         "ThreeBody heartbeat fps=%.2f sim=%.3f drawable=%llu %@",
-        Double(frames) / (now - statsStart), r.scene.physics.time, r.lastDrawableID, r.metrics)
+        Double(frames) / (now - statsStart), r.scene.simulationTime, r.lastDrawableID, r.metrics)
       statsStart = now
       statsFrames = r.submittedFrames
     }
@@ -158,7 +158,7 @@ final class ThreeBodyView: ScreenSaverView {
       "windowOccluded": !(window?.occlusionState.contains(.visible) ?? false),
       "backingScale": window?.backingScaleFactor ?? 0,
       "episodeSeed": String(r.scene.episodeSeed),
-      "sceneOpacity": r.scene.opacity, "simulationTime": r.scene.physics.time,
+      "sceneOpacity": r.scene.opacity, "simulationTime": r.scene.simulationTime,
       "submittedFrames": r.submittedFrames, "drawableID": r.lastDrawableID,
       "layerOpacity": layer?.opacity ?? -1, "metalLayerOpacity": view.layer?.opacity ?? -1,
       "transactionPresentation": r.transactionPresentation,
@@ -252,20 +252,11 @@ final class ThreeBodyView: ScreenSaverView {
       settingsPanel = SettingsPanel(
         settings: Settings.load(defaults),
         replay: { [weak self] in self?.renderer?.scene.replaySettings ?? Settings() }
-      ) { [weak self] settings in
+      ) { [weak self] settings, importing in
         guard let self else { return }
         settings.save(self.defaults)
         self.defaults.synchronize()
-        if let scene = self.renderer?.scene {
-          let changed =
-            scene.settings.scenes != settings.scenes || scene.settings.seed != settings.seed
-            || scene.settings.presetID != settings.presetID
-          scene.settings = settings
-          if changed {
-            scene.reseed(settings.seed)
-            scene.next(index: Preset.catalog.firstIndex { $0.id == settings.presetID })
-          }
-        }
+        self.renderer?.scene.apply(settings, importing: importing)
         self.lastTime = nil
       }
     }
@@ -274,5 +265,5 @@ final class ThreeBodyView: ScreenSaverView {
   // Accessible to the standalone lifecycle harness; never controls the host process.
   @objc var diagnosticLastDrawableID: UInt64 { renderer?.lastDrawableID ?? 0 }
   @objc var diagnosticSubmittedFrames: Int { renderer?.submittedFrames ?? 0 }
-  @objc var diagnosticSimulationTime: Double { renderer?.scene.physics.time ?? 0 }
+  @objc var diagnosticSimulationTime: Double { renderer?.scene.simulationTime ?? 0 }
 }

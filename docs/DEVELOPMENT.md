@@ -6,6 +6,7 @@ See [README](../README.md) for prerequisites and build commands, and [RELEASING]
 
 ```sh
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --size 1440x900
+open -n dist/ThreeBodyPreview.app --args --preset dragonfly --seed 42 --mode cinematic
 open -n dist/ThreeBodyPreview.app --args --preset binary --seed 17 --mode cinematic
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --time 12 --size 1920x1200 --snapshot "$PWD/artifacts/eight.png"
 open -n dist/ThreeBodyPreview.app --args --capture "$PWD/artifacts/visual" --size 1920x1200
@@ -19,7 +20,7 @@ open -n dist/ThreeBodyPreview.app --args --benchmark 60 --pixels 3840x2160 --log
 
 ## Architecture
 
-- `Sources/Core`: Double-precision dynamics, presets, bounded trail history, settings, camera and episode state. Foundation only; no UI/Metal dependency.
+- `Sources/Core`: Double-precision dynamics, presets, bounded trail history, settings, camera and episode state. Foundation and CryptoKit; no UI/Metal dependency.
 - `Sources/Rendering`: shared Metal renderer, shaders, native settings panel. RGBA16Float linear HDR intermediate, additive stars/trails, analytic line antialiasing, reduced-resolution separable bloom, SDR tone mapping and sRGB output with stationary dithering.
 - `Sources/Saver`: thin `ScreenSaverView` subclass, one system animation callback, explicit draw into a paused `MTKView`, independent state per view.
 - `Sources/Preview`: AppKit host, controls, production-renderer capture, benchmark and standalone bundle lifecycle harness.
@@ -28,7 +29,15 @@ GPU work is capped at three in-flight commands. Vertex buffers are reused; trail
 
 Auto requests 30 FPS on battery/Low Power Mode or above 8.4 million pixels, otherwise 60 FPS. Low uses 30 FPS and quarter-size bloom; High requests 60 FPS. Auto/High normally use half-size bloom. The equations and fixed physics step are unchanged by render quality.
 
-## Physics and scenes
+## Dragonfly playback
+
+Choreography is opt-in. Its seed chooses a starting phase in [Šuvakov’s catalogue entry 20.3934p1-D1c-30-2](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). This unstable orbit is a numerical solution. We integrate the original decimal conditions offline because errors from the live fixed-step solver grow before the first return.
+
+Run `python3 script/make_dragonfly.py` to regenerate the 96 KiB resource from `script/dragonfly.csv`. The adapted Taylor solver checks closure before saving 12,288 equally timed little-endian Float32 pairs for the first body. The build uses the committed resource. Both bundles carry [the source and licence notice](../Resources/Dragonfly.txt). Changes to the data require reviewing the SHA-256 value in Dragonfly.swift.
+
+Periodic Catmull–Rom interpolation evaluates one curve at offsets of 0, T/3 and 2T/3, with T ≈ 44.5365. The trail clock runs continuously through wraps, sampled every 0.005 units including the initial history. The Metal renderer reuses a closed strip for the guide and drifts the camera slightly over one period. No automatic fades or live escape checks apply during playback. A missing or invalid resource falls back to Figure Eight.
+
+## Live physics and scenes
 
 G = 1, masses = 1, unitless planar dynamics. Velocity Verlet, fixed step **1/2400**, CPU Double, Float only at the renderer boundary. One active display second maps to **0.18 simulation time units × speed**. An accumulator is capped at 0.09 simulation units / 216 steps per callback. Gaps above 250 ms discard wall-clock catch-up. Rendering interpolates the previous and current physical states. No artificial forces, walls, energy corrections, or velocity adjustments.
 

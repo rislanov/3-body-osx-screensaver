@@ -1,10 +1,10 @@
 # ThreeBody
 
-A native macOS screensaver with three stars, live Newtonian dynamics, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
+A native macOS screensaver with three stars, live Newtonian dynamics, an optional precomputed orbit, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
 
 ![Gravity Fabric](docs/media/gravity-fabric.png)
 
-**Current version: 0.1.3.** Apple Silicon only; macOS 14 or later is the deployment target. See the [validation report](docs/ACCEPTANCE.md) for the hardware and OS versions actually tested.
+**Current version: 0.2.0.** Apple Silicon only; macOS 14 or later is the deployment target. See the [validation report](docs/ACCEPTANCE.md) for the hardware and OS versions actually tested.
 
 ## Install
 
@@ -34,9 +34,15 @@ swift test -c release           # physics and scene tests
 ./script/verify.sh              # local GUI lifecycle and image checks
 ```
 
-Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.1.3-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
+Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.2.0-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
 
 The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Metal compiler is missing, the build bundles shader source for local runtime compilation. With the compiler installed, the build also includes a compiled metallib.
+
+## Choreography
+
+Choose **Scenes → Choreography** in the preview or screen saver settings. Three stars trace the wings of **Dragonfly** along a shared path, each one a third of a period behind the next. The faint line shows the full orbit, and the colored trails show recent motion. A full loop takes about 4 minutes 7 seconds at 1×. Press N in the preview to start at another phase or R to replay the same start.
+
+Dragonfly plays a precomputed numerical solution from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). The [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) data was integrated, rotated and resampled for offline playback. See [credits and source](Resources/Dragonfly.txt). Auto, Chaotic and Figure Eight continue to use live physics.
 
 ## Controls and settings
 

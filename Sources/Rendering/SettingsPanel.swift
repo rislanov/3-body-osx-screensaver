@@ -1,17 +1,23 @@
 import AppKit
+import UniformTypeIdentifiers
 
 final class SettingsPanel: NSObject {
   let window: NSWindow
   private var value: Settings
-  private let changed: (Settings) -> Void
+  private let changed: (Settings, _ importing: Bool) -> Void
   private let replay: (() -> Settings)?
   private var mode = NSPopUpButton(), scenes = NSPopUpButton(), speed = NSPopUpButton(),
     quality = NSPopUpButton()
   private var trail = NSSlider(), glow = NSSlider(), grid = NSSlider()
   private let seed = NSTextField()
+  private let orbitCredit = NSTextField(
+    labelWithString: "Dragonfly · Precomputed orbit by Milovan Šuvakov · CC BY 4.0")
   private var randomStart = NSButton(
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
-  init(settings: Settings, replay: (() -> Settings)? = nil, changed: @escaping (Settings) -> Void) {
+  init(
+    settings: Settings, replay: (() -> Settings)? = nil,
+    changed: @escaping (Settings, _ importing: Bool) -> Void
+  ) {
     value = settings
     self.changed = changed
     self.replay = replay
@@ -44,6 +50,9 @@ final class SettingsPanel: NSObject {
     }
     row("Visual mode", mode)
     row("Scenes", scenes)
+    orbitCredit.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+    orbitCredit.textColor = .secondaryLabelColor
+    root.addArrangedSubview(orbitCredit)
     row("Speed", speed)
     trail = NSSlider(
       value: settings.trailSeconds, minValue: 8, maxValue: 25, target: self,
@@ -87,6 +96,7 @@ final class SettingsPanel: NSObject {
     seed.stringValue = String(value.seed)
     randomStart.state = value.randomizeStart == false ? .off : .on
     seed.isEnabled = randomStart.state == .off
+    orbitCredit.isHidden = value.scenes != .choreography
   }
   @objc private func update() {
     value.mode = VisualMode(rawValue: mode.titleOfSelectedItem ?? "") ?? .fabric
@@ -99,13 +109,14 @@ final class SettingsPanel: NSObject {
     value.seed = UInt64(seed.stringValue) ?? value.seed
     value.randomizeStart = randomStart.state == .on
     seed.isEnabled = randomStart.state == .off
+    orbitCredit.isHidden = value.scenes != .choreography
     value.sanitize()
-    changed(value)
+    changed(value, false)
   }
   @objc private func reset() {
     value = Settings()
     sync()
-    changed(value)
+    changed(value, false)
   }
   @objc private func done() {
     update()
@@ -122,7 +133,7 @@ final class SettingsPanel: NSObject {
         s.sanitize()
         self.value = s
         self.sync()
-        self.changed(s)
+        self.changed(s, true)
       } catch {
         let a = NSAlert(error: error)
         a.beginSheetModal(for: self.window)

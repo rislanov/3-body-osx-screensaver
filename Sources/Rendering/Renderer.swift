@@ -31,6 +31,7 @@ final class Renderer: NSObject, MTKViewDelegate {
   private var hdr: MTLTexture?
   private var bloomA: MTLTexture?
   private var bloomB: MTLTexture?
+  private var guide: MTLBuffer?
   private var buffers: [MTLBuffer] = []
   private var slot = 0
   private let inflight = DispatchSemaphore(value: 3)
@@ -161,6 +162,8 @@ final class Renderer: NSObject, MTKViewDelegate {
     return hdr != nil && bloomA != nil && bloomB != nil
   }
   private func uniforms(width: Int, height: Int) -> GPUUniforms {
+    let aspect = Double(width) / Double(height)
+    let scale = scene.orbit == nil ? scene.cameraScale : max(1.88, 3.82 / aspect)
     let p = scene.positions
     let b = p.enumerated().map {
       SIMD4<Float>(
@@ -168,17 +171,42 @@ final class Renderer: NSObject, MTKViewDelegate {
     }
     return GPUUniforms(
       viewport: SIMD4(
-        Float(width), Float(height), Float(width) / Float(height), Float(scene.cameraScale)),
+        Float(width), Float(height), Float(aspect), Float(scale)),
       camera: SIMD4(
         Float(scene.cameraCenter.x), Float(scene.cameraCenter.y), Float(scene.opacity),
         scene.settings.mode == .fabric ? 1 : 0),
       style: SIMD4(
-        Float(scene.settings.glow), Float(scene.settings.grid), Float(scene.physics.time), 0),
+        Float(scene.settings.glow), Float(scene.settings.grid), Float(scene.simulationTime),
+        scene.orbit == nil ? 0 : 1),
       a: b[0], b: b[1], c: b[2])
+  }
+  // Immutable closed triangle strip. All three stars share this path.
+  private func drawGuide(_ orbit: Dragonfly, on encoder: MTLRenderCommandEncoder) {
+    let n = orbit.points.count
+    let count = (n + 1) * 2
+    if guide == nil {
+      guard let buffer = device.makeBuffer(
+        length: count * MemoryLayout<GPUVertex>.stride, options: .storageModeShared)
+      else { return }
+      let vertices = buffer.contents().bindMemory(to: GPUVertex.self, capacity: count)
+      for i in 0...n {
+        let p = orbit.points[i % n]
+        let q = p + (orbit.points[(i + 1) % n] - orbit.points[(i + n - 1) % n])
+        for j in 0...1 {
+          vertices[2 * i + j] = GPUVertex(
+            point: SIMD4(Float(p.x), Float(p.y), j == 0 ? -1 : 1, 0.22),
+            tangent: SIMD4(Float(q.x), Float(q.y), 0, 0),
+            color: SIMD4(0.24, 0.38, 0.62, 1))
+        }
+      }
+      guide = buffer
+    }
+    encoder.setVertexBuffer(guide, offset: 0, index: 1)
+    encoder.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: count)
   }
   private func writeTrails(buffer: MTLBuffer) -> Int {
     var samples = scene.trails.samples
-    samples.append(TrailSample(positions: scene.positions, time: scene.physics.time))
+    samples.append(TrailSample(positions: scene.positions, time: scene.simulationTime))
     guard samples.count > 1 else { return 0 }
     let pointer = buffer.contents().bindMemory(
       to: GPUVertex.self, capacity: TrailBuffer.capacity * 18)
@@ -194,7 +222,7 @@ final class Renderer: NSObject, MTKViewDelegate {
           let prev = samples[max(0, index - 1)].positions[body]
           let next = samples[min(samples.count - 1, index + 1)].positions[body]
           let tangent = p + (next - prev)
-          let age = Float(max(0, min(1, 1 - (scene.physics.time - samples[index].time) / duration)))
+          let age = Float(max(0, min(1, 1 - (scene.simulationTime - samples[index].time) / duration)))
           pointer[count] = GPUVertex(
             point: SIMD4(Float(p.x), Float(p.y), side, age),
             tangent: SIMD4(Float(tangent.x), Float(tangent.y), 0, 0), color: Self.colors[body])
@@ -297,6 +325,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 256 * 256 * 6)
       }
       e.setRenderPipelineState(trail)
+      if let orbit = scene.orbit { drawGuide(orbit, on: e) }
       e.setVertexBuffer(buffer, offset: 0, index: 1)
       if count > 0 { e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: count) }
       e.setRenderPipelineState(star)

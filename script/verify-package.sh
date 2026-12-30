@@ -26,6 +26,9 @@ for relative in ('Applications/ThreeBodyPreview.app', 'Library/Screen Savers/Thr
     assert metadata['CFBundleShortVersionString'] == os.environ['VERSION']
     assert metadata['CFBundleVersion'] == os.environ['BUILD_NUMBER']
     assert not (bundle / 'Contents/Resources/DiagnosticsEnabled.txt').exists()
+    for asset in ('Sources/Core/Resources/Dragonfly.bin', 'Resources/Dragonfly.txt'):
+        path = pathlib.Path(asset)
+        assert (bundle / 'Contents/Resources' / path.name).read_bytes() == path.read_bytes()
     if bundle.suffix == '.saver':
         assert metadata['ScreenSaverThumbnail'] == 'thumbnail.png'
         for name, dimensions in [('thumbnail.png', (480, 312)), ('thumbnail@2x.png', (960, 624))]:

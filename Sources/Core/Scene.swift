@@ -29,8 +29,14 @@ public final class Scene {
   ) -> Scene {
     Scene(settings: settings, seed: settings.randomizeStart == false ? settings.seed : randomSeed)
   }
-  public var settings: Settings
+  public var settings: Settings {
+    didSet { settings.sanitize() }
+  }
   public var physics: Physics
+  private(set) var orbit: Dragonfly?
+  private var orbitTime = 0.0
+  public var simulationTime: Double { orbit == nil ? physics.time : orbitTime }
+  public var title: String { orbit == nil ? Preset.catalog[presetIndex].title : "Dragonfly" }
   public private(set) var trails = TrailBuffer()
   public private(set) var presetIndex: Int
   public private(set) var generation = 0
@@ -55,6 +61,7 @@ public final class Scene {
     physics.bodies.map { ($0.position - physics.center).length }.max() ?? 0
   }
   public var positions: [V2] {
+    if let orbit { return orbit.positions(at: orbitTime) }
     let t = min(1, max(0, accumulator / Physics.dt))
     return zip(previous, physics.bodies).map { $0.position * (1 - t) + $1.position * t }
   }
@@ -74,11 +81,28 @@ public final class Scene {
     reset(index: self.presetIndex)
   }
   private func reset(index: Int) {
-    presetIndex = settings.scenes == .eight ? 0 : index
+    orbit = settings.scenes == .choreography ? Dragonfly.shared : nil
+    // Keep the selected mode intact if playback falls back to the live eight.
+    presetIndex = settings.scenes == .eight || settings.scenes == .choreography ? 0 : index
     let p = Preset.catalog[presetIndex]
     episodeSeed = random
     random = random &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
-    let angle = Double(random >> 32) / Double(UInt32.max) * 2 * Double.pi
+    let fraction = Double(random >> 32) / Double(UInt32.max)
+    trails = TrailBuffer()
+    tick = 0
+    accumulator = 0
+    episodeTime = 0
+    generation += 1
+    if let orbit {
+      orbitTime = fraction * Dragonfly.period
+      cameraCenter = .zero
+      // Pre-roll through the seam. The clock stays monotonic for fading trails.
+      tick = Int(floor(orbitTime / Self.sampleInterval))
+        - Int(settings.trailSeconds * Self.unitsPerSecond / Self.sampleInterval)
+      sampleOrbit(orbit)
+      return
+    }
+    let angle = fraction * 2 * Double.pi
     let b = p.bodies.map {
       Body(
         position: $0.position.rotated(angle), velocity: $0.velocity.rotated(angle), mass: $0.mass)
@@ -87,10 +111,6 @@ public final class Scene {
     previous = b
     initialEnergy = physics.energy
     energyScale = physics.energyScale
-    trails = TrailBuffer()
-    tick = 0
-    accumulator = 0
-    episodeTime = 0
     // A deterministic 10-second-equivalent history, bounded to 4320 steps.
     for _ in 0..<4320 {
       previous = physics.bodies
@@ -100,7 +120,18 @@ public final class Scene {
     }
     cameraCenter = physics.center
     cameraScale = max(2.6, radius * (settings.mode == .cinematic ? 2.1 : 1.65))
-    generation += 1
+  }
+  private static let sampleInterval = Physics.dt * 12
+  private func sampleOrbit(_ orbit: Dragonfly) {
+    let cutoff = orbitTime - settings.trailSeconds * Self.unitsPerSecond
+    while Double(tick) * Self.sampleInterval <= orbitTime {
+      let time = Double(tick) * Self.sampleInterval
+      trails.append(TrailSample(positions: orbit.positions(at: time), time: time), cutoff: cutoff)
+      tick += 1
+    }
+    // Slow drift keeps the guide moving without altering the physical trajectory.
+    let phase = orbitTime * (2 * Double.pi / Dragonfly.period)
+    cameraCenter = V2(0.055 * sin(phase), 0.035 * cos(phase))
   }
   private func recordTrail() {
     trails.append(
@@ -115,13 +146,30 @@ public final class Scene {
     lastTransitionReason = reason
   }
   private func selectNext() -> Int {
-    if settings.scenes == .eight { return 0 }
+    if settings.scenes == .eight || settings.scenes == .choreography { return 0 }
     random = random &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
     let count = settings.scenes == .chaotic ? 7 : 8
     let base = settings.scenes == .chaotic ? 1 : 0
     var index = base + Int((random >> 32) % UInt64(count))
     if index == presetIndex { index = base + (index - base + 1) % count }
     return index
+  }
+  public func apply(_ newSettings: Settings, importing: Bool = false) {
+    let old = settings
+    settings = newSettings
+    // Next changes the active episode seed even when the saved settings are identical.
+    guard importing || old.scenes != settings.scenes || old.seed != settings.seed
+      || old.presetID != settings.presetID else { return }
+    reseed(settings.seed)
+    // A second selection during a fade should supersede the pending scene.
+    let index = Preset.catalog.firstIndex { $0.id == settings.presetID }
+    if let t = transition {
+      transition = min(t, 3 - t)
+      oldGeneration = generation
+      targetPreset = index
+    } else {
+      next(index: index)
+    }
   }
   public func reseed(_ seed: UInt64) {
     random = seed
@@ -138,7 +186,11 @@ public final class Scene {
     var result = settings
     result.randomizeStart = false
     result.seed = episodeSeed
-    result.presetID = Preset.catalog[presetIndex].id
+    if settings.scenes == .choreography {
+      result.presetID = nil
+    } else if orbit == nil {
+      result.presetID = Preset.catalog[presetIndex].id
+    }
     return result
   }
   private func outsideComposition(_ p: V2) -> Bool {
@@ -179,6 +231,12 @@ public final class Scene {
           opacity = 1
         }
       }
+      return
+    }
+    if let orbit {
+      episodeTime += delta
+      orbitTime += delta * Self.unitsPerSecond * settings.speed
+      sampleOrbit(orbit)
       return
     }
     if let reason = unsafeReason() {

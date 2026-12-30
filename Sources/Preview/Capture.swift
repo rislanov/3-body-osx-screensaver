@@ -23,8 +23,10 @@ enum Capture {
     let scout = Scene(settings: r.scene.settings, seed: r.scene.settings.seed, presetIndex: 1)
     for i in 0..<1800 {
       scout.advance(seconds: 1 / 30)
-      if scout.physics.minSeparation < bestDistance && !scout.isTransitioning {
-        bestDistance = scout.physics.minSeparation
+      let p = scout.positions
+      let separation = (0..<3).map { (p[$0] - p[($0 + 1) % 3]).length }.min()!
+      if separation < bestDistance && !scout.isTransitioning {
+        bestDistance = separation
         bestTime = Double(i + 1) / 30
       }
     }

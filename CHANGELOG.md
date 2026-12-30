@@ -2,6 +2,12 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
+## [0.2.0] - 2026-12-30
+
+- Add Choreography with the precomputed Dragonfly orbit, a faint guide and continuous playback in both visual modes.
+- Support seeded starting phases, JSON replay and `--preset dragonfly`. Keep the existing live preset sequence.
+- Bundle the orbit and attribution with the preview and saver. Verify both during package checks.
+
 ## [0.1.3] - 2026-11-10
 
 - Fix the Settings preview stopping when a later fullscreen ScreenSaverEngine session ends. Bind only an engine already running when the view starts.

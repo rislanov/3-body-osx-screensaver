@@ -1,0 +1,10 @@
+Dragonfly · Choreography
+Three-Body Catalogue © 2026 Milovan Šuvakov
+https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2
+M. Šuvakov, "A catalogue of over a million periodic orbits of the planar
+three-body problem", https://arxiv.org/abs/2612.44942
+
+The catalogue row in script/dragonfly.csv and the derived Dragonfly.bin
+are licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Changes include selection, numerical integration, rotation by the catalogue
+display angle, resampling and conversion to single precision for playback.

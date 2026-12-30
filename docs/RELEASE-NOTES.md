@@ -1,12 +1,10 @@
-ThreeBody 0.1.3 fixes black previews after a fullscreen session.
+ThreeBody 0.2.0 adds Choreography.
 
-- The Settings preview no longer attaches itself to an unrelated ScreenSaverEngine launched later.
-- The saver uses the module-qualified principal class `ThreeBodySaver.ThreeBodyView`.
-- Migration instructions explain how a retained per-user module can lose access to resources when its original path is removed.
-- Retains the figure-eight gallery thumbnail and English setup button.
-- Version 0.1.3, build 14. Apple Silicon; macOS 14 or later deployment target.
-
-The local installed build was checked in System Settings and two fullscreen sessions on the development Mac. See [the regression report](validation/black-preview-0.1.3.md) for evidence and limits.
+- Choose Scenes → Choreography for the Dragonfly orbit in Gravity Fabric or Cinematic.
+- Follow three stars around a shared path with continuous playback and adjustable trails.
+- Use a fixed seed to replay the starting phase. Auto, Chaotic and Figure Eight keep their original live simulations.
+- The precomputed orbit comes from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/#20.3934p1-D1c-30-2). Data integrated, rotated and resampled under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- Build 15 targets Apple Silicon and macOS 14 or later.
 
 The PKG installs the preview to `/Applications` and the saver to `/Library/Screen Savers` with administrator authorization. Screen saver selection remains manual. ZIP and SHA-256 checksums are also provided.
 

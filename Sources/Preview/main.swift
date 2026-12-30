@@ -42,7 +42,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           options: [.userInitiated, .latencyCritical], reason: "ThreeBody renderer benchmark")
       }
       if argument("--mode") == "cinematic" { settings.mode = .cinematic }
+      if argument("--mode") == "fabric" { settings.mode = .fabric }
       let index = argument("--preset").flatMap { id in Preset.catalog.firstIndex { $0.id == id } }
+      if argument("--preset") == "dragonfly" {
+        settings.scenes = .choreography
+        settings.presetID = nil
+      } else if index != nil && settings.scenes == .choreography {
+        settings.scenes = .auto
+      }
       renderer = try Renderer(
         scene: Scene(
           settings: settings,
@@ -189,11 +196,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     if now - lastTitleUpdate > 1 {
       subtitle.stringValue =
-        "\(Preset.catalog[renderer.scene.presetIndex].title)  ·  \(renderer.scene.settings.mode.rawValue)"
+        "\(renderer.scene.title)  ·  \(renderer.scene.settings.mode.rawValue)"
       diagnostics.stringValue =
         renderer.metrics
         + String(
-          format: "\nSimulation %.3f · seed %llu · %@", renderer.scene.physics.time,
+          format: "\nSimulation %.3f · seed %llu · %@", renderer.scene.simulationTime,
           renderer.scene.episodeSeed, renderer.scene.lastTransitionReason)
       if benchmarkStart != nil { memorySamples.append(Self.footprint()) }
       lastTitleUpdate = now
@@ -341,15 +348,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     panel = SettingsPanel(
       settings: renderer.scene.settings,
       replay: { [weak self] in self?.renderer.scene.replaySettings ?? Settings() }
-    ) { [weak self] s in
+    ) { [weak self] s, importing in
       guard let self else { return }
-      let old = self.renderer.scene.settings
       s.save(self.defaults)
-      self.renderer.scene.settings = s
-      if old.scenes != s.scenes || old.seed != s.seed || old.presetID != s.presetID {
-        self.renderer.scene.reseed(s.seed)
-        self.renderer.scene.next(index: Preset.catalog.firstIndex { $0.id == s.presetID })
-      }
+      self.renderer.scene.apply(s, importing: importing)
       self.startTimer()
     }
     window.beginSheet(panel!.window)

@@ -3,13 +3,20 @@ using namespace metal;
 struct Uniforms {
     float4 viewport; // width, height, aspect, scale
     float4 camera; // center x, center z, opacity, fabric
-    float4 style; // glow, grid, time, unused
+    float4 style; // glow, grid, time, choreography
     float4 bodies[3];
 };
 constant float3 palette[3] = {float3(.20,.72,1.0), float3(1.0,.25,.43), float3(1.0,.65,.25)};
 struct Out { float4 position [[position]]; float2 uv; float3 color; float alpha; float2 world; };
 float2 project(float3 p, constant Uniforms &u) {
     p.x -= u.camera.x; p.z -= u.camera.y;
+    if (u.style.w > .5) {
+        // Keep the whole orbit in frame, including its wings during close passes.
+        float tilt = u.camera.w > .5 ? .74 : .98;
+        float perspective = 1.0 / max(.5, 1.0 - p.z*.06 - p.y*.03);
+        return float2(p.x/u.viewport.z, (p.y-.42)*.84-p.z*tilt) * (1.48/u.viewport.w)*perspective
+             + float2(0, u.camera.w > .5 ? .08 : .03);
+    }
     float perspective = 1.0 / max(.5, 1.0 - p.z*.12 - p.y*.03);
     float tilt = u.camera.w > .5 ? .58 : .86;
     return float2(p.x/u.viewport.z, p.y*.84-p.z*tilt)* (1.48/u.viewport.w)*perspective + float2(0,u.camera.w > .5 ? -.14 : -.40);
@@ -58,6 +65,7 @@ vertex Out trailVertex(uint id [[vertex_id]], const device TrailVertex *v [[buff
     float2 d=(q-p)*u.viewport.xy;
     float2 normal=length(d)>1e-5 ? normalize(float2(-d.y,d.x)) : float2(0,1);
     float width=mix(.35,1.45,sqrt(a.point.w))*max(.65,u.viewport.y/1080.0);
+    if (u.style.w > .5) width = max(1.15, width * 1.25);
     Out o; o.position=float4(p+normal*a.point.z*width*2/u.viewport.xy,0,1);
     o.uv=float2(a.point.z,0); o.color=a.color.xyz; o.alpha=a.point.w; return o;
 }
@@ -70,6 +78,7 @@ vertex Out starVertex(uint id [[vertex_id]], uint instance [[instance_id]], cons
     float2 uv=corners[id];
     float2 p=project(float3(u.bodies[instance].x,.42,u.bodies[instance].y),u);
     float size=90*max(.45,u.viewport.y/1080.0);
+    if (u.style.w > .5) size *= 1.25;
     Out o; o.position=float4(p+uv*size*2/u.viewport.xy,0,1); o.uv=uv; o.color=palette[instance]; o.alpha=float(instance); return o;
 }
 fragment float4 starFragment(Out in [[stage_in]], constant Uniforms &u [[buffer(0)]]) {

@@ -57,6 +57,8 @@ mkdir -p "$STAGE"
 ditto dist/ThreeBodyPreview.app "$STAGE/ThreeBodyPreview.app"
 ditto dist/ThreeBody.saver "$STAGE/ThreeBody.saver"
 cp README.md LICENSE SPECIFICATION.md CHANGELOG.md VERSION BUILD_NUMBER "$STAGE/"
+mkdir -p "$STAGE/Resources"
+cp Resources/Dragonfly.txt "$STAGE/Resources/"
 ditto docs "$STAGE/docs"
 ditto -c -k --keepParent "$STAGE" "dist/$NAME.zip"
 (cd dist && shasum -a 256 "$NAME.pkg" "$NAME.zip" > "$NAME.sha256")
