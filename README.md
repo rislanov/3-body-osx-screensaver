@@ -30,7 +30,7 @@ One gold star starts at the top of the tree and two start on the lower branches.
 
 Select **Scenes → New Year** in ThreeBody’s settings. The scene repeats continuously, separate from the 150-orbit shuffle. Adjust **Speed**, **Glow** and **Quality** as usual. Press **R** in the preview to bring the stars back to the tips of the tree.
 
-New Year is available in [ThreeBody 0.4.0](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.0). To try it after installing the PKG without changing your saved settings, run `open -n /Applications/ThreeBodyPreview.app --args --preset new-year`.
+To try New Year after installing the PKG without changing your saved settings, run `open -n /Applications/ThreeBodyPreview.app --args --preset new-year`.
 
 ## Why the screensaver went black
 
@@ -38,18 +38,18 @@ Metal captured all three stars while the fullscreen saver showed a black screen.
 
 ## Install
 
-**ThreeBody 0.4.0** (build 25) requires Apple Silicon and macOS 14 or later.
+**ThreeBody 0.4.1** (build 26) requires Apple Silicon and macOS 14 or later.
 
 On macOS 27.2.1, the preview resumed after fullscreen in [installed checks on builds 23 and 24](docs/validation/0.3.1.md#recovery-on-build-23). If the preview goes black on builds 20 or 21, quit and reopen System Settings.
 
-Download the `.pkg` or ZIP from [ThreeBody 0.4.0 on GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.0). The installer requires administrator authorization and installs the following bundles.
+Download the `.pkg` or ZIP from [ThreeBody 0.4.1 on GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.1). The installer requires administrator authorization and installs the following bundles.
 
 - `/Applications/ThreeBodyPreview.app`
 - `/Library/Screen Savers/ThreeBody.saver`
 
 Select ThreeBody in System Settings → Screen Saver after installation. The installer does not select the saver, change lock settings, or terminate the system host. Stop the saver before updating. macOS may keep an old module loaded until logout/login. If you previously installed a per-user copy, do not move or remove it while macOS still has it loaded. See the [migration instructions](docs/RELEASING.md#moving-from-a-per-user-installation) before switching to the system-wide package.
 
-The current packages contain **ad-hoc-signed bundles and an unsigned installer; they are not notarized**. Downloaded builds may be blocked by Gatekeeper. For now, building locally is the development path; do not disable system protections. Developer ID distribution requirements are documented in [Releasing](docs/RELEASING.md).
+The official 0.4.1 downloads use **Developer ID signing and Apple notarization**. The installer, preview app and screen saver each carry a notarization ticket. Local builds and development artifacts use ad hoc signatures and an unsigned installer. See [Releasing](docs/RELEASING.md) for verification instructions.
 
 The ZIP contains the same bundles plus documentation for manual installation. Open `ThreeBody.saver` to use the system installation dialog, or run the preview app directly.
 
@@ -68,7 +68,7 @@ swift test -c release           # physics and scene tests
 ./script/verify.sh              # local GUI lifecycle and image checks
 ```
 
-Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.4.0-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
+Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.4.1-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
 
 The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Metal compiler is missing, the build bundles shader source for local runtime compilation. With the compiler installed, the build also includes a compiled metallib.
 

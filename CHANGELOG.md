@@ -2,6 +2,11 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
+## [0.4.1] - 2026-12-31
+
+- Sign the preview app, screen saver and installer with Developer ID. Require Apple notarization and verify the stapled tickets before publishing the PKG and ZIP.
+- Add [New Year to the interactive web demo](https://rislanov.github.io/3-body-osx-screensaver/#new-year). The macOS scenes and settings are unchanged from 0.4.0.
+
 ## [0.4.0] - 2026-12-31
 
 - Add **Scenes → New Year** to the macOS saver and preview. Three gold stars follow separate paths in orbit 21.542p1-D1-36-1 against a glowing evergreen.
