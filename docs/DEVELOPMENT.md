@@ -2,11 +2,18 @@
 
 See [README](../README.md) for prerequisites and build commands, and [RELEASING](RELEASING.md) for packaging.
 
+## Local builds
+
+The Codex Run action invokes `script/build_and_run.sh`. Use `./script/build.sh` to build without launching. With the optional Metal compiler installed, the build includes a compiled metallib. Otherwise it bundles the shader source for local runtime compilation. No third-party packages are required to run the app.
+
+Run `./script/verify.sh` for GUI lifecycle and image checks. See the [specification](../SPECIFICATION.md), [historical acceptance report](ACCEPTANCE.md) and [black preview regression check](validation/black-preview-0.1.3.md) for earlier results.
+
 ## Reproduce and capture
 
 ```sh
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --size 1440x900
 open -n dist/ThreeBodyPreview.app --args --preset choreography --seed 42
+open -n dist/ThreeBodyPreview.app --args --preset new-year
 open -n dist/ThreeBodyPreview.app --args --preset dragonfly --seed 42 --mode cinematic
 open -n dist/ThreeBodyPreview.app --args --preset binary --seed 17 --mode cinematic
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --time 12 --size 1920x1200 --snapshot "$PWD/artifacts/eight.png"
@@ -85,11 +92,13 @@ python3 script/build_web.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
-Open [localhost:8000](http://localhost:8000/). Use the arrow keys or swipe to change paths, Space to pause and F for fullscreen where supported. The URL fragment selects the orbit, for example [Blue Morpho](https://rislanov.github.io/3-body-osx-screensaver/#blue-morpho). Reduced motion starts paused.
+Open [localhost:8000](http://localhost:8000/). Use the arrow keys or swipe to change paths, Space to pause and F for fullscreen where supported. The URL fragment selects the orbit, for example [Blue Morpho](https://rislanov.github.io/3-body-osx-screensaver/#blue-morpho). With Reduce Motion enabled, the player starts paused with a complete outline. Enabling it during playback pauses the scene at its current phase. Press Play to resume.
 
-The exporter reads the eight IDs in `FEATURED`, verifies their SHA-256 digests and copies the original 12,288 little-endian float pairs per orbit. The web player uses the same periodic Catmull–Rom interpolation and one-third-period offsets as the saver. The three stars start with empty trails and reveal only the segments they have traversed. Together they finish the outline after a third of a period. The player uses the native seed-42 palette.
+The exporter reads the eight IDs in `FEATURED`, verifies their SHA-256 digests and copies the original 12,288 little-endian float pairs per orbit. The web player uses the same periodic Catmull–Rom interpolation and one-third-period offsets as the saver. In normal playback the three stars start with empty trails and reveal only the segments they have traversed. Together they finish the outline after a third of a period. The player uses the native seed-42 palette.
 
 The speed multiplier scales the same 0.18 simulation units per active second as the saver. The demo offers 1×, 2×, 5× and 10×. The gallery starts at 5×. A manual speed choice persists across scenes. A complete period takes `period / (0.18 * speed)` seconds. Automatic changes freeze motion for a 1.5-second fade out and a 1.5-second fade in, matching the saver. Manual selection and reduced motion skip the fades.
+
+To regenerate the New Year assets, run `python3 script/make_new_year.py` with NumPy, SciPy and Pillow installed.
 
 Select [New Year](https://rislanov.github.io/3-body-osx-screensaver/#new-year) to loop the tree at the native default of 2×, outside the eight-orbit rotation. On first selection, the player loads the native light mask and 24,000 interleaved samples of three independent paths. It interpolates linearly across the seam and keeps the camera drift continuous. The WebGL2 pass matches `newYearFragment` and outputs display RGB directly.
 
@@ -99,4 +108,4 @@ For a visual comparison, capture the native preview with `--preset dragonfly --m
 
 Run `node --test Tests/Web/orbits.mjs` with Node.js 22 or newer after exporting to check that the browser loader reproduces the source samples and preserves the center of mass, and to check the camera framing and trails.
 
-The Orbit demo workflow publishes only `build/site` to GitHub Pages on relevant changes to `main`. To check a deployment, load the direct link in a fresh tab, switch orbits, pause and resume, and try the mobile layout. The native release workflow remains separate.
+The Orbit demo workflow runs the web tests on pull requests. It publishes only `build/site` to GitHub Pages on relevant changes to `main`. To check a deployment, load the direct link in a fresh tab, switch orbits, pause and resume, and try the mobile layout. The native release workflow remains separate.

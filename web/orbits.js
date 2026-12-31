@@ -65,9 +65,9 @@ function guideSegments({ samples: n, period }, start, elapsed) {
   return ranges;
 }
 
-export function scene(orbit, start, elapsed, seconds, width, height) {
+export function scene(orbit, start, elapsed, seconds, width, height, { reducedMotion = false } = {}) {
   const phase = (start + elapsed / orbit.period) % 1;
-  const ranges = guideSegments(orbit, start, elapsed);
+  const ranges = reducedMotion ? [[0, orbit.samples]] : guideSegments(orbit, start, elapsed);
   const fit = Math.max(orbit.extentX / (.85 * width / height), orbit.extentY * .98 / .82);
   const scale = fit * (1 + .02 * Math.sin(seconds * Math.PI / 30));
   const x = .055 * Math.sin(phase * 2 * Math.PI);

@@ -46,13 +46,15 @@ Replace the example version with the new version. Check the commit and version b
 
 The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and contains no installer scripts. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles, license, credits, version files, changelog and the release notes as a standalone README. The image galleries stay online.
 
-Check a download from its directory:
+To uninstall a system-wide installation, select another screen saver and remove only `/Library/Screen Savers/ThreeBody.saver` and `/Applications/ThreeBodyPreview.app`. Log out and back in if macOS still has the previous module loaded.
+
+To check a download, put the PKG, ZIP and checksum file in one directory. Substitute the downloaded version below.
 
 ```sh
-shasum -a 256 -c ThreeBody-0.1.0-macos-arm64.sha256
+shasum -a 256 -c ThreeBody-0.4.1-macos-arm64.sha256
 ```
 
-Keep both the PKG and ZIP beside the checksum file when checking it. Checksums detect corruption; they are not Developer ID signatures.
+Checksums detect corruption. To verify the stapled ticket, run `xcrun stapler validate ThreeBody-0.4.1-macos-arm64.pkg` or use the same command on each extracted ZIP bundle.
 
 ## Signing and notarization
 
@@ -65,7 +67,7 @@ Store the following as **environment secrets** in `release`. Keep them out of re
 - `APPLE_TEAM_ID` identifies the team shared by both certificates.
 - `APPLE_ID` and `APPLE_APP_SPECIFIC_PASSWORD` authenticate with Apple's notary service.
 
-The signing step imports the identities into a temporary keychain, applies hardened runtime and secure timestamps, signs the installer, and removes the keychain. The next step submits the PKG, waits for an Accepted result, staples the tickets to the PKG and both bundles, and recreates the ZIP and checksums. Verification checks the tickets after extraction and assesses the installer with Gatekeeper. For a rejected submission, use the submission ID from the job with `xcrun notarytool log` and your local credentials.
+The signing step imports the identities into a temporary keychain, applies hardened runtime and secure timestamps, signs the installer, and removes the keychain. The next step submits the PKG, waits for an Accepted result, staples the tickets to the PKG and both bundles, and recreates the ZIP and checksums. The installer payload was packaged before stapling, so validate the PKG itself and the two bundles extracted from the ZIP. Verification checks the tickets after extraction and assesses the installer with Gatekeeper. For a rejected submission, use the submission ID from the job with `xcrun notarytool log` and your local credentials.
 
 Development builds and the original 0.4.0 downloads have ad hoc bundle signatures and an unsigned installer. For a new signed release, test the downloaded files on a clean Mac and confirm that the installed saver runs in its system host. Keep Gatekeeper enabled.
 
