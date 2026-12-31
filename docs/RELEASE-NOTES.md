@@ -1,6 +1,6 @@
 # ThreeBody 0.4.1 · Signed and notarized for macOS
 
-This is the first ThreeBody release signed with Developer ID and notarized by Apple. The official installer, preview app and screen saver each include a notarization ticket so macOS can check them offline. The scenes, controls and saved settings are unchanged from 0.4.0.
+This is the first ThreeBody release signed with Developer ID and notarized by Apple. The installer includes a notarization ticket for the package. In the ZIP, the preview app and screen saver each include their own ticket. The scenes, controls and saved settings are unchanged from 0.4.0.
 
 [Try New Year in your browser](https://rislanov.github.io/3-body-osx-screensaver/#new-year) or install ThreeBody to see the tree on your Mac.
 

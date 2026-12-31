@@ -36,6 +36,33 @@ test('the demo replays three evenly phased stars on each closed orbit', async t 
   }
 });
 
+test('reduced motion reveals the whole orbit without advancing the stars or trails', async t => {
+  for (const orbit of await gallery(t)) {
+    for (const elapsed of [0, orbit.period / 12]) {
+      const args = [orbit, .13, elapsed, 0, 960, 600];
+      const progressive = scene(...args);
+      const still = scene(...args, { reducedMotion: true });
+      assert.deepEqual(still.ranges, [[0, orbit.samples]]);
+      assert.notDeepEqual(progressive.ranges, still.ranges);
+      assert.deepEqual(still.bodies, progressive.bodies);
+      assert.equal(still.firstTrail, progressive.firstTrail);
+    }
+  }
+});
+
+test('the public demo declares a large social card backed by a published PNG', async () => {
+  const root = new URL('../../build/site/', import.meta.url);
+  const html = await readFile(new URL('index.html', root), 'utf8');
+  const image = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  assert.equal(image, 'https://rislanov.github.io/3-body-osx-screensaver/social.png');
+  assert.ok(html.includes(`name="twitter:image" content="${image}"`));
+  assert.match(html, /name="twitter:card" content="summary_large_image"/);
+  const png = await readFile(new URL('social.png', root));
+  assert.equal(png.toString('ascii', 1, 4), 'PNG');
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
+});
+
 test('the camera matches the seed-42 Dragonfly snapshot in Cinematic mode', async t => {
   assert.equal(typeof webgl, 'function');
   const [orbit] = await gallery(t);

@@ -24,7 +24,8 @@ function start(orbits) {
   let current, elapsed, viewTime, last, frame;
   const fadeDuration = 1500; // milliseconds per half, independent of playback speed
   let fade = fadeDuration;
-  let playing = !reduced.matches;
+  let reducedMotion = reduced.matches;
+  let playing = !reducedMotion;
   const number = n => String(n).padStart(2, '0');
   // Start with separated stars on the wings and tail of Dragonfly.
   const initial = orbit => orbit.id === 'dragonfly' ? 10019 / orbit.samples : .13;
@@ -85,7 +86,8 @@ function start(orbits) {
     if (orbit === newYear && !tree) return;
     const state = orbit === newYear
       ? newYearFrame(tree, elapsed, viewTime, canvas.width, canvas.height)
-      : scene(orbit, initial(orbit), elapsed, viewTime, canvas.width, canvas.height);
+      : scene(orbit, initial(orbit), elapsed, viewTime, canvas.width, canvas.height,
+              { reducedMotion });
     const alpha = fade / fadeDuration;
     state.opacity = alpha * alpha * (3 - 2 * alpha);
     try {
@@ -179,8 +181,8 @@ function start(orbits) {
       elapsed = Math.min(period, elapsed + step);
       viewTime += delta / 1000;
     }
-    if (elapsed >= period && (fade === 0 || reduced.matches)) {
-      select(current === orbits.length ? 1 : current + 1, { fadeIn: !reduced.matches });
+    if (elapsed >= period && (fade === 0 || reducedMotion)) {
+      select(current === orbits.length ? 1 : current + 1, { fadeIn: !reducedMotion });
     } else {
       draw();
     }
@@ -195,7 +197,7 @@ function start(orbits) {
     idleTimer = undefined;
     const root = document.documentElement;
     root.classList.remove('immersive');
-    if (document.fullscreenElement && playing && !about.open && !reduced.matches) {
+    if (document.fullscreenElement && playing && !about.open && !reducedMotion) {
       idleTimer = setTimeout(() => {
         if (!document.querySelector(':focus-visible') && document.activeElement !== speed) {
           root.classList.add('immersive');
@@ -268,7 +270,15 @@ function start(orbits) {
   });
   window.addEventListener('hashchange', () => fromHash());
   document.addEventListener('visibilitychange', sync);
-  reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; sync(); } });
+  reduced.addEventListener('change', event => {
+    reducedMotion = event.matches;
+    if (reducedMotion) {
+      playing = false;
+      fade = fadeDuration;
+      sync();
+    }
+    draw();
+  });
   about.addEventListener('close', sync);
   find('#about').addEventListener('click', sync);
   controls.hidden = rail.hidden = false;
