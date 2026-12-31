@@ -111,11 +111,11 @@ const composite = `
   }`;
 
 // Each pair of vertices shares a position and a point along its tangent.
-function strip(points, vertices, closed) {
+function strip(points, vertices, closed, first = 0) {
   const n = points.length;
-  for (let i = 0; i < vertices.length / 4; i += 2) {
+  for (let i = first * 2; i < vertices.length / 4; i += 2) {
     const p = i % n;
-    const prev = p === 0 ? (closed ? n - 2 : p) : p - 2;
+    const prev = p === first * 2 ? (closed ? n - 2 : p) : p - 2;
     const next = p + 2 === n ? (closed ? 0 : p) : p + 2;
     const j = i * 4;
     vertices[j] = vertices[j+4] = points[p];
@@ -214,14 +214,16 @@ export function webgl(canvas) {
     }
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     gl.uniform1i(lines.body, -1);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * (orbit.samples + 1));
+    for (const [from, end] of frame.ranges) {
+      gl.drawArrays(gl.TRIANGLE_STRIP, from * 2, (end - from + 1) * 2);
+    }
     gl.bindBuffer(gl.ARRAY_BUFFER, trail);
     gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
     for (let i = 0; i < 3; i++) {
       sampleTrail(frame, i, points);
-      gl.bufferData(gl.ARRAY_BUFFER, strip(points, vertices, false), gl.STREAM_DRAW);
+      gl.bufferData(gl.ARRAY_BUFFER, strip(points, vertices, false, frame.firstTrail), gl.STREAM_DRAW);
       gl.uniform1i(lines.body, i);
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * trailSize);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 2 * frame.firstTrail, 2 * (trailSize - frame.firstTrail));
       lights.set(bodies[i], i * 3);
       lights[i * 3 + 2] = proximity[i];
     }

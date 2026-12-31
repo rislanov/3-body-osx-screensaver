@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { loadOrbits, position, project, sampleTrail, scene, trailSize } from '../../build/site/orbits.js';
+import { loadOrbits, position, project, sampleTrail, scene, trailSize, unitsPerSecond } from '../../build/site/orbits.js';
 import { webgl } from '../../build/site/cinematic.js';
 
 async function gallery(t) {
@@ -38,8 +38,7 @@ test('the demo replays three evenly phased stars on each closed orbit', async t 
 test('the camera matches the seed-42 Dragonfly snapshot in Cinematic mode', async t => {
   assert.equal(typeof webgl, 'function');
   const [orbit] = await gallery(t);
-  const phase = .5682303266525804 + 48 * .36 / orbit.period;
-  const frame = scene(orbit, phase, 48, 960, 600);
+  const frame = scene(orbit, .5682303266525804, 48 * 2 * unitsPerSecond, 48, 960, 600);
   // Bright centers measured in the native 960×600 preview at 48 seconds.
   const centers = [[439, 146], [336, 264], [688, 459]];
   frame.bodies.forEach((point, i) => {
@@ -54,7 +53,7 @@ test('the camera matches the seed-42 Dragonfly snapshot in Cinematic mode', asyn
 test('three independent 3.24-unit trails meet their stars across the phase boundary', async t => {
   const path = new Float32Array(2 * trailSize);
   for (const orbit of await gallery(t)) {
-    const frame = scene(orbit, 0, 0, 390, 600);
+    const frame = scene(orbit, 0, orbit.period, 0, 390, 600);
     for (let i = 0; i < 3; i++) {
       sampleTrail(frame, i, path);
       const tail = position(orbit, 1 + i / 3 - 3.24 / orbit.period);
@@ -64,4 +63,46 @@ test('three independent 3.24-unit trails meet their stars across the phase bound
       }
     }
   }
+});
+
+test('the three stars start without history and only trace their own arcs', async t => {
+  const points = new Float32Array(trailSize * 2);
+  for (const orbit of await gallery(t)) {
+    const start = .91;
+    const initial = scene(orbit, start, 0, 0, 960, 600);
+    assert.deepEqual(initial.ranges, []);
+    assert.equal(initial.firstTrail, trailSize - 1);
+    const frame = scene(orbit, start, .143, 1, 960, 600);
+    assert.ok(frame.firstTrail > 0 && frame.firstTrail < trailSize - 1);
+    for (let body = 0; body < 3; body++) {
+      sampleTrail(frame, body, points);
+      for (let axis = 0; axis < 2; axis++) {
+        assert.ok(Math.abs(initial.bodies[body][axis] - points[2 * frame.firstTrail + axis]) < 1e-6);
+        assert.ok(Math.abs(frame.bodies[body][axis] - points[points.length - 2 + axis]) < 1e-6);
+      }
+    }
+  }
+});
+
+test('completed segments split at the seam and close after one third of a period', async t => {
+  for (const orbit of await gallery(t)) {
+    const n = orbit.samples;
+    const at = elapsed => scene(orbit, (n - 10.5) / n, elapsed, 0, 960, 600).ranges;
+    assert.deepEqual(at(orbit.period * 1.25 / n), []);
+    assert.deepEqual(at(orbit.period * 16 / n), [
+      [n - 10, n], [0, 5], [n / 3 - 10, n / 3 + 5], [2 * n / 3 - 10, 2 * n / 3 + 5],
+    ]);
+    assert.deepEqual(at(orbit.period / 3), [[0, n]]);
+    assert.deepEqual(at(orbit.period), [[0, n]]);
+  }
+});
+
+test('the exported speed menu uses the native 1× clock and defaults to 5×', async () => {
+  const html = await readFile(new URL('../../build/site/index.html', import.meta.url), 'utf8');
+  const menu = html.match(/<select id="speed"[^>]*>(.*?)<\/select>/s)[1];
+  const choices = Array.from(menu.matchAll(/<option value="(\d+)"( selected)?>(\d+)×/g));
+  assert.deepEqual(choices.map(m => [m[1], !!m[2], m[3]]), [
+    ['1', false, '1'], ['5', true, '5'], ['10', false, '10'],
+  ]);
+  assert.equal(unitsPerSecond, .18);
 });

@@ -1,4 +1,4 @@
-import { drawIcon, loadOrbits, scene, draw2D } from './orbits.js';
+import { drawIcon, loadOrbits, scene, draw2D, unitsPerSecond } from './orbits.js';
 import { webgl } from './cinematic.js';
 
 const find = selector => document.querySelector(selector);
@@ -17,7 +17,7 @@ about.onclick = event => {
 function start(orbits) {
   const controls = find('.controls');
   let canvas = stage.querySelector('canvas'), render;
-  let current, elapsed, viewTime, duration, last, frame;
+  let current, elapsed, viewTime, last, frame;
   const fadeDuration = 1500; // milliseconds per half, independent of playback speed
   let fade = fadeDuration;
   let playing = !reduced.matches;
@@ -52,8 +52,7 @@ function start(orbits) {
 
   function draw() {
     const orbit = orbits[current];
-    const phase = (initial(orbit) + elapsed / duration) % 1;
-    const state = scene(orbit, phase, viewTime, canvas.width, canvas.height);
+    const state = scene(orbit, initial(orbit), elapsed, viewTime, canvas.width, canvas.height);
     const alpha = fade / fadeDuration;
     state.opacity = alpha * alpha * (3 - 2 * alpha);
     try {
@@ -96,8 +95,6 @@ function start(orbits) {
     elapsed = 0;
     viewTime = 0;
     fade = fadeIn ? 0 : fadeDuration;
-    // Keep the native time parameter within each curve. Compress long periods for the demo.
-    duration = 1000 * Math.max(18, Math.min(66, orbit.period));
     find('h1').textContent = orbit.title;
     find('#count').textContent = number(current + 1) + ' / ' + number(orbits.length);
     buttons.forEach((button, i) => {
@@ -119,18 +116,21 @@ function start(orbits) {
     select(Math.max(0, orbits.findIndex(orbit => orbit.id === location.hash.slice(1))), options);
   }
   function tick(now) {
-    const delta = last === undefined ? 0 : Math.min(100, now - last);
+    // Bound catch-up after a stall while still advancing on slow software renderers.
+    const delta = last === undefined ? 0 : Math.max(0, Math.min(250, now - last));
+    const period = orbits[current].period;
     last = now;
     // Scene.advance freezes both clocks during the two halves of an automatic fade.
-    if (elapsed >= duration) {
+    if (elapsed >= period) {
       fade = Math.max(0, fade - delta);
     } else if (fade < fadeDuration) {
       fade = Math.min(fadeDuration, fade + delta);
     } else {
-      elapsed = Math.min(duration, elapsed + delta * Number(speed.value));
+      // Accumulate simulation time so a speed change never moves the stars retroactively.
+      elapsed = Math.min(period, elapsed + delta / 1000 * unitsPerSecond * Number(speed.value));
       viewTime += delta / 1000;
     }
-    if (elapsed >= duration && (fade === 0 || reduced.matches)) {
+    if (elapsed >= period && (fade === 0 || reduced.matches)) {
       select(current + 1, { fadeIn: !reduced.matches });
     } else {
       draw();

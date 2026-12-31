@@ -43,11 +43,31 @@ export function position({ points, samples }, phase, out = [], offset = 0) {
 
 // Linear RGB from Renderer.swift, using the seed-42 palette.
 export const palette = [[.04, .76, 1], [.92, .20, .78], [1, .52, .34]];
-const history = 18 * .18; // Settings.trailSeconds × Scene.unitsPerSecond
+export const unitsPerSecond = .18; // Scene.unitsPerSecond
+const history = 18 * unitsPerSecond;
 const steps = 648; // 12 physics ticks between samples, at 2400 Hz
 export const trailSize = steps + 1;
 
-export function scene(orbit, phase, seconds, width, height) {
+// Half-open ranges of completed segments, as in Scene.guideSegments. A range
+// ending at n includes the duplicated vertex at the seam of the closed strip.
+function guideSegments({ samples: n, period }, start, elapsed) {
+  if (elapsed >= period / 3) return [[0, n]];
+  const first = Math.ceil(start * n);
+  const length = Math.floor((start + elapsed / period) * n) - first;
+  if (length <= 0) return [];
+  const ranges = [];
+  for (let body = 0; body < 3; body++) {
+    const from = (first + body * (n / 3)) % n;
+    const end = from + length;
+    ranges.push([from, Math.min(end, n)]);
+    if (end > n) ranges.push([0, end - n]);
+  }
+  return ranges;
+}
+
+export function scene(orbit, start, elapsed, seconds, width, height) {
+  const phase = (start + elapsed / orbit.period) % 1;
+  const ranges = guideSegments(orbit, start, elapsed);
   const fit = Math.max(orbit.extentX / (.85 * width / height), orbit.extentY * .98 / .82);
   const scale = fit * (1 + .02 * Math.sin(seconds * Math.PI / 30));
   const x = .055 * Math.sin(phase * 2 * Math.PI);
@@ -59,15 +79,18 @@ export function scene(orbit, phase, seconds, width, height) {
     const t = Math.max(0, Math.min(1, (nearest - .32) / .96));
     return 1 - t * t * (3 - 2 * t);
   });
-  return { orbit, phase, width, height, x, z, scale, bodies, proximity, opacity: 1 };
+  // Right-align the history so the newest vertex always has age 1.
+  const firstTrail = steps - Math.min(steps, Math.ceil(elapsed * steps / history));
+  return { orbit, phase, elapsed, ranges, firstTrail, width, height, x, z, scale, bodies, proximity, opacity: 1 };
 }
 
 // A rolling window of the periodic curve, including a sample exactly at the star.
 // Infinity has trails longer than a third of a period, so keep all three separate.
-export function sampleTrail({ orbit, phase }, body, points) {
+export function sampleTrail({ orbit, phase, elapsed, firstTrail }, body, points) {
   const head = phase + body / 3;
-  for (let i = 0; i <= steps; i++) {
-    position(orbit, head - (1 - i / steps) * history / orbit.period, points, i * 2);
+  for (let i = firstTrail; i <= steps; i++) {
+    const lookback = Math.min(elapsed, (1 - i / steps) * history);
+    position(orbit, head - lookback / orbit.period, points, i * 2);
   }
 }
 
@@ -121,8 +144,15 @@ export function draw2D(ctx, frame) {
   ctx.lineJoin = 'round';
   ctx.lineWidth = Math.max(1.38, 1.43 * height / 1080);
   ctx.beginPath();
-  for (let i = 0; i < orbit.points.length; i += 4) ctx.lineTo(...project(frame, orbit.points[i], orbit.points[i + 1]));
-  ctx.closePath();
+  const vertex = i => {
+    const j = 2 * (i % orbit.samples);
+    return project(frame, orbit.points[j], orbit.points[j + 1]);
+  };
+  for (const [from, end] of frame.ranges) {
+    ctx.moveTo(...vertex(from));
+    for (let i = from + 2; i < end; i += 2) ctx.lineTo(...vertex(i));
+    ctx.lineTo(...vertex(end));
+  }
   ctx.stroke();
   ctx.globalCompositeOperation = 'screen';
   const points = new Float32Array(trailSize * 2);
@@ -130,12 +160,13 @@ export function draw2D(ctx, frame) {
     sampleTrail(frame, body, points);
     const rgb = palette[body].map(c => Math.round(200 * Math.sqrt(c))).join(',');
     ctx.strokeStyle = 'rgb(' + rgb + ')';
-    for (let i = 0; i < steps; i += 12) {
-      const age = (i + 6) / steps;
+    for (let i = frame.firstTrail; i < steps; i += 12) {
+      const end = Math.min(steps, i + 12);
+      const age = (i + end) / (2 * steps);
       ctx.globalAlpha = opacity * age ** .9;
       ctx.lineWidth = Math.max(1.38, (.35 + 1.1 * Math.sqrt(age)) * 1.5 * height / 1080);
       ctx.beginPath();
-      for (let j = i; j <= i + 12; j++) ctx.lineTo(...project(frame, points[2 * j], points[2 * j + 1]));
+      for (let j = i; j <= end; j++) ctx.lineTo(...project(frame, points[2 * j], points[2 * j + 1]));
       ctx.stroke();
     }
     const [x, y] = project(frame, ...p);
