@@ -47,7 +47,7 @@ Choose **Scenes → New Year** or [play it in your browser](https://rislanov.git
 
 ## Controls and settings
 
-**Apply to Screen Saver** saves your animation for the next time ThreeBody starts. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
+**Apply to Screen Saver** saves your animation. If ThreeBody 0.5.2 is already running, allow a few seconds for the change to appear. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
 
 To use a draft later, reopen **Customize Animation** and click **Apply to Screen Saver**.
 

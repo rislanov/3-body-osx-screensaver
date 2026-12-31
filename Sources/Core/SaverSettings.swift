@@ -6,9 +6,21 @@ import Foundation
 struct SaverSettings {
   let url: URL?
   private static let optionsKey = "saverOptions"
+  private static let lastApplyKey = "lastReadableApply"
   private static let maxBytes = 64 * 1024
 
+  // The Preview lifecycle harness and the loaded saver are separate modules.
+  // Both must use the same isolated file and defaults domain during a test.
+  static var lifecycleID: String { "ThreeBodyLifecycle-\(ProcessInfo.processInfo.processIdentifier)" }
+  static var lifecycleURL: URL {
+    FileManager.default.temporaryDirectory.appendingPathComponent(lifecycleID)
+      .appendingPathComponent("applied.json")
+  }
+
   static let current: SaverSettings = {
+    if CommandLine.arguments.contains("--lifecycle-test") {
+      return SaverSettings(url: lifecycleURL)
+    }
     // Foundation's home directory inside legacyScreenSaver is its container.
     var account = passwd()
     var result: UnsafeMutablePointer<passwd>?
@@ -97,12 +109,20 @@ struct SaverSettings {
   }
 
   func load(_ defaults: UserDefaults) -> Configuration {
-    let applied = snapshot()
-    let local = defaults.data(forKey: Self.optionsKey).flatMap {
-      try? JSONDecoder().decode(Configuration.self, from: $0)
+    func stored(_ key: String) -> Configuration? {
+      guard let data = defaults.data(forKey: key), data.count <= Self.maxBytes else { return nil }
+      return try? JSONDecoder().decode(Configuration.self, from: data)
     }
-    // Native edits belong to the Apply they were made against. Even reapplying
-    // identical values gets a fresh UUID, so no timestamps or polling are needed.
+
+    // A transient read failure on a new view must not revive native settings
+    // from before the last Apply. Keep this fallback separate from Options.
+    let backup = stored(Self.lastApplyKey)
+    let applied = snapshot() ?? backup
+    if let applied, applied.revision != backup?.revision,
+      let data = try? JSONEncoder().encode(applied) {
+      defaults.set(data, forKey: Self.lastApplyKey)
+    }
+    let local = stored(Self.optionsKey)
     if var applied, applied.revision != local?.revision {
       applied.settings = applied.settings.forStorage
       return applied
@@ -111,21 +131,19 @@ struct SaverSettings {
       revision: applied?.revision, settings: local?.settings.forStorage ?? Settings.load(defaults))
   }
 
-  // A repeated start may reuse a running view. Keep its scene if the file is
-  // missing or unreadable instead of reverting to the pre-upgrade defaults.
-  func update(after revision: UUID?, in defaults: UserDefaults) -> Configuration? {
+  // Two native edits can share the same Apply revision. Compare the saved
+  // settings, never the randomized seed or playback state of a running scene.
+  func update(after previous: Configuration, in defaults: UserDefaults) -> Configuration? {
     let latest = load(defaults)
-    guard latest.revision != nil, latest.revision != revision else { return nil }
-    return latest
+    if previous.revision != nil && latest.revision == nil { return nil }
+    return latest == previous ? nil : latest
   }
 
-  func saveOptions(_ settings: Settings, basedOn revision: UUID?, in defaults: UserDefaults) -> Bool {
-    guard snapshot()?.revision == revision,
-      let data = try? JSONEncoder().encode(
-        Configuration(revision: revision, settings: settings.forStorage))
-    else { return false }
+  func saveOptions(_ settings: Settings, basedOn previous: Configuration, in defaults: UserDefaults) -> Bool {
+    let next = Configuration(revision: previous.revision, settings: settings.forStorage)
+    guard load(defaults) == previous, let data = try? JSONEncoder().encode(next),
+      data.count <= Self.maxBytes else { return false }
     defaults.set(data, forKey: Self.optionsKey)
-    defaults.synchronize()
-    return true
+    return defaults.synchronize() && load(defaults) == next
   }
 }

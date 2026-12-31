@@ -513,6 +513,38 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
   }
 
+  private func testSettingsRefresh(_ type: ScreenSaverView.Type) throws {
+    let view = type.init(frame: NSRect(x: 0, y: 0, width: 320, height: 200), isPreview: false)!
+    metal.addSubview(view)
+    defer {
+      view.stopAnimation()
+      view.removeFromSuperview()
+    }
+    var settings = Settings.appDefaults
+    settings.scenes = .newYear
+    settings.save(UserDefaults(suiteName: SaverSettings.lifecycleID)!)
+    view.startAnimation()
+    let surface = view.subviews.first as? MTKView
+    let renderer = surface?.delegate
+    func check(_ scene: SceneMode) throws {
+      guard let surface, let renderer, surface.delegate === renderer,
+        view.subviews.count == 1, view.subviews.first === surface,
+        view.value(forKey: "diagnosticScene") as? String == scene.rawValue
+      else { throw RenderError.unavailable("FAIL: retained view failed to show " + scene.rawValue) }
+    }
+    try check(.newYear)
+    settings.scenes = .eight
+    try SaverSettings.current.publish(settings)
+    view.startAnimation()
+    try check(.eight)
+    settings.scenes = .newYear
+    try SaverSettings.current.publish(settings)
+    for _ in 0..<120 { autoreleasepool { view.animateOneFrame() } }
+    try check(.newYear)
+    view.startAnimation()
+    try check(.newYear)
+  }
+
   func lifecycleTest() {
     do {
       let url = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(
@@ -520,7 +552,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       guard let bundle = Bundle(url: url), bundle.load(),
         let type = bundle.principalClass as? ScreenSaverView.Type
       else { throw RenderError.unavailable("Saver bundle failed to load") }
+      let directory = SaverSettings.lifecycleURL.deletingLastPathComponent()
+      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+      defer {
+        try? FileManager.default.removeItem(at: directory)
+        UserDefaults.standard.removePersistentDomain(forName: SaverSettings.lifecycleID)
+      }
       var log = ["Loaded development saver from \(url.path)"]
+      try testSettingsRefresh(type)
+      log.append("Retained view picked up Apply on repeated start and without restart")
       try testFullscreenExit(type)
       log.append("Fullscreen exit, reverse order and cancellation checks completed")
       var retainedViews: [ScreenSaverView] = []

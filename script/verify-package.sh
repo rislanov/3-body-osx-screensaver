@@ -63,15 +63,15 @@ for language in ('en', 'ru', 'sr'):
         assert label in page
 info = ET.parse(root / 'payload.pkg/PackageInfo').getroot()
 scripts, = info.findall('scripts')
-hook, = scripts
-assert hook.tag == 'preinstall' and hook.get('file') == './preinstall'
+phases = ['postinstall', 'preinstall']
+assert sorted(hook.tag for hook in scripts) == phases
+assert all(hook.get('file') == './' + hook.tag for hook in scripts)
 folder = root / 'payload.pkg/Scripts'
-assert not folder.is_symlink()
-script, = folder.iterdir()
-assert script.name == 'preinstall' and not script.is_symlink() and script.is_file()
-assert os.access(script, os.X_OK)
-assert script.read_bytes() == pathlib.Path('script/installer/preinstall').read_bytes()
-subprocess.run(['/bin/sh', '-n', str(script)], check=True)
+assert not folder.is_symlink() and sorted(f.name for f in folder.iterdir()) == phases
+for script in folder.iterdir():
+    assert not script.is_symlink() and script.is_file() and os.access(script, os.X_OK)
+    assert script.read_bytes() == pathlib.Path('script/installer/preinstall').read_bytes()
+    subprocess.run(['/bin/sh', '-n', str(script)], check=True)
 assert info.get('version') == os.environ['VERSION']
 assert info.get('install-location') == '/'
 payload = root / 'payload.pkg/Payload'

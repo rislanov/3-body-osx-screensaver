@@ -37,7 +37,9 @@ with open(path, 'wb') as f:
     plistlib.dump(components, f)
 PY
 mkdir "$PACKAGE_WORK/scripts"
-install -m 755 script/installer/preinstall "$PACKAGE_WORK/scripts/preinstall"
+for phase in preinstall postinstall; do
+  install -m 755 script/installer/preinstall "$PACKAGE_WORK/scripts/$phase"
+done
 pkgbuild --root "$PAYLOAD" --component-plist "$PACKAGE_WORK/components.plist" \
   --scripts "$PACKAGE_WORK/scripts" \
   --identifier studio.threebody.installer --version "$VERSION" \

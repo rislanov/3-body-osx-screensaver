@@ -21,15 +21,17 @@ final class ThreeBodyView: ScreenSaverView {
   private var recoveredPreview = false
 
   private var settingsPanel: SettingsPanel?
-  private var optionsRevision: UUID?
-  private var renderedRevision: UUID?
+  private var optionsConfiguration: SaverSettings.Configuration?
+  private var renderedConfiguration: SaverSettings.Configuration?
   private var powerCheck = 0
   private var statsStart = 0.0
   private var statsFrames = 0
   private var capturedDiagnostics = false
   private let diagnosticID = UUID().uuidString
   private static var diagnosticCaptures = 0
-  private let defaults = ScreenSaverDefaults(forModuleWithName: "studio.threebody.saver")!
+  private let defaults: UserDefaults = CommandLine.arguments.contains("--lifecycle-test")
+    ? UserDefaults(suiteName: SaverSettings.lifecycleID)!
+    : ScreenSaverDefaults(forModuleWithName: "studio.threebody.saver")!
   override init?(frame: NSRect, isPreview: Bool) {
     super.init(frame: frame, isPreview: isPreview)
     wantsLayer = true
@@ -48,9 +50,8 @@ final class ThreeBodyView: ScreenSaverView {
   private func setup(resumingPreview: Bool) {
     let configuration: SaverSettings.Configuration
     if active {
-      // macOS can start an already running view again after Apply. Only a
-      // new publication should restart its scene, never a duplicate callback.
-      guard let update = SaverSettings.current.update(after: renderedRevision, in: defaults)
+      guard let renderedConfiguration,
+        let update = SaverSettings.current.update(after: renderedConfiguration, in: defaults)
       else { return }
       configuration = update
     } else {
@@ -68,7 +69,7 @@ final class ThreeBodyView: ScreenSaverView {
     let scene = Scene.launch(settings: configuration.settings, history: remember ? defaults : nil)
     if let renderer, let metalView {
       renderer.scene = scene
-      renderedRevision = configuration.revision
+      renderedConfiguration = configuration
       lastTime = nil
       animationTimeInterval = 1 / Double(renderer.preferredFPS(
         pixelCount: Int(metalView.drawableSize.width * metalView.drawableSize.height)))
@@ -84,7 +85,7 @@ final class ThreeBodyView: ScreenSaverView {
       addSubview(v)
       metalView = v
       renderer = r
-      renderedRevision = configuration.revision
+      renderedConfiguration = configuration
       animationTimeInterval =
         1 / Double(r.preferredFPS(pixelCount: Int(v.drawableSize.width * v.drawableSize.height)))
     } catch {
@@ -154,11 +155,13 @@ final class ThreeBodyView: ScreenSaverView {
       lastTime = nil
       return
     }
+    // A retained thumbnail may receive no new start callback after Apply.
+    powerCheck += 1
+    if powerCheck % 120 == 0 { setup(resumingPreview: startedIndependently) }
     r.scene.viewportAspect = max(0.25, v.drawableSize.width / max(1, v.drawableSize.height))
     let now = CACurrentMediaTime()
     if let lastTime { r.scene.advance(seconds: now - lastTime) }
     lastTime = now
-    powerCheck += 1
     if powerCheck % 120 == 0 {
       updateDiagnosticPresentation(r, view: v)
       animationTimeInterval =
@@ -374,28 +377,30 @@ final class ThreeBodyView: ScreenSaverView {
       return panel.window
     }
     let configuration = SaverSettings.current.load(defaults)
-    optionsRevision = configuration.revision
+    optionsConfiguration = configuration
     if settingsPanel == nil {
       settingsPanel = SettingsPanel(
         settings: configuration.settings,
         replay: { [weak self] in
           // A retained thumbnail may still be running the scene from before Apply.
-          guard let self, self.renderedRevision == self.optionsRevision else { return nil }
+          guard let self, self.renderedConfiguration == self.optionsConfiguration else { return nil }
           return self.renderer?.scene.replaySettings
         }
       ) { [weak self] settings, importing in
         guard let self else { return false }
-        guard SaverSettings.current.saveOptions(
-          settings, basedOn: self.optionsRevision, in: self.defaults)
+        guard let previous = self.optionsConfiguration,
+          SaverSettings.current.saveOptions(settings, basedOn: previous, in: self.defaults)
         else {
           let latest = SaverSettings.current.load(self.defaults)
-          self.optionsRevision = latest.revision
+          self.optionsConfiguration = latest
           self.settingsPanel?.reload(
-            latest.settings, message: "Settings changed in Preview. Review them and try again.")
+            latest.settings, message: "Could not save. Review the latest settings and try again.")
           return false
         }
         self.renderer?.scene.apply(settings, importing: importing)
-        self.renderedRevision = self.optionsRevision
+        let saved = SaverSettings.Configuration(revision: previous.revision, settings: settings.forStorage)
+        self.optionsConfiguration = saved
+        self.renderedConfiguration = saved
         self.lastTime = nil
         return true
       }
@@ -405,6 +410,7 @@ final class ThreeBodyView: ScreenSaverView {
     return settingsPanel?.window
   }
   // Accessible to the standalone lifecycle harness; never controls the host process.
+  @objc var diagnosticScene: String? { renderer?.scene.settings.scenes.rawValue }
   @objc var diagnosticLastDrawableID: UInt64 { renderer?.lastDrawableID ?? 0 }
   @objc var diagnosticSubmittedFrames: Int { renderer?.submittedFrames ?? 0 }
   @objc var diagnosticSimulationTime: Double { renderer?.scene.simulationTime ?? 0 }

@@ -1,15 +1,17 @@
 #!/bin/sh
-# Run before replacement, while lsof can still identify the old mapped file.
+# Installed twice. The second pass handles a host that started during replacement.
+# Match mapped files even if the previous installation was removed from disk.
 # A skipped refresh must never block installation.
 [ "${3:-}" = / ] || exit 0
-[ -f '/Library/Screen Savers/ThreeBody.saver/Contents/MacOS/ThreeBody' ] || exit 0
+phase=${0##*/}
+case "$phase" in preinstall|postinstall) ;; *) exit 0 ;; esac
 uid=$(/usr/bin/stat -f%u /dev/console) || exit 0
 case "$uid" in ''|*[!0-9]*) exit 0 ;; esac
 [ "$uid" -ge 501 ] || exit 0
 
 # Only the console user may inspect or signal their own host. Use literal
 # script input rather than executing anything from the installed application.
-set -- /bin/sh -s -- "$uid"
+set -- /bin/sh -s -- "$uid" "$phase"
 if [ "$(/usr/bin/id -u)" = 0 ]; then
   set -- /usr/bin/sudo -n -u "#$uid" -- "$@"
 fi
@@ -26,14 +28,30 @@ idle_session() {
 
 idle_session || exit 0
 hosts=$(/usr/bin/pgrep -u "$uid" -x legacyScreenSaver) || exit 0
+saver='/Library/Screen Savers/ThreeBody.saver/Contents/MacOS/ThreeBody'
+current=''
+if [ "$2" = postinstall ]; then
+  current=$(/usr/bin/stat -f '0x%Xd:%i' "$saver") || exit 0
+  printf '%s\n' "$current" | /usr/bin/grep -Eq '^0x[[:xdigit:]]+:[1-9][0-9]*$' || exit 0
+fi
 for pid in $hosts; do
   case "$pid" in ''|0|1|*[!0-9]*) continue ;; esac
-  files=$(/usr/sbin/lsof -nP -a -u "$uid" -p "$pid" -d txt -Fn) || continue
-  printf '%s\n' "$files" | /usr/bin/awk '
+  files=$(/usr/sbin/lsof -nP -a -u "$uid" -p "$pid" -d txt -FfDin) || continue
+  printf '%s\n' "$files" | /usr/bin/awk -v saver="n$saver" -v current="$current" '
+    /^f/ { device = inode = "" }
+    /^D0x[[:xdigit:]]+$/ { device = tolower(substr($0, 2)) }
+    /^i[1-9][0-9]*$/ { inode = substr($0, 2) }
     $0 == "n/System/Library/Frameworks/ScreenSaver.framework/PlugIns/legacyScreenSaver.appex/Contents/MacOS/legacyScreenSaver" { host = 1 }
-    $0 == "n/Library/Screen Savers/ThreeBody.saver/Contents/MacOS/ThreeBody" { threebody = 1; next }
+    $0 == saver {
+      threebody++
+      # Compare identifiers as text: APFS inode numbers can exceed 2^53.
+      if (current && (!device || !inode || device ":" inode == tolower(current))) skip = 1
+      next
+    }
+    # Metal may also map the bundled shader library and textures.
+    index($0, "n/Library/Screen Savers/ThreeBody.saver/Contents/Resources/") == 1 { next }
     tolower($0) ~ /\.saver\// { other = 1 }
-    END { exit !(host && threebody && !other) }
+    END { exit !(host && threebody == 1 && !other && !skip) }
   ' || continue
   idle_session || exit 0
   /usr/bin/pgrep -u "$uid" -x legacyScreenSaver | /usr/bin/grep -Fxq "$pid" || continue
@@ -43,6 +61,9 @@ for pid in $hosts; do
     kill -0 "$pid" 2>/dev/null || break
     /bin/sleep 0.1
   done
+  if kill -0 "$pid" 2>/dev/null; then
+    echo "ThreeBody host still running after refresh request" >&2
+  fi
 done
 USER_SCRIPT
 exit 0
