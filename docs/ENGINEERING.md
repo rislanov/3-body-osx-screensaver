@@ -37,7 +37,11 @@ The fix was to capture engine identity only at view startup. A view that starts 
 
 ## A second failure in 0.3.1
 
-On macOS 27.2.1 the small preview went black after the second fullscreen exit with build 20. Restarting System Settings brought it back. A separate test reproduced a way to lose the preview by moving the view between windows. Build 21 passes that test and still releases resources on detach. The installed preview nevertheless went black after both subsequent fullscreen exits. During the second run, only the fullscreen view held an engine reference. The preview lost its renderer after exit. The cause remains open. The [0.3.1 report](validation/0.3.1.md) distinguishes the local test from the installed observation.
+On macOS 27.2.1 the small preview went black after the second fullscreen exit with build 20. Restarting System Settings brought it back. A separate test reproduced a way to lose the preview by moving the view between windows. Build 21 passes that test and still releases resources on detach. The installed preview nevertheless went black after both subsequent fullscreen exits. During the second run, only the fullscreen view held an engine reference. The preview lost its renderer after exit.
+
+We logged the callbacks on build 22. The running preview received a second start as fullscreen began. At exit the fullscreen view detached. Eleven milliseconds later the host stopped the preview too. Its window stayed visible, but the host never restarted the animation during the observation. Reopening the sheet only changed window visibility.
+
+Build 23 still releases both renderers. It checks for a stop in another view tied to the same fullscreen session before restarting the independent preview. A second stop or a window change cancels recovery. The [0.3.1 report](validation/0.3.1.md) includes the timeline and test limits.
 
 ## Evidence and limits
 

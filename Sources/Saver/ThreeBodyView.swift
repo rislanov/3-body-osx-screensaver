@@ -11,6 +11,15 @@ final class ThreeBodyView: ScreenSaverView {
   private var engine: NSRunningApplication?
   private var sessionTimer: Timer?
 
+  // The host sends a redundant start to the existing Settings preview when
+  // fullscreen begins. Track that overlap separately from owning an Engine.
+  private var overlappingEngine: NSRunningApplication?
+  private static var lastFullscreenStop: (engine: NSRunningApplication, time: Double)?
+  private var recoveryTimer: Timer?
+  private var exposureObserver: NSObjectProtocol?
+  private var startedIndependently = false
+  private var recoveredPreview = false
+
   private var settingsPanel: SettingsPanel?
   private var powerCheck = 0
   private var statsStart = 0.0
@@ -64,10 +73,26 @@ final class ThreeBodyView: ScreenSaverView {
       NSLog("ThreeBody renderer unavailable: %@", String(describing: error))
     }
   }
+  // The standalone harness can model a shared Engine without locking the Mac.
+  @objc var diagnosticEngineRunning = false
+  private var runningEngine: NSRunningApplication? {
+    if CommandLine.arguments.contains("--lifecycle-test") {
+      return diagnosticEngineRunning ? .current : nil
+    }
+    return NSRunningApplication.runningApplications(
+      withBundleIdentifier: "com.apple.ScreenSaver.Engine"
+    ).first { !$0.isTerminated }
+  }
+
   override func startAnimation() {
-    // A repeated start during reparenting must not allocate a detached renderer.
-    if resumePreviewOnAttach && window == nil { return }
-    startAnimation(resumingPreview: false)
+    cancelPreviewRecovery()
+    if startedIndependently {
+      // The host can start a retained preview again while it is stopped.
+      // Remember this overlap too, but never allocate for a detached view.
+      guard window != nil else { return }
+      overlappingEngine = runningEngine
+    }
+    startAnimation(resumingPreview: startedIndependently)
   }
   private func startAnimation(resumingPreview: Bool) {
     resumePreviewOnAttach = false
@@ -80,12 +105,11 @@ final class ThreeBodyView: ScreenSaverView {
     if !isPreview && !resumingPreview {
       // Tahoe can label the Settings preview as non-preview. Only bind an
       // Engine that exists when this view starts, never a later fullscreen run.
-      engine = NSRunningApplication.runningApplications(
-        withBundleIdentifier: "com.apple.ScreenSaver.Engine"
-      ).first { !$0.isTerminated }
+      engine = runningEngine
     }
     setup(resumingPreview: resumingPreview)
     guard renderer != nil else { return }
+    startedIndependently = engine == nil
     active = true
     capturedDiagnostics = false
     powerCheck = 0
@@ -107,7 +131,8 @@ final class ThreeBodyView: ScreenSaverView {
   }
   override func animateOneFrame() {
     guard active, let r = renderer, let v = metalView, bounds.width > 0, bounds.height > 0,
-      window != nil, !isHidden
+      let window, !isHidden,
+      !recoveredPreview || window.occlusionState.contains(.visible)
     else {
       lastTime = nil
       return
@@ -209,6 +234,7 @@ final class ThreeBodyView: ScreenSaverView {
   }
   override func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
+    cancelPreviewRecovery()
     if window == nil && active {
       // A host can move a running preview between windows without sending
       // another start. Release GPU resources now and remember only the intent.
@@ -220,12 +246,63 @@ final class ThreeBodyView: ScreenSaverView {
       startAnimation(resumingPreview: true)
     }
   }
+  private func cancelPreviewRecovery() {
+    overlappingEngine = nil
+    recoveryTimer?.invalidate()
+    recoveryTimer = nil
+    if let exposureObserver {
+      NotificationCenter.default.removeObserver(exposureObserver)
+      self.exposureObserver = nil
+    }
+  }
+
+  private func recoverPreview(after overlap: NSRunningApplication, stoppedAt: Double) {
+    guard let window else { return }
+    // The host can stop the two views in either order. Require a matching
+    // fullscreen teardown within one second, never just an old Engine exit.
+    let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self, weak window] timer in
+      guard let self, self.recoveryTimer === timer, let window, self.window === window else {
+        timer.invalidate()
+        return
+      }
+      guard let peer = Self.lastFullscreenStop, peer.engine == overlap,
+        abs(peer.time - stoppedAt) <= 1, self.runningEngine == nil
+      else {
+        if CACurrentMediaTime() - stoppedAt >= 1 { self.cancelPreviewRecovery() }
+        return
+      }
+      self.cancelPreviewRecovery()
+      // Closing the Settings sheet can occlude the window without detaching
+      // the view. Await exposure without polling or holding Metal resources.
+      self.exposureObserver = NotificationCenter.default.addObserver(
+        forName: NSWindow.didChangeOcclusionStateNotification, object: window, queue: .main
+      ) { [weak self] _ in self?.resumeVisiblePreview() }
+      self.resumeVisiblePreview()
+    }
+    recoveryTimer = timer
+    RunLoop.main.add(timer, forMode: .common)
+  }
+
+  private func resumeVisiblePreview() {
+    guard exposureObserver != nil, let window, window.isVisible,
+      window.occlusionState.contains(.visible), !active, engine == nil,
+      runningEngine == nil, !isHiddenOrHasHiddenAncestor, !bounds.isEmpty else { return }
+    cancelPreviewRecovery()
+    recoveredPreview = true
+    startAnimation(resumingPreview: true)
+  }
+
   override func stopAnimation() {
+    let overlap = overlappingEngine
+    cancelPreviewRecovery()
     // An explicit stop while detached must cancel any pending preview restart.
     resumePreviewOnAttach = false
     guard active || renderer != nil else { return }
+    let stoppedAt = CACurrentMediaTime()
+    if let engine { Self.lastFullscreenStop = (engine, stoppedAt) }
     recordLifecycle("stop")
     active = false
+    recoveredPreview = false
     lastTime = nil
     sessionTimer?.invalidate()
     sessionTimer = nil
@@ -246,8 +323,13 @@ final class ThreeBodyView: ScreenSaverView {
     wantsLayer = false
     layer = nil
     recordLifecycle("released")
+    if let overlap { recoverPreview(after: overlap, stoppedAt: stoppedAt) }
   }
-  deinit { sessionTimer?.invalidate() }
+  deinit {
+    sessionTimer?.invalidate()
+    recoveryTimer?.invalidate()
+    if let exposureObserver { NotificationCenter.default.removeObserver(exposureObserver) }
+  }
 
   private func recordLifecycle(_ event: String) {
     guard

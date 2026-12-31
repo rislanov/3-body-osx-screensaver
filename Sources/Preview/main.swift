@@ -380,6 +380,95 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       NSApp.terminate(nil)
     }
   }
+  // Nested run loops can be occluded by another app during automation.
+  // Control exposure independently of focus, just like the Settings host.
+  private final class PreviewWindow: NSWindow {
+    var covered = false {
+      didSet {
+        NotificationCenter.default.post(
+          name: NSWindow.didChangeOcclusionStateNotification, object: self)
+      }
+    }
+    override var occlusionState: NSWindow.OcclusionState { covered ? [] : [.visible] }
+  }
+
+  private func testFullscreenExit(_ type: ScreenSaverView.Type) throws {
+    let frame = NSRect(x: 0, y: 0, width: 320, height: 200)
+    // In Settings both views can report isPreview == false.
+    let preview = type.init(frame: frame, isPreview: false)!
+    let host = PreviewWindow(
+      contentRect: frame, styleMask: .borderless, backing: .buffered, defer: false)
+    host.contentView?.addSubview(preview)
+    host.orderBack(nil)
+    defer {
+      host.orderOut(nil)
+      preview.stopAnimation()
+      preview.removeFromSuperview()
+    }
+    preview.startAnimation()
+    enum Exit: CaseIterable {
+      case noPeer, normal, reversed, secondStop, detach, hostRestart, stillRunning, occluded
+      case inactiveRestart, stalePeer, cancelWhileCovered
+    }
+    for scenario in Exit.allCases {
+      let fullscreen = type.init(frame: frame, isPreview: false)!
+      if scenario == .inactiveRestart { preview.stopAnimation() }
+      preview.setValue(true, forKey: "diagnosticEngineRunning")
+      preview.startAnimation()
+      fullscreen.setValue(true, forKey: "diagnosticEngineRunning")
+      metal.addSubview(fullscreen)
+      if scenario != .noPeer { fullscreen.startAnimation() }
+      preview.setValue(scenario == .stillRunning, forKey: "diagnosticEngineRunning")
+      if scenario == .reversed { preview.stopAnimation() }
+      fullscreen.removeFromSuperview()
+      if scenario == .stalePeer { RunLoop.current.run(until: Date(timeIntervalSinceNow: 1.2)) }
+      if scenario != .reversed { preview.stopAnimation() }
+      guard !preview.isAnimating, !fullscreen.isAnimating, preview.subviews.isEmpty,
+        fullscreen.subviews.isEmpty
+      else { throw RenderError.unavailable("FAIL: exit did not release both views") }
+
+      switch scenario {
+      case .secondStop: preview.stopAnimation()
+      case .detach:
+        preview.removeFromSuperview()
+        host.contentView?.addSubview(preview)
+      case .occluded, .cancelWhileCovered: host.covered = true
+      case .hostRestart: preview.startAnimation()
+      default: break
+      }
+      let restarted = preview.subviews.first
+      let wait = scenario == .stillRunning || scenario == .noPeer || scenario == .stalePeer
+        ? 1.3 : 0.5
+      RunLoop.current.run(until: Date(timeIntervalSinceNow: wait))
+      if host.covered {
+        guard preview.subviews.isEmpty else {
+          throw RenderError.unavailable("FAIL: restarted a covered preview")
+        }
+        if scenario == .cancelWhileCovered { preview.stopAnimation() }
+        host.covered = false
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.5))
+      }
+      preview.setValue(false, forKey: "diagnosticEngineRunning")
+      guard fullscreen.subviews.isEmpty, !fullscreen.isAnimating else {
+        throw RenderError.unavailable("FAIL: revived fullscreen renderer")
+      }
+      switch scenario {
+      case .normal, .reversed, .hostRestart, .occluded, .inactiveRestart:
+        guard preview.isAnimating, preview.subviews.count == 1,
+          restarted == nil || restarted === preview.subviews.first
+        else { throw RenderError.unavailable("FAIL: preview restart after \(scenario)") }
+        guard (preview.value(forKey: "diagnosticSubmittedFrames") as! Int) > 0 else {
+          throw RenderError.unavailable("FAIL: recovered preview did not render")
+        }
+      default:
+        guard !preview.isAnimating, preview.subviews.isEmpty else {
+          throw RenderError.unavailable("FAIL: stale preview restart after \(scenario)")
+        }
+        preview.startAnimation()
+      }
+    }
+  }
+
   func lifecycleTest() {
     do {
       let url = Bundle.main.bundleURL.deletingLastPathComponent().appendingPathComponent(
@@ -388,6 +477,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let type = bundle.principalClass as? ScreenSaverView.Type
       else { throw RenderError.unavailable("Saver bundle failed to load") }
       var log = ["Loaded development saver from \(url.path)"]
+      try testFullscreenExit(type)
+      log.append("Fullscreen exit, reverse order and cancellation checks completed")
       var retainedViews: [ScreenSaverView] = []
       for cycle in 0..<20 {
         let view = type.init(
@@ -469,6 +560,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             "FAIL: detached saver retains Metal resources without stop callback")
         }
         // A stop while detached cancels any pending automatic restart.
+        view.stopAnimation()
+        view.startAnimation()
+        guard view.subviews.isEmpty else {
+          throw RenderError.unavailable("FAIL: detached stopped preview allocated a renderer")
+        }
         view.stopAnimation()
         metal.addSubview(view)
         view.animateOneFrame()

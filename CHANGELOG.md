@@ -6,6 +6,7 @@ Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labe
 
 - Advance after one full choreography period at the selected speed. Keep the same trajectories, random rounds and JSON replay format.
 - Decode and verify the active orbit on demand. Reuse shared trail vertices and read samples directly from the ring buffer.
+- Restore the System Settings preview when the host stops both views on fullscreen exit.
 - Resume an active preview after window reattachment unless the host explicitly stopped it.
 - Keep galleries online and ship a self-contained installation guide in the ZIP.
 - Compare both visual modes in the README and document the fullscreen and preview investigations.

@@ -28,6 +28,8 @@ open -n dist/ThreeBodyPreview.app --args --benchmark 60 --pixels 3840x2160 --log
 
 GPU work is capped at three in-flight commands. Vertex buffers are reused; trails have at most 1,600 samples shared across the three stars. Render target replacement drains the queue. Stopping the saver gates late callbacks, clears the wall clock, drains submitted work, and releases the renderer and Metal view. A separate 0.5-second lifecycle check observes the bound engine process; it never drives rendering. Ended sessions cannot restart retained views. An independent preview detached during playback releases its renderer and can restart on reattachment. An explicit stop while detached cancels the restart. The solid background uses updateLayer() to avoid a bitmap backing store. Zero-size/no-window/no-drawable frames are skipped. Each display gets an independent scene.
 
+On macOS 27.2.1, launching fullscreen can deliver an extra start to a running Settings preview. The preview remembers that engine separately from its own session. After a stop, it checks every 250 ms for up to one second for a matching fullscreen stop in the same process and an idle engine. The same window must be exposed for recovery. An occluded window waits for a visibility notification. A new start, another stop or a window change cancels the pending check. Only the normal ScreenSaverView timer drives frames. See the [installed trace](validation/0.3.1.md#installed-diagnosis-on-build-22).
+
 Auto requests 30 FPS on battery/Low Power Mode or above 8.4 million pixels, otherwise 60 FPS. Low uses 30 FPS and quarter-size bloom; High requests 60 FPS. Auto/High normally use half-size bloom. The equations and fixed physics step are unchanged by render quality.
 
 ## Choreography playback

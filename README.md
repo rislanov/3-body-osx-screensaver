@@ -24,7 +24,7 @@ Metal captured all three stars while the fullscreen saver showed a black screen.
 
 **ThreeBody 0.3.1 candidate** requires Apple Silicon and targets macOS 14 or later. See the [validation report](docs/validation/0.3.1.md) for test coverage.
 
-**Known issue in build 21 on macOS 27.2.1.** The small preview can turn black after leaving fullscreen. Quit and reopen System Settings to restore it. [Installed test results](docs/validation/0.3.1.md#fullscreen-exit-regression-remains-open).
+If the preview turns black after fullscreen on an older build, quit and reopen System Settings. [How the preview recovers](docs/validation/0.3.1.md#installed-diagnosis-on-build-22).
 
 For published builds, download the `.pkg` from [GitHub Releases](https://github.com/rislanov/3-body-osx-screensaver/releases). The installer requires administrator authorization and installs:
 
