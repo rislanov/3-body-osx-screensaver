@@ -48,15 +48,19 @@ Replace the example version with the new version. Check the commit and version b
 
 The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and contains no installer scripts. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles, license, credits, version files, changelog and the release notes as a standalone README. The image galleries stay online.
 
+The final Installer page explains how to select ThreeBody and apply settings. `verify-package.sh` compares the English, Russian and Serbian pages against `Resources/Installer`. Check that the localized page appears after installation. The package leaves the active saver and lock settings alone.
+
+Test the **Open ThreeBodyPreview** link from the actual completion page. Verify that the new copy in Applications runs. Installer requests that Preview quit before replacing it. The link only activates Preview. If the link does not work, open the app in Applications.
+
 To uninstall a system-wide installation, select another screen saver and remove only `/Library/Screen Savers/ThreeBody.saver` and `/Applications/ThreeBodyPreview.app`. Log out and back in if macOS still has the previous module loaded.
 
 To check a download, put the PKG, ZIP and checksum file in one directory. Substitute the downloaded version below.
 
 ```sh
-shasum -a 256 -c ThreeBody-0.4.1-macos-arm64.sha256
+shasum -a 256 -c ThreeBody-0.5.1-macos-arm64.sha256
 ```
 
-Checksums detect corruption. To verify the stapled ticket, run `xcrun stapler validate ThreeBody-0.4.1-macos-arm64.pkg` or use the same command on each extracted ZIP bundle.
+Checksums detect corruption. To verify the stapled ticket, run `xcrun stapler validate ThreeBody-0.5.1-macos-arm64.pkg` or use the same command on each extracted ZIP bundle.
 
 ## Signing and notarization
 
@@ -74,6 +78,16 @@ The signing step imports the identities into a temporary keychain, applies harde
 Development builds and the original 0.4.0 downloads have ad hoc bundle signatures and an unsigned installer. For a new signed release, test the downloaded files on a clean Mac and confirm that the installed saver runs in its system host. Keep Gatekeeper enabled.
 
 ## Moving from a per-user installation
+
+**If ThreeBodyPreview reports two versions**, first check which copy is older. Leave both files in place while you check.
+
+1. In Finder, press ⇧⌘G and paste `~/Library/Screen Savers`. Select **ThreeBody.saver** and press ⌘I to check the version. Repeat for `/Library/Screen Savers` without the tilde.
+2. If the copy in your home folder is older and the system copy is 0.5.0 or newer, temporarily select another screen saver. Save your work, log out of macOS and log back in.
+3. Before reopening ThreeBody, move only the older **ThreeBody.saver** from `~/Library/Screen Savers` to a backup folder outside both Screen Savers folders. Leave the system copy in place. Select ThreeBody again and apply your animation in ThreeBodyPreview.
+
+If you cannot tell the copies apart, leave them in place. If the system copy is older, update it with the latest compatible PKG.
+
+### Technical notes for maintainers
 
 A running `legacyScreenSaver` process may retain the old module and its original bundle URL even after System Settings is closed. Moving `~/Library/Screen Savers/ThreeBody.saver` while that module is loaded can leave it unable to locate its resources, producing black output. Installing a valid system-wide package does not unload the earlier library.
 

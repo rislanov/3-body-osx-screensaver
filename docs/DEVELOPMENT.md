@@ -41,6 +41,14 @@ On macOS 27.2.1, launching fullscreen can deliver an extra start to a running Se
 
 Auto requests 30 FPS on battery/Low Power Mode or above 8.4 million pixels, otherwise 60 FPS. Low uses 30 FPS and quarter-size bloom; High requests 60 FPS. Auto/High normally use half-size bloom. The equations and fixed physics step are unchanged by render quality.
 
+## Applying settings to the screen saver
+
+**Apply to Screen Saver** atomically writes a snapshot with a new UUID to `~/Library/Application Support/studio.threebody.saver/applied-v1.json`. The saver reads it when creating the renderer or reopening Options. It resolves the account home because the system host runs in a container. If the file is missing, unreadable or invalid, the saver uses its own `ScreenSaverDefaults`. Options saves the settings with the UUID it saw, so a new Apply takes precedence over older edits. Random orbit history stays separate.
+
+Preview checks the snapshot after writing. The close prompt compares the draft to the values when the panel opened and to the last published snapshot, ignoring random seeds. Test Close, Escape, ⌘W and ⌘Q. Cancel must keep editing, Keep in Preview must leave the snapshot untouched and Apply must offer **Check in macOS**.
+
+To test an installed build, apply **New Year**, quit Preview and start the saver. Change the scene to **Figure Eight** in Options and check the next run. Apply **New Year** again. Also try editing an Options window left open during Apply. It should reload the new values on the first conflicting edit. Check with the actual macOS host on each supported version because the standalone harness cannot verify its file permissions.
+
 ## Choreography playback
 
 The 150 selected entries in `script/orbits.csv` are full choreographies from the [Three-Body Catalogue](https://github.com/suvakov/three-body-catalogue/tree/f1b85b8883e3b884a1753710277eda0fcc652ab0/data), volumes 01–09 and 11. ThreeBody supplies the display names and quarter turns for narrow shapes. Each is a numerical solution. Fixed-step live integration can drift before the first return.

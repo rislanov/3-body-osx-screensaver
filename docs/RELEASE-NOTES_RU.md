@@ -1,31 +1,41 @@
-# ThreeBody 0.4.1 · Подпись и нотарификация для macOS
+# ThreeBody 0.5.1 · Настройка заставки в ThreeBodyPreview
 
 [English](RELEASE-NOTES.md) · [Русский](RELEASE-NOTES_RU.md) · [Српски](RELEASE-NOTES_SR.md)
 
-Это первый выпуск ThreeBody с подписью Developer ID и нотарификацией Apple. Установщик содержит билет нотарификации пакета. В ZIP у приложения для просмотра и заставки свои билеты. Сцены, управление и сохранённые настройки остались такими же, как в 0.4.0.
+В конце установки появилась ссылка на **ThreeBodyPreview**. Кнопка **Choose Screen Saver in macOS** помогает выбрать ThreeBody, а **Customize Animation** открывает настройки анимации.
 
 [Откройте New Year в браузере](https://rislanov.github.io/3-body-osx-screensaver/#new-year) или установите ThreeBody, чтобы увидеть ёлку на Mac.
 
-![Три золотые звезды движутся по светящимся ветвям ёлки](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.4.1/docs/media/new-year.gif)
+![Три золотые звезды движутся по светящимся ветвям ёлки](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.5.1/docs/media/new-year.gif)
 
 *Первые 12 секунд на стандартной скорости 2×. Кадры получены из Metal.*
 
 ## Как включить New Year
 
-- **Заставка** — выберите ThreeBody в System Settings → Screen Saver. Откройте **Options** и выберите **Scenes → New Year**.
-- **Просмотр** — откройте ThreeBodyPreview.app, нажмите **⌘,** и выберите **Scenes → New Year**. Клавиша **R** вернёт звёзды в начальные положения.
+- **PKG** — Откройте **ThreeBodyPreview** по ссылке на последнем экране установщика или из папки «Программы».
+- **ZIP** — Чтобы посмотреть анимацию, откройте **ThreeBodyPreview.app** в распакованной папке. Чтобы заставка запускалась автоматически, откройте **ThreeBody.saver**, подтвердите установку и выберите ThreeBody в macOS.
 
-Приложение и заставка сохраняют настройки отдельно. Можно менять скорость (Speed), свечение (Glow) и качество (Quality). Ёлка остаётся на экране до смены сцены. При обновлении сохраняются настройки и перемешивание 150 орбит.
+Установщик сохраняет прежний выбор заставки. Если ThreeBody уже выбрана, пропустите шаг 1 ниже.
+
+1. Нажмите **Choose Screen Saver in macOS**. Если есть переключатель «Настроить» (Custom), выберите его. Прокрутите вниз до «Другие» (Other) и нажмите «Показать все» (Show All). Снова прокрутите вниз и выберите **ThreeBody**. Укажите, через сколько минут бездействия запускать заставку, и нажмите «Готово».
+2. В **ThreeBodyPreview → Customize Animation** (⌘,) выберите **Scenes → New Year**. Настройте скорость, свечение и качество, затем нажмите **Apply to Screen Saver**.
+
+**Проверка по желанию.** Нажмите **Check in macOS**. Убедитесь, что выбрана ThreeBody. Щёлкните по миниатюре вверху, даже если она чёрная. Заставка откроется на весь экран.
+
+**Всё ещё видна старая сцена?** Выйдите из полноэкранного просмотра и нажмите на миниатюру ещё раз. Если это не помогло, закройте панель, выйдите из системных настроек через ⌘Q и откройте их снова. Если после обновления проблема осталась, сохраните свою работу, выйдите из учётной записи macOS и войдите снова.
+
+**Apply to Screen Saver** сохраняет анимацию для следующего запуска заставки. ThreeBodyPreview можно закрыть. Если закрыть **Customize Animation** или выйти из приложения с новыми правками, появится выбор. **Apply to Screen Saver** применит настройки к заставке, **Keep in Preview** сохранит их только в приложении, **Cancel** вернёт к редактированию.
+
+Чтобы применить черновик позже, снова откройте **Customize Animation** и нажмите **Apply to Screen Saver**.
 
 ## Установка
 
-Для сборки 26 нужны Apple Silicon и macOS 14 или новее. Перед обновлением остановите заставку. Если осталась старая версия, выйдите из учётной записи macOS и войдите снова, чтобы перезагрузить модуль.
+Для сборки 28 нужны Apple Silicon и macOS 14 или новее. Перед обновлением остановите заставку. Установка PKG требует подтверждения администратора. Приложение появится в «Программах», а заставка в `/Library/Screen Savers`.
 
-- **ZIP** — для просмотра откройте ThreeBodyPreview.app. Для вызова системного диалога установки откройте ThreeBody.saver.
-- **PKG** — с разрешения администратора установщик поместит ThreeBodyPreview.app в `/Applications`, а ThreeBody.saver в `/Library/Screen Savers`.
+[Переход с установки для одного пользователя](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/docs/RELEASING_RU.md#переход-с-установки-для-одного-пользователя)
 
 Для удаления выберите другую заставку и удалите только установленные ThreeBody.saver и ThreeBodyPreview.app.
 
-Подписанные файлы доступны [на странице выпуска на GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.1). Локальные и промежуточные сборки для разработки используют подписи ad hoc.
+Подписанные файлы доступны [на странице выпуска на GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.5.1). Локальные и промежуточные сборки для разработки используют подписи ad hoc.
 
-Источник траекторий — [каталог Милована Шувакова](https://suvakov.github.io/three-body-catalogue/). Мы проинтегрировали уравнения движения, повернули кривые и пересчитали точки по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ссылки на статью и данные есть в [разделе об источниках](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.1/README.md#scientific-background--credits).
+Источник траекторий — [каталог Милована Шувакова](https://suvakov.github.io/three-body-catalogue/). Мы проинтегрировали уравнения движения, повернули кривые и пересчитали точки по лицензии [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Ссылки на статью и данные есть в [разделе об источниках](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/README.md#scientific-background--credits).

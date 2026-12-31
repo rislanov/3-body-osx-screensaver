@@ -26,6 +26,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     guard let i = args.firstIndex(of: name), i + 1 < args.count else { return nil }
     return args[i + 1]
   }
+  // The installer link only brings Preview forward. A cold launch creates
+  // the window in applicationDidFinishLaunching.
+  func application(_ application: NSApplication, open urls: [URL]) {
+    guard urls.contains(where: { $0.absoluteString == "threebodypreview://open" }),
+      let window else { return }
+    window.makeKeyAndOrderFront(nil)
+    application.activate(ignoringOtherApps: true)
+  }
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSApp.setActivationPolicy(.regular)
     do {
@@ -74,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           height: max(400, Double(height) * windowScale)),
         styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
         backing: .buffered, defer: false)
-      window.title = "ThreeBody"
+      window.title = "ThreeBodyPreview"
       window.titleVisibility = .hidden
       window.titlebarAppearsTransparent = true
       window.backgroundColor = .black
@@ -248,14 +256,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     titles.orientation = .vertical
     titles.alignment = .leading
     titles.spacing = 5
-    titles.widthAnchor.constraint(greaterThanOrEqualToConstant: 270).isActive = true
+    subtitle.lineBreakMode = .byTruncatingTail
+    titles.widthAnchor.constraint(equalToConstant: 240).isActive = true
     let stack = NSStackView(views: [titles])
     stack.spacing = 12
     stack.translatesAutoresizingMaskIntoConstraints = false
     for (title, action, tip) in [
       ("Pause", #selector(pause(_:)), "Space · Pause / resume"),
       ("Next", #selector(next(_:)), "N · Next scene"),
-      ("Settings", #selector(settings(_:)), "⌘, · Settings"),
       ("⛶", #selector(fullscreen(_:)), "F · Full screen"),
     ] {
       let b = NSButton(title: title, target: self, action: action)
@@ -263,18 +271,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       b.toolTip = tip
       stack.addArrangedSubview(b)
     }
-    let screenSaverButton = NSButton(
-      title: "Open Screen Saver Settings", target: self, action: #selector(openScreenSaverSettings(_:)))
-    screenSaverButton.bezelStyle = .rounded
-    screenSaverButton.toolTip = "Open System Settings to choose ThreeBody as your screen saver."
-    let instructions = NSTextField(wrappingLabelWithString:
-      "Select ThreeBody as your screen saver. If it is missing, install the ThreeBody package first.")
-    instructions.font = .systemFont(ofSize: 11)
-    instructions.textColor = .secondaryLabelColor
-    instructions.widthAnchor.constraint(equalToConstant: 280).isActive = true
-    let installation = NSStackView(views: [screenSaverButton, instructions])
+    let choose = NSButton(
+      title: "Choose Screen Saver in macOS", target: self, action: #selector(openScreenSaverSettings(_:)))
+    let customize = NSButton(
+      title: "Customize Animation", target: self, action: #selector(settings(_:)))
+    customize.toolTip = "⌘, · Change the scene and apply it to your screen saver."
+    let installation = NSStackView(views: [choose, customize])
     installation.spacing = 12
-    let content = NSStackView(views: [stack, installation])
+    let instructions = NSTextField(wrappingLabelWithString:
+      "In macOS, choose Custom if shown. Scroll down to Other → Show All, then scroll down again, select ThreeBody and click Done.")
+    instructions.font = .systemFont(ofSize: 12)
+    instructions.widthAnchor.constraint(equalToConstant: 480).isActive = true
+    let content = NSStackView(views: [stack, installation, instructions])
     content.orientation = .vertical
     content.alignment = .leading
     content.spacing = 12
@@ -310,9 +318,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let url = URL(string: "x-apple.systempreferences:\(destination)")!
     guard NSWorkspace.shared.open(url) else {
       let alert = NSAlert()
-      alert.messageText = "Open Screen Saver Settings"
+      alert.messageText = "Choose Screen Saver in macOS"
       alert.informativeText =
-        "Open System Settings and find Screen Saver, then select ThreeBody. If ThreeBody is missing, install the ThreeBody package first."
+        "In System Settings, find Screen Saver. Choose Custom if shown, then scroll to Other → Show All and scroll down again to ThreeBody. If it’s missing, install the ThreeBody package first."
       alert.addButton(withTitle: "OK")
       alert.beginSheetModal(for: window)
       return
@@ -327,14 +335,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     bar.addItem(viewItem)
     let app = NSMenu()
     appItem.submenu = app
-    app.addItem(withTitle: "Settings…", action: #selector(settings(_:)), keyEquivalent: ",")
+    app.addItem(withTitle: "Customize Animation…", action: #selector(settings(_:)), keyEquivalent: ",")
       .target = self
     app.addItem(
-      withTitle: "Open Screen Saver Settings", action: #selector(openScreenSaverSettings(_:)),
+      withTitle: "Choose Screen Saver in macOS", action: #selector(openScreenSaverSettings(_:)),
       keyEquivalent: "").target = self
+    app.addItem(withTitle: "Close", action: #selector(closeWindow(_:)), keyEquivalent: "w")
+      .target = self
     app.addItem(.separator())
     app.addItem(
-      withTitle: "Quit ThreeBody", action: #selector(NSApplication.terminate(_:)),
+      withTitle: "Quit ThreeBodyPreview", action: #selector(NSApplication.terminate(_:)),
       keyEquivalent: "q")
     let view = NSMenu(title: "View")
     viewItem.submenu = view
@@ -354,18 +364,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     lastTime = nil
   }
   @objc func fullscreen(_ sender: Any?) { window.toggleFullScreen(nil) }
+  private static func applyToSaver(_ settings: Settings) throws -> SaverSettings.Installation {
+    try SaverSettings.current.publish(settings)
+    let folders = FileManager.default.urls(for: .libraryDirectory, in: [.userDomainMask, .localDomainMask])
+    let builds = folders.compactMap { folder -> Int? in
+      let info = folder.appendingPathComponent("Screen Savers/ThreeBody.saver/Contents/Info.plist")
+      guard let data = try? Data(contentsOf: info),
+        let plist = try? PropertyListDecoder().decode(SaverInfo.self, from: data) else { return nil }
+      return Int(plist.CFBundleVersion)
+    }
+    return SaverSettings.Installation(builds: builds)
+  }
+  private struct SaverInfo: Decodable { let CFBundleVersion: String }
   @objc func settings(_ sender: Any?) {
+    guard window.attachedSheet == nil else { return }
     panel = SettingsPanel(
       settings: renderer.scene.settings,
-      replay: { [weak self] in self?.renderer.scene.replaySettings }
+      replay: { [weak self] in self?.renderer.scene.replaySettings },
+      applyToSaver: Self.applyToSaver,
+      checkInMacOS: { [weak self] in self?.openScreenSaverSettings(nil) }
     ) { [weak self] s, importing in
-      guard let self else { return }
+      guard let self else { return false }
       s.save(self.defaults)
       self.renderer.scene.apply(s, importing: importing)
       self.startTimer()
+      return true
     }
     window.beginSheet(panel!.window)
   }
+  @objc func closeWindow(_ sender: Any?) {
+    if window.attachedSheet == nil {
+      window.performClose(sender)
+    } else if let panel, panel.window.sheetParent != nil {
+      _ = panel.requestClose()
+    }
+  }
+
+  func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+    guard let panel, panel.window.sheetParent != nil else { return .terminateNow }
+    return panel.requestClose() ? .terminateNow : .terminateCancel
+  }
+
   func windowWillClose(_ notification: Notification) { NSApp.terminate(nil) }
   func applicationWillTerminate(_ notification: Notification) {
     timer?.invalidate()
