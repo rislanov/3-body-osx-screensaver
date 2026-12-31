@@ -1,5 +1,7 @@
 # ThreeBody 0.4.1 · Signed and notarized for macOS
 
+[English](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES.md) · [Русский](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES_RU.md) · [Српски](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES_SR.md)
+
 This is the first ThreeBody release signed with Developer ID and notarized by Apple. The installer includes a notarization ticket for the package. In the ZIP, the preview app and screen saver each include their own ticket. The scenes, controls and saved settings are unchanged from 0.4.0.
 
 [Try New Year in your browser](https://rislanov.github.io/3-body-osx-screensaver/#new-year) or install ThreeBody to see the tree on your Mac.

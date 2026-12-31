@@ -1,5 +1,7 @@
 # Versioning and releases
 
+[English](RELEASING.md) · [Русский](RELEASING_RU.md) · [Српски](RELEASING_SR.md)
+
 ## Version policy
 
 `VERSION` is the single source for the public version, initially `0.1.0`. Use exactly `MAJOR.MINOR.PATCH`, without a prefix, leading zeros, or prerelease suffix. Both bundles' `CFBundleShortVersionString`, PKG metadata, archive names, and Git tags derive from it. Tags have the form `v0.1.0` and must match the file; mismatched tags fail before building.
@@ -26,7 +28,7 @@ CI does not claim visual or installed-system-host validation. Run `./script/veri
 
 ## Publish a version
 
-1. Update `VERSION`, increment `BUILD_NUMBER`, and update `CHANGELOG.md`, `docs/RELEASE-NOTES.md`, and README's current version/examples.
+1. Update `VERSION` and increment `BUILD_NUMBER`. In all three languages, update `CHANGELOG.md`, `docs/RELEASE-NOTES.md` and the version and examples in the README.
 2. Run `swift test -c release`, `./script/package.sh`, and `./script/verify-package.sh`.
 3. Commit and merge the changes to `main`; confirm CI is green.
 4. Create and push the matching annotated tag:

@@ -1,5 +1,7 @@
 # Historical development acceptance report
 
+[English](ACCEPTANCE.md) · [Русский](ACCEPTANCE_RU.md) · [Српски](ACCEPTANCE_SR.md)
+
 This report records the pre-release development build labeled **1.0.9 / build 10**. Public versioning now begins at **0.1.0 / build 11**. Historical measurements and filenames below retain their original labels; they are not a new acceptance run for 0.1.0.
 
 Updated November 10, 2026. Version **1.0.9, build 10**. The installed saver passed three successive fullscreen launches and a five-minute monitored run. The user confirmed motion, different starting compositions, and no black screen in those checks. **Full acceptance against the original specification remains incomplete:** the one-hour run, 20 system-host cycles, sleep/wake, and multiple displays have not been verified.
@@ -100,7 +102,7 @@ These images came from the production renderer, not generated artwork:
 - [Motion contact sheet](media/motion-contact-sheet.jpg).
 - [Transition contact sheet](media/transition-contact-sheet.jpg).
 
-The earlier offline motion capture is 40 seconds, 1280×800, 30 FPS. Transitions were requested at 18 and 28 seconds; Cinematic was selected in darkness at 29.5 seconds. It uses the same physics and shaders, but is not a recording of actual display FPS. Regenerate it with the README capture command; the movie remains a local generated artifact.
+The earlier offline motion capture is 40 seconds, 1280×800, 30 FPS. Transitions were requested at 18 and 28 seconds; Cinematic was selected in darkness at 29.5 seconds. It uses the same physics and shaders, but is not a recording of actual display FPS. Regenerate it with the capture command in the [development guide](DEVELOPMENT.md#reproduce-and-capture). The movie remains a local generated artifact.
 
 Visual refinement corrected excessive upper-background grid visibility, reversed perspective convergence, overly bright trails, and Cinematic clipping. Contact sheets show one triple, a continuous background, and scene replacement during darkness. The screenshots document the visual treatment from the earlier capture, not a new 1.0.9 benchmark. Final subjective art approval remains with the owner.
 

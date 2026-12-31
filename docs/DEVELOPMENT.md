@@ -1,5 +1,7 @@
 # Development guide
 
+[English](DEVELOPMENT.md) · [Русский](DEVELOPMENT_RU.md) · [Српски](DEVELOPMENT_SR.md)
+
 See [README](../README.md) for prerequisites and build commands, and [RELEASING](RELEASING.md) for packaging.
 
 ## Local builds

@@ -1,5 +1,7 @@
 # Release pipeline implementation plan
 
+[English](2026-11-10-release-pipeline.md) · [Русский](2026-11-10-release-pipeline_RU.md) · [Српски](2026-11-10-release-pipeline_SR.md)
+
 **Goal:** Produce versioned PKG/ZIP artifacts and GitHub tag releases, beginning at 0.1.0.
 
 **Architecture:** Keep native shell build scripts. Centralize public and build versions; package system-wide bundles using Apple's tools. CI tests and inspects artifacts before a separate release job publishes them.

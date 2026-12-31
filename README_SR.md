@@ -1,0 +1,90 @@
+# ThreeBody
+
+[English](README.md) · [Русский](README_RU.md) · [Српски](README_SR.md) · [Како допринети](CONTRIBUTING_SR.md)
+
+[![CI за main](https://img.shields.io/github/actions/workflow/status/rislanov/3-body-osx-screensaver/ci.yml?branch=main&label=CI&logo=github)](https://github.com/rislanov/3-body-osx-screensaver/actions/workflows/ci.yml?query=branch%3Amain)
+[![Најновије издање](https://img.shields.io/github/v/release/rislanov/3-body-osx-screensaver?color=ea7c32)](https://github.com/rislanov/3-body-osx-screensaver/releases/latest)
+[![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-f05138?logo=swift&logoColor=f97348)](Package.swift)
+[![macOS 14+ на рачунарима са Apple Silicon чипом](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-6264ce?logo=apple)](#инсталација)
+[![Лиценца Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-147cb3)](LICENSE)
+
+[![Преузмите најновији инсталациони пакет за macOS (.pkg)](https://img.shields.io/badge/%D0%9F%D1%80%D0%B5%D1%83%D0%B7%D0%BC%D0%B8_%D0%B7%D0%B0_macOS-.pkg-198754?style=for-the-badge&logo=apple&logoColor=white)](https://rislanov.github.io/3-body-osx-screensaver/download.html)
+[![Покрените интерактивни демо](https://img.shields.io/badge/%D0%9F%D0%BE%D0%BA%D1%80%D0%B5%D0%BD%D0%B8_%D0%B4%D0%B5%D0%BC%D0%BE-4657b6?style=for-the-badge)](https://rislanov.github.io/3-body-osx-screensaver/)
+
+ThreeBody је **чувар екрана за macOS**. Три звезде прате једна другу дуж исте орбите и исцртавају вилиног коњица, хризантему и још 148 облика. Програм је написан на језику Swift, користи Metal и ради без интернета.
+
+[![Три звезде исцртавају крила и реп вилиног коњица у режиму Cinematic](docs/media/dragonfly.gif)](https://rislanov.github.io/3-body-osx-screensaver/#dragonfly)
+
+*Dragonfly · Cinematic · убрзана репродукција. [Погледајте осам орбита и новогодишњу јелку у прегледачу](https://rislanov.github.io/3-body-osx-screensaver/).*
+
+## Инсталација
+
+**Apple Silicon · macOS 14 или новији**
+
+1. [Преузмите најновији инсталациони пакет](https://rislanov.github.io/3-body-osx-screensaver/download.html). Пре ажурирања зауставите чувар екрана.
+2. Отворите `.pkg` и потврдите инсталацију. ThreeBodyPreview ће бити у фасцикли Applications, а ThreeBody у фасцикли `/Library/Screen Savers`.
+3. Покрените **ThreeBodyPreview**, кликните на **Open Screen Saver Settings** и изаберите **ThreeBody** у системским подешавањима.
+
+За преглед без инсталације [преузмите ZIP](https://github.com/rislanov/3-body-osx-screensaver/releases/latest), распакујте га и отворите **ThreeBodyPreview.app**. За ручну инсталацију отворите **ThreeBody.saver**.
+
+Од верзије 0.4.1 званична издања имају потпис Developer ID и пролазе нотаризацију код компаније Apple. Уз инсталациони пакет је приложена потврда за цео пакет. У ZIP архиви апликација за преглед и чувар екрана имају засебне потврде.
+
+[Прелазак са инсталације за једног корисника](docs/RELEASING_SR.md#прелазак-са-инсталације-за-једног-корисника) · [Провера и уклањање](docs/RELEASING_SR.md#датотеке-и-инсталација)
+
+## Једна орбита у два режима
+
+Орбита Chrysanthemum у истом тренутку у оба режима. У свакој галерији можете погледати свих 150 орбита.
+
+| [Cinematic](docs/gallery_SR.md) | [Gravity Fabric](docs/gallery-fabric_SR.md) |
+| :---: | :---: |
+| [![Три звезде цртају десет латица на тамном небу](docs/media/orbits/cinematic/chrysanthemum.webp)](docs/gallery_SR.md) | [![Истих десет латица изнад мреже која се угиба око сваке звезде](docs/media/orbits/fabric/chrysanthemum.webp)](docs/gallery-fabric_SR.md) |
+
+## Кореографија
+
+Чувар екрана се подразумевано покреће у режиму **Cinematic** при брзини **2×**. У сцени **Scenes → Choreography** три звезде се крећу истом затвореном путањом у размацима од по трећине периода. Трагови бледе и за собом остављају танку контуру. После целог периода појављује се следећа орбита. У сваком циклусу свих 150 орбита се приказује насумичним редом, без понављања.
+
+Ове путање су израчунате унапред. За симулацију кретања по Њутновим законима у реалном времену изаберите **Auto**, **Chaotic** или **Figure Eight**.
+
+## Нова година
+
+[![Три златне звезде пале светла на гранама јелке](docs/media/new-year.png)](https://rislanov.github.io/3-body-osx-screensaver/#new-year)
+
+Изаберите **Scenes → New Year** или [отворите сцену у прегледачу](https://rislanov.github.io/3-body-osx-screensaver/#new-year). Свака звезда прати своју путању на [орбити 21.542p1-D1-36-1](https://suvakov.github.io/three-body-catalogue/#21.542p1-D1-36-1). Сцена се понавља независно од насумичног редоследа орбита, а гране остају осветљене.
+
+## Команде и подешавања
+
+У апликацији за преглед притисните **⌘,**. За чувар екрана отворите **Options** у системским подешавањима. Апликација и чувар екрана чувају подешавања засебно. Сцену можете пренети извозом и увозом JSON датотеке.
+
+| Тастер у апликацији за преглед | Радња |
+| --- | --- |
+| Размакница | Пауза или наставак |
+| N / R | Следећа сцена / поновни почетак |
+| F / H | Укључивање или искључивање целог екрана / скривање команди |
+| D | Укључивање или искључивање дијагностике |
+
+## Како ради чувар екрана
+
+На снимку из система Metal кретале су се три звезде, док је macOS приказивао црн екран. [Како смо открили узрок](docs/ENGINEERING_SR.md) води вас од првог несталог кадра до другог чувара екрана који је радио иза првог.
+
+## Изградња и покретање
+
+На Mac рачунару са чипом Apple Silicon потребни су Xcode, Swift 5.9 или новији и Python 3. Покрените следеће команде из корена репозиторијума.
+
+```sh
+./script/build_and_run.sh
+swift test -c release
+```
+
+[Водич за развој](docs/DEVELOPMENT_SR.md) · [Паковање и потписивање](docs/RELEASING_SR.md) · [Историја измена](CHANGELOG_SR.md) · [Резултати провера](docs/validation/README_SR.md) · [Преостале провере на Mac рачунару](docs/ACCEPTANCE_SR.md)
+
+## Научна основа и захвалнице
+
+Хвала **Миловану Шувакову** што је јавно објавио [каталог орбита проблема три тела](https://suvakov.github.io/three-body-catalogue/) и [податке и алате на платформи GitHub](https://github.com/suvakov/three-body-catalogue). Истраживање на коме се заснива каталог описао је у раду [*A catalogue of over a million periodic orbits of the planar three-body problem*](https://arxiv.org/abs/2612.44942).
+
+- **Подаци о орбитама** © 2026 Милован Шуваков, лиценца [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Одабрали смо 150 скупова почетних услова, нумерички интегрисали једначине кретања, ротирали криве и поново их узорковали за репродукцију без интернета. [Списак извора](Resources/Orbits.txt) повезује сваки назив са ознаком у каталогу и наводи раније публикације где их има.
+- За **New Year** користимо [посебан запис из каталога](script/new_year.csv). Оба пакета садрже све три путање и маске њиховог осветљења.
+- **Нумерички решавач** прилагођен је из Шуваковог програма `data/check_orbit.py` под [лиценцом MIT](https://opensource.org/license/mit). Генератор `script/make_orbits.py` ради ван мреже и задржава изворно обавештење о ауторским правима и лиценци.
+
+## Лиценца
+
+Изворни код пројекта ThreeBody доступан је под лиценцом [Apache 2.0](LICENSE). За податке о орбитама и прилагођени решавач важе засебне лиценце наведене изнад.
