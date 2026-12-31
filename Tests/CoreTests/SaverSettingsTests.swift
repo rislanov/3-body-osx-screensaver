@@ -141,6 +141,26 @@ final class SaverSettingsTests: XCTestCase {
     }
   }
 
+  func testUnreadableApplyIsOnlyAFallbackForRendering() throws {
+    try withStore { store, url, defaults in
+      try store.publish(.appDefaults)
+      let previous = store.load(defaults)
+      var newer = Settings.appDefaults
+      newer.scenes = .eight
+      try store.publish(newer)
+      let latest = try Data(contentsOf: url)
+      try Data("{}".utf8).write(to: url, options: .atomic)
+      XCTAssertEqual(store.load(defaults), previous)
+      XCTAssertFalse(store.saveOptions(Settings(), basedOn: previous, in: defaults))
+      XCTAssertEqual(store.load(defaults), previous)
+      try FileManager.default.removeItem(at: url)
+      XCTAssertFalse(store.saveOptions(Settings(), basedOn: previous, in: defaults))
+      try latest.write(to: url, options: .atomic)
+      XCTAssertFalse(store.saveOptions(Settings(), basedOn: previous, in: defaults))
+      XCTAssertEqual(store.load(defaults).settings, newer)
+    }
+  }
+
   func testApplyPreservesFixedReplayButDoesNotPinRandomOrbit() throws {
     try withStore { store, _, defaults in
       var draft = Settings.appDefaults

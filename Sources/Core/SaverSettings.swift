@@ -139,11 +139,23 @@ struct SaverSettings {
     return latest == previous ? nil : latest
   }
 
-  func saveOptions(_ settings: Settings, basedOn previous: Configuration, in defaults: UserDefaults) -> Bool {
+  // Playback may use a backup. A write must be based on a fresh Apply, or
+  // a confirmed absent file for users who have only used native Options.
+  private func currentRevisionMatches(_ revision: UUID?) -> Bool {
+    if let revision { return snapshot()?.revision == revision }
+    guard let url else { return false }
+    var info = stat()
+    return lstat(url.path, &info) != 0 && errno == ENOENT
+  }
+
+  func saveOptions(
+    _ settings: Settings, basedOn previous: Configuration, in defaults: UserDefaults
+  ) -> Bool {
     let next = Configuration(revision: previous.revision, settings: settings.forStorage)
-    guard load(defaults) == previous, let data = try? JSONEncoder().encode(next),
+    guard load(defaults) == previous, currentRevisionMatches(previous.revision),
+      let data = try? JSONEncoder().encode(next),
       data.count <= Self.maxBytes else { return false }
     defaults.set(data, forKey: Self.optionsKey)
-    return defaults.synchronize() && load(defaults) == next
+    return defaults.synchronize() && load(defaults) == next && currentRevisionMatches(next.revision)
   }
 }

@@ -206,9 +206,10 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       case .ready:
         saved.messageText = "Screen saver settings saved"
         saved.informativeText =
-          "If ThreeBody is already running, allow a few seconds for it to update.\n\n"
+          "ThreeBody 0.5.2 can update while running. Earlier versions need a new start.\n\n"
           + "To check, select ThreeBody in macOS and click the preview at the top, even if it’s black. "
-          + "If the old animation plays, exit full screen, quit System Settings (⌘Q), then click Choose Screen Saver in macOS in ThreeBodyPreview."
+          + "If the old animation plays, exit full screen, quit System Settings (⌘Q) and reopen it. "
+          + "If it persists, install the latest ThreeBody package with System Settings closed."
       case .missing:
         saved.messageText = "Settings saved. Install the screen saver to use them."
         saved.informativeText =
