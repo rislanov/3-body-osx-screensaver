@@ -6,7 +6,8 @@
 [![macOS 14+ on Apple Silicon](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-6264ce?logo=apple)](#install)
 [![Apache 2.0 license](https://img.shields.io/badge/license-Apache%202.0-147cb3)](LICENSE)
 
-**[Play the interactive demo →](https://rislanov.github.io/3-body-osx-screensaver/)** · Eight choreographies and a glowing New Year tree in your browser, no installation required.
+[![Download the latest ThreeBody installer for macOS (.pkg)](https://img.shields.io/badge/Download_for_macOS-.pkg-198754?style=for-the-badge&logo=apple&logoColor=white)](https://rislanov.github.io/3-body-osx-screensaver/download.html)
+[![Play the interactive demo](https://img.shields.io/badge/Play_interactive_demo-4657b6?style=for-the-badge)](https://rislanov.github.io/3-body-osx-screensaver/)
 
 Three stars follow a single path. Together they draw the wings of a dragonfly, the petals of a chrysanthemum and 148 other shapes.
 
