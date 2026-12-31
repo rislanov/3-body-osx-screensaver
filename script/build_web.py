@@ -39,7 +39,7 @@ def build():
 
     # Publish only the player, the selected records and their license information.
     SITE.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "app.js", "orbits.js", "mark.svg"):
+    for name in ("index.html", "style.css", "app.js", "orbits.js", "cinematic.js", "mark.svg"):
         shutil.copyfile(ROOT / "web" / name, SITE / name)
     shutil.copyfile(ROOT / "Resources/Orbits.txt", SITE / "credits.txt")
     shutil.copyfile(ROOT / "LICENSE", SITE / "LICENSE.txt")

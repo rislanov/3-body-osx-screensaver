@@ -1,4 +1,5 @@
-import { colors, draw2D, fit, loadOrbits, position, webgl } from './orbits.js';
+import { drawIcon, loadOrbits, scene, draw2D } from './orbits.js';
+import { webgl } from './cinematic.js';
 
 const find = selector => document.querySelector(selector);
 const stage = find('#stage'), rail = find('nav'), message = find('#message');
@@ -13,39 +14,14 @@ about.onclick = event => {
       event.clientY < rect.top || event.clientY > rect.bottom) about.close();
 };
 
-const sky = document.createElement('canvas');
-sky.id = 'sky';
-sky.ariaHidden = 'true';
-document.body.prepend(sky);
-function drawSky() {
-  const ctx = sky.getContext('2d');
-  sky.width = innerWidth * 2;
-  sky.height = innerHeight * 2;
-  let seed = 13;
-  const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  for (let i = 0; i < sky.width * sky.height / 53000; i++) {
-    ctx.fillStyle = `rgba(206,224,255,${.12 + .68 * random()})`;
-    ctx.beginPath();
-    ctx.arc(random() * sky.width, random() * sky.height, random() * 1.4 + .55, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
 function start(orbits) {
   const controls = find('.controls');
   let canvas = stage.querySelector('canvas'), render;
-  let current, scale, dpr, elapsed = 0, duration, last, frame;
+  let current, elapsed, viewTime, duration, last, frame;
   let playing = !reduced.matches;
   const number = n => String(n).padStart(2, '0');
   // Start with separated stars on the wings and tail of Dragonfly.
   const initial = orbit => orbit.id === 'dragonfly' ? 10019 / orbit.samples : .13;
-  const stars = colors.map(color => {
-    const star = document.createElement('span');
-    star.className = 'star';
-    star.style.setProperty('--light', color);
-    stage.append(star);
-    return star;
-  });
 
   function fallback() {
     // A canvas with an existing or lost GL context cannot switch to 2D in place.
@@ -53,7 +29,7 @@ function start(orbits) {
     canvas.replaceWith(replacement);
     canvas = replacement;
     const ctx = canvas.getContext('2d');
-    render = (...args) => draw2D(ctx, ...args);
+    render = state => draw2D(ctx, state);
   }
   try {
     render = webgl(canvas);
@@ -75,19 +51,22 @@ function start(orbits) {
   function draw() {
     const orbit = orbits[current];
     const phase = (initial(orbit) + elapsed / duration) % 1;
-    const line = Math.min(2.45, Math.max(1.45, canvas.clientWidth / 650));
-    render(orbit, scale, phase, dpr * line);
-    stars.forEach((star, i) => {
-      const [x, y] = position(orbit, phase + i / 3);
-      star.style.transform = `translate(${(canvas.width / 2 + x * scale) / dpr}px, ${(canvas.height / 2 - y * scale) / dpr}px)`;
-    });
+    const state = scene(orbit, phase, viewTime, canvas.width, canvas.height);
+    try {
+      render(state);
+    } catch (error) {
+      console.warn('Switching to Canvas 2D', error);
+      fallback();
+      render(state);
+    }
   }
 
   function resize() {
-    drawSky();
-    dpr = Math.min(devicePixelRatio, 2);
-    canvas.width = Math.round(canvas.clientWidth * dpr);
-    canvas.height = Math.round(canvas.clientHeight * dpr);
+    const { clientWidth: w, clientHeight: h } = canvas;
+    // Bound the full-resolution HDR buffer on high-density screens.
+    const dpr = Math.min(devicePixelRatio, 2, Math.sqrt(4194304 / (w * h)));
+    canvas.width = Math.max(1, Math.round(w * dpr));
+    canvas.height = Math.max(1, Math.round(h * dpr));
     const tints = ['#72dcff', '#ffbbdb', '#b59cff', '#e5bdff', '#ff9fbd', '#71bcff', '#f7ce9a', '#efb5cb'];
     buttons.forEach((button, i) => {
       const icon = button.firstChild;
@@ -95,24 +74,23 @@ function start(orbits) {
       icon.width = icon.clientWidth * 2;
       icon.height = icon.clientHeight * 2;
       const orbit = orbits[i];
-      draw2D(icon.getContext('2d'), orbit, fit(orbit, icon.width, icon.height) * .82,
-        initial(orbit), 2, tints[i]);
+      drawIcon(icon.getContext('2d'), orbit, initial(orbit), tints[i]);
     });
     layout();
   }
 
   function layout() {
-    scale = fit(orbits[current], canvas.width * .86, canvas.height * .91);
     const chosen = buttons[current];
     const left = chosen.offsetLeft - (rail.clientWidth - chosen.offsetWidth) / 2;
     rail.scrollLeft = left - rail.offsetLeft;
     draw();
   }
 
-  function select(index) {
+  function select(index, redraw = true) {
     current = (index + orbits.length) % orbits.length;
     const orbit = orbits[current];
     elapsed = 0;
+    viewTime = 0;
     // Keep the native time parameter within each curve. Compress long periods for the demo.
     duration = Math.max(18, Math.min(66, orbit.period));
     find('h1').textContent = orbit.title;
@@ -129,14 +107,18 @@ function start(orbits) {
         if (error.name !== 'SecurityError') throw error;
       }
     }
-    if (scale) layout();
+    if (redraw) layout();
   }
 
-  function fromHash() {
-    select(Math.max(0, orbits.findIndex(orbit => orbit.id === location.hash.slice(1))));
+  function fromHash(redraw = true) {
+    select(Math.max(0, orbits.findIndex(orbit => orbit.id === location.hash.slice(1))), redraw);
   }
   function tick(now) {
-    if (last !== undefined) elapsed += Math.min(100, now - last) * Number(speed.value) / 1000;
+    if (last !== undefined) {
+      const delta = Math.min(100, now - last) / 1000;
+      elapsed += delta * Number(speed.value);
+      viewTime += delta; // Native camera zoom is independent of playback speed.
+    }
     last = now;
     if (elapsed >= duration) select(current + 1);
     else draw();
@@ -217,14 +199,14 @@ function start(orbits) {
     if (Math.abs(dx) > Math.max(45, Math.abs(dy) * 1.5)) select(current + (dx < 0 ? 1 : -1));
     touch = null;
   });
-  window.addEventListener('hashchange', fromHash);
+  window.addEventListener('hashchange', () => fromHash());
   document.addEventListener('visibilitychange', sync);
   reduced.addEventListener('change', () => { if (reduced.matches) { playing = false; sync(); } });
   about.addEventListener('close', sync);
   find('#about').addEventListener('click', sync);
   controls.hidden = rail.hidden = false;
   message.remove();
-  fromHash();
+  fromHash(false);
   resize();
   new ResizeObserver(resize).observe(stage);
   sync();

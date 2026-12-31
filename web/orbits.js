@@ -9,7 +9,7 @@ export async function loadOrbits() {
   const data = new DataView(await (await get(file)).arrayBuffer());
   if (data.byteLength !== samples * orbits.length * 8) throw new Error('Incomplete paths');
   return orbits.map((entry, index) => {
-    let width = 0, height = 0;
+    let width = 0, height = 0, extentX = 0, extentY = 0;
     const points = new Float32Array(samples * 2);
     for (let i = 0; i < samples; i++) {
       const offset = (index * samples + i) * 8;
@@ -17,13 +17,17 @@ export async function loadOrbits() {
       const y = points[2 * i + 1] = data.getFloat32(offset + 4, true);
       width = Math.max(width, Math.abs(x));
       height = Math.max(height, Math.abs(y));
+      // Orbit.swift uses z = -y. Allow for the full camera excursion.
+      const factor = 1.48 / (1 - (.035 - y) * .06 - .42 * .03);
+      extentX = Math.max(extentX, (Math.abs(x) + .055) * factor);
+      extentY = Math.max(extentY, (Math.abs(y) + .035) * factor);
     }
-    return { ...entry, points, samples, width, height };
+    return { ...entry, points, samples, width, height, extentX, extentY };
   });
 }
 
 // Periodic Catmull–Rom interpolation, matching Orbit.positions(at:).
-export function position({ points, samples }, phase) {
+export function position({ points, samples }, phase, out = [], offset = 0) {
   const index = (phase % 1) * samples;
   const i = Math.floor(index), t = index - i;
   function interpolate(axis) {
@@ -32,155 +36,119 @@ export function position({ points, samples }, phase) {
     const first = (c - a) / 2, last = (d - b) / 2;
     return b + t * (first + t * (3 * (c - b) - 2 * first - last + t * (first + last - 2 * (c - b))));
   }
-  return [interpolate(0), interpolate(1)];
+  out[offset] = interpolate(0);
+  out[offset + 1] = interpolate(1);
+  return out;
 }
 
-export const colors = ['62,225,255', '255,139,223', '255,186,128'];
+// Linear RGB from Renderer.swift, using the seed-42 palette.
+export const palette = [[.04, .76, 1], [.92, .20, .78], [1, .52, .34]];
+const history = 18 * .18; // Settings.trailSeconds × Scene.unitsPerSecond
+const steps = 648; // 12 physics ticks between samples, at 2400 Hz
+export const trailSize = steps + 1;
 
-export function fit(orbit, w, h) {
-  return Math.min(w / orbit.width, h / orbit.height) * 0.5;
+export function scene(orbit, phase, seconds, width, height) {
+  const fit = Math.max(orbit.extentX / (.85 * width / height), orbit.extentY * .98 / .82);
+  const scale = fit * (1 + .02 * Math.sin(seconds * Math.PI / 30));
+  const x = .055 * Math.sin(phase * 2 * Math.PI);
+  const z = .035 * Math.cos(phase * 2 * Math.PI);
+  const bodies = [0, 1, 2].map(i => position(orbit, phase + i / 3));
+  const proximity = bodies.map(([x, y], i) => {
+    const distance = j => Math.hypot(x - bodies[j][0], y - bodies[j][1]);
+    const nearest = Math.min(distance((i + 1) % 3), distance((i + 2) % 3));
+    const t = Math.max(0, Math.min(1, (nearest - .32) / .96));
+    return 1 - t * t * (3 - 2 * t);
+  });
+  return { orbit, phase, width, height, x, z, scale, bodies, proximity };
 }
 
-// Canvas also supplies the small diagrams, without creating eight WebGL contexts.
-export function draw2D(ctx, orbit, scale, phase, lineWidth, tint) {
-  const { points, samples } = orbit;
+// A rolling window of the periodic curve, including a sample exactly at the star.
+// Infinity has trails longer than a third of a period, so keep all three separate.
+export function sampleTrail({ orbit, phase }, body, points) {
+  const head = phase + body / 3;
+  for (let i = 0; i <= steps; i++) {
+    position(orbit, head - (1 - i / steps) * history / orbit.period, points, i * 2);
+  }
+}
+
+export function drawIcon(ctx, orbit, phase, tint) {
   const { width, height } = ctx.canvas;
-  ctx.clearRect(0, 0, width, height);
+  const scale = Math.min(width / orbit.width, height / orbit.height) * .41;
   ctx.save();
   ctx.translate(width / 2, height / 2);
   ctx.scale(scale, -scale);
-  ctx.lineWidth = lineWidth / scale;
-  ctx.lineJoin = ctx.lineCap = 'round';
-  const gradient = ctx.createLinearGradient(-orbit.width, 0, orbit.width, 0);
-  gradient.addColorStop(0, '#60ccff');
-  gradient.addColorStop(1, '#ef99eb');
-  ctx.strokeStyle = tint || gradient;
-  ctx.globalAlpha = tint ? .85 : .58;
+  ctx.lineWidth = 2 / scale;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = tint;
+  ctx.globalAlpha = .85;
   ctx.beginPath();
-  const step = tint ? 6 : 2;
-  for (let i = 0; i < points.length; i += step * 2) ctx.lineTo(points[i], points[i + 1]);
+  for (let i = 0; i < orbit.points.length; i += 12) ctx.lineTo(orbit.points[i], orbit.points[i + 1]);
   ctx.closePath();
   ctx.stroke();
-  for (let body = 0; body < 3; body++) {
-    const head = phase + body / 3;
-    const [x, y] = position(orbit, head);
-    ctx.strokeStyle = ctx.shadowColor = tint || `rgb(${colors[body]})`;
-    ctx.shadowBlur = tint ? 5 : lineWidth * 2;
-    let px = x, py = y;
-    const end = Math.floor(head * samples);
-    for (let j = 0; j < 32; j++) {
-      ctx.globalAlpha = (1 - j / 32) ** 2;
-      ctx.beginPath();
-      ctx.moveTo(px, py);
-      for (let k = 0; k < 64; k += step) {
-        const i = (end + samples - j * 64 - k) % samples;
-        px = points[2 * i];
-        py = points[2 * i + 1];
-        ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-    }
-    if (tint) {
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = 'white';
-      ctx.beginPath();
-      ctx.arc(x, y, lineWidth * 1.75 / scale, 0, 2 * Math.PI);
-      ctx.fill();
-    }
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = tint;
+  ctx.shadowBlur = 5;
+  ctx.fillStyle = 'white';
+  for (let i = 0; i < 3; i++) {
+    const [x, y] = position(orbit, phase + i / 3);
+    ctx.beginPath();
+    ctx.arc(x, y, 3.5 / scale, 0, 2 * Math.PI);
+    ctx.fill();
   }
   ctx.restore();
 }
 
-// One closed strip. Duplicate the seam at phase 1 so interpolation never runs backwards.
-function strip({ points, samples }) {
-  const vertices = new Float32Array((samples + 1) * 2 * 6);
-  let cursor = 0;
-  for (let i = 0; i <= samples; i++) {
-    const p = (i % samples) * 2;
-    const before = (p + points.length - 2) % points.length;
-    const after = (p + 2) % points.length;
-    const dx = points[after] - points[before], dy = points[after + 1] - points[before + 1];
-    const length = Math.hypot(dx, dy) || 1;
-    for (const side of [-1, 1]) {
-      vertices[cursor++] = points[p];
-      vertices[cursor++] = points[p + 1];
-      vertices[cursor++] = -dy / length;
-      vertices[cursor++] = dx / length;
-      vertices[cursor++] = side;
-      vertices[cursor++] = i / samples;
-    }
-  }
-  return vertices;
+// Approximate the linear-light passes on browsers without float render targets.
+export function project(frame, x, y) {
+  const z = -y - frame.z;
+  const k = .74 * frame.height / (frame.scale * Math.max(.5, 1 - z * .06 - .42 * .03));
+  return [frame.width * .5 + (x - frame.x) * k, frame.height * .485 + z * .98 * k];
 }
 
-export function webgl(canvas) {
-  const gl = canvas.getContext('webgl2', { antialias: false, depth: false });
-  if (!gl) throw new Error('WebGL2 unavailable');
-  const program = gl.createProgram();
-  function shader(type, code) {
-    const shader = gl.createShader(type);
-    gl.shaderSource(shader, code);
-    gl.compileShader(shader);
-    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
-    gl.attachShader(program, shader);
-    gl.deleteShader(shader);
-  }
-  shader(gl.VERTEX_SHADER, `#version 300 es
-    layout(location=0) in vec2 point;
-    layout(location=1) in vec2 normal;
-    layout(location=2) in vec2 edge;
-    uniform vec2 viewport;
-    uniform float scale, line;
-    out vec3 path;
-    void main() {
-      path = vec3(edge.x * (line * 3.0 + 1.0), edge.y, point.x * scale / viewport.x + .5);
-      gl_Position = vec4((point * scale + normal * path.x) * 2.0 / viewport, 0., 1.);
-    }`);
-  shader(gl.FRAGMENT_SHADER, `#version 300 es
-    precision highp float;
-    in vec3 path;
-    uniform float phase, line;
-    out vec4 color;
-    void main() {
-      // Nearest star ahead along the path, wrapping across the period boundary.
-      float offset = fract(path.y - phase) * 3.0;
-      float age = fract(-offset);
-      vec3 light = offset > 2.0 ? vec3(.19,.91,1.) :
-                   offset > 1.0 ? vec3(1.,.69,.45) : vec3(1.,.52,.89);
-      float trail = pow(1.0 - age, 6.0);
-      float x = abs(path.x);
-      float radius = line * (.38 + .28 * trail);
-      float core = 1.0 - smoothstep(radius - .65, radius + .65, x);
-      float halo = exp(-x * 1.6 / line);
-      vec3 outline = mix(vec3(.18,.54,.78), vec3(.85,.46,.82), path.z);
-      vec3 base = mix(outline, light, .1 + .9 * sqrt(trail));
-      float intensity = core * (.83 + .31 * trail) + halo * (.085 + .23 * trail);
-      color = vec4(base, 1.) * min(1.2, intensity);
-    }`);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
-  gl.useProgram(program);
-  gl.enable(gl.BLEND);
-  gl.blendEquation(gl.MAX);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  for (let i = 0; i < 3; i++) {
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i, 2, gl.FLOAT, false, 24, i * 8);
-  }
-  const uniform = name => gl.getUniformLocation(program, name);
-  const viewport = uniform('viewport'), zoom = uniform('scale'), phase = uniform('phase'), line = uniform('line');
-  let current;
-  return (orbit, scale, time, thickness) => {
-    if (orbit !== current) {
-      gl.bufferData(gl.ARRAY_BUFFER, strip(orbit), gl.STATIC_DRAW);
-      current = orbit;
+export function draw2D(ctx, frame) {
+  const { width, height, orbit, bodies, proximity } = frame;
+  const background = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.hypot(width, height) / 2);
+  background.addColorStop(0, '#060a16');
+  background.addColorStop(1, '#030510');
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+  const guide = ctx.createLinearGradient(0, 0, width, 0);
+  guide.addColorStop(0, '#305d70');
+  guide.addColorStop(1, '#634769');
+  ctx.strokeStyle = guide;
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = Math.max(1.38, 1.43 * height / 1080);
+  ctx.beginPath();
+  for (let i = 0; i < orbit.points.length; i += 4) ctx.lineTo(...project(frame, orbit.points[i], orbit.points[i + 1]));
+  ctx.closePath();
+  ctx.stroke();
+  ctx.save();
+  ctx.globalCompositeOperation = 'screen';
+  const points = new Float32Array(trailSize * 2);
+  bodies.forEach((p, body) => {
+    sampleTrail(frame, body, points);
+    const rgb = palette[body].map(c => Math.round(200 * Math.sqrt(c))).join(',');
+    ctx.strokeStyle = 'rgb(' + rgb + ')';
+    for (let i = 0; i < steps; i += 12) {
+      const age = (i + 6) / steps;
+      ctx.globalAlpha = age ** .9;
+      ctx.lineWidth = Math.max(1.38, (.35 + 1.1 * Math.sqrt(age)) * 1.5 * height / 1080);
+      ctx.beginPath();
+      for (let j = i; j <= i + 12; j++) ctx.lineTo(...project(frame, points[2 * j], points[2 * j + 1]));
+      ctx.stroke();
     }
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform2f(viewport, canvas.width, canvas.height);
-    gl.uniform1f(zoom, scale);
-    gl.uniform1f(phase, time);
-    gl.uniform1f(line, thickness);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 2 * (orbit.samples + 1));
-  };
+    const [x, y] = project(frame, ...p);
+    const r = 112.5 * Math.max(.45, height / 1080);
+    const light = ctx.createRadialGradient(x, y, 0, x, y, r);
+    light.addColorStop(0, '#fff');
+    light.addColorStop(.035, '#ffffffbd');
+    light.addColorStop(.08, 'rgba(' + rgb + ',.62)');
+    light.addColorStop(.24, 'rgba(' + rgb + ',' + (.22 + .09 * proximity[body]) + ')');
+    light.addColorStop(.65, 'rgba(' + rgb + ',.05)');
+    light.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = light;
+    ctx.fillRect(x - r, y - r, r * 2, r * 2);
+  });
+  ctx.restore();
 }

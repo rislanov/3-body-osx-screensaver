@@ -2,12 +2,17 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { loadOrbits, position } from '../../web/orbits.js';
+import { loadOrbits, position, project, sampleTrail, scene, trailSize } from '../../build/site/orbits.js';
+import { webgl } from '../../build/site/cinematic.js';
 
-test('the demo replays three evenly phased stars on each closed orbit', async t => {
+async function gallery(t) {
   const root = new URL('../../build/site/', import.meta.url);
   t.mock.method(globalThis, 'fetch', async file => new Response(await readFile(new URL(file, root))));
-  const orbits = await loadOrbits();
+  return loadOrbits();
+}
+
+test('the demo replays three evenly phased stars on each closed orbit', async t => {
+  const orbits = await gallery(t);
   assert.equal(orbits.length, 8);
   assert.equal(new Set(orbits.map(o => o.id)).size, orbits.length);
   assert.equal(orbits[0].id, 'dragonfly');
@@ -25,6 +30,37 @@ test('the demo replays three evenly phased stars on each closed orbit', async t 
       for (const axis of [0, 1]) {
         const center = stars.reduce((sum, p) => sum + p[axis], 0) / 3;
         assert.ok(Math.abs(center) < 1e-6, orbit.id);
+      }
+    }
+  }
+});
+
+test('the camera matches the seed-42 Dragonfly snapshot in Cinematic mode', async t => {
+  assert.equal(typeof webgl, 'function');
+  const [orbit] = await gallery(t);
+  const phase = .5682303266525804 + 48 * .36 / orbit.period;
+  const frame = scene(orbit, phase, 48, 960, 600);
+  // Bright centers measured in the native 960×600 preview at 48 seconds.
+  const centers = [[439, 146], [336, 264], [688, 459]];
+  frame.bodies.forEach((point, i) => {
+    const [x, y] = project(frame, ...point);
+    assert.ok(Math.hypot(x - centers[i][0], y - centers[i][1]) < 1);
+  });
+  assert.ok(Math.abs(frame.proximity[0] - .43256) < .00001);
+  assert.equal(frame.proximity[0], frame.proximity[1]);
+  assert.equal(frame.proximity[2], 0);
+});
+
+test('three independent 3.24-unit trails meet their stars across the phase boundary', async t => {
+  const path = new Float32Array(2 * trailSize);
+  for (const orbit of await gallery(t)) {
+    const frame = scene(orbit, 0, 0, 390, 600);
+    for (let i = 0; i < 3; i++) {
+      sampleTrail(frame, i, path);
+      const tail = position(orbit, 1 + i / 3 - 3.24 / orbit.period);
+      for (let axis = 0; axis < 2; axis++) {
+        assert.ok(Math.abs(tail[axis] - path[axis]) < 1e-6);
+        assert.ok(Math.abs(frame.bodies[i][axis] - path[path.length - 2 + axis]) < 1e-6);
       }
     }
   }

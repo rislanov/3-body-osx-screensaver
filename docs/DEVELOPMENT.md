@@ -87,8 +87,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 
 Open [localhost:8000](http://localhost:8000/). Use the arrow keys or swipe to change paths, Space to pause and F for fullscreen where supported. The URL fragment selects the orbit, for example [Blue Morpho](https://rislanov.github.io/3-body-osx-screensaver/#blue-morpho). Reduced motion starts paused.
 
-The exporter reads the eight IDs in `FEATURED`, verifies their SHA-256 digests and copies the original 12,288 little-endian float pairs per orbit. The web player uses the same periodic Catmull–Rom interpolation and one-third-period offsets as the saver. It draws the whole path in a flat view using WebGL2, with Canvas 2D as a fallback. At 1× the demo uses one second per catalogue time unit, limiting periods to 18–66 seconds.
+The exporter reads the eight IDs in `FEATURED`, verifies their SHA-256 digests and copies the original 12,288 little-endian float pairs per orbit. The web player uses the same periodic Catmull–Rom interpolation and one-third-period offsets as the saver. It starts with the full orbit visible and uses the native seed-42 palette. At 1× the demo uses one second per catalogue time unit, limiting periods to 18–66 seconds.
 
-Run `node --test Tests/Web/orbits.mjs` with Node.js 22 or newer after exporting to check that the browser loader reproduces the source samples and preserves the center of mass.
+The WebGL2 player ports the Cinematic passes from `Sources/Rendering/Shaders.metal`. It uses the same camera drift, perspective, trail decay and proximity-dependent glow. Light accumulates in a linear RGBA16F target, followed by half-resolution bloom, tone mapping and sRGB encoding. The canvas is capped at about four megapixels. Canvas 2D approximates the lighting when WebGL2 or float targets are unavailable.
+
+For a visual comparison, capture the native preview with `--preset dragonfly --mode cinematic --seed 42 --quality high --time 48 --size 960x600` at the default app settings (2× speed, 18-second trails, glow 1). Compare with `webgl(canvas)(scene(orbit, 0.5682303266525804 + 48 * 0.36 / orbit.period, 48, 960, 600))` on a 960×600 canvas using the first record from `loadOrbits()`. Compare the rendered pixels at the same phase since the web player uses its own clock.
+
+Run `node --test Tests/Web/orbits.mjs` with Node.js 22 or newer after exporting to check that the browser loader reproduces the source samples and preserves the center of mass, and to check the camera framing and trails.
 
 The Orbit demo workflow publishes only `build/site` to GitHub Pages on relevant changes to `main`. To check a deployment, load the direct link in a fresh tab, switch orbits, pause and resume, and try the mobile layout. The native release workflow remains separate.
