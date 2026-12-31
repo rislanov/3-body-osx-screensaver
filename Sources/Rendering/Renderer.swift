@@ -141,20 +141,14 @@ final class Renderer: NSObject, MTKViewDelegate {
     else { return false }
     return type as String == kIOPSBatteryPowerValue
   }
-  func preferredFPS(pixelCount: Int) -> Int {
-    switch scene.settings.quality {
-    case .high: return 60
-    case .low: return 30
-    case .auto:
-      return cachedOnBattery || ProcessInfo.processInfo.isLowPowerModeEnabled
-        || pixelCount > 8_400_000 ? 30 : 60
-    }
-  }
+  private var framePacer = FramePacer()
+
   func configure(_ view: MTKView) {
     view.delegate = self
     view.device = device
     view.colorPixelFormat = .bgra8Unorm_srgb
     view.isPaused = true
+    view.preferredFramesPerSecond = FramePacer.fps
     view.enableSetNeedsDisplay = false
     view.framebufferOnly = true
     view.clearColor = MTLClearColorMake(0.001, 0.002, 0.005, 1)
@@ -279,6 +273,7 @@ final class Renderer: NSObject, MTKViewDelegate {
     guard view.bounds.width > 0, view.bounds.height > 0, view.window != nil, !view.isHidden else {
       return false
     }
+    guard framePacer.shouldDraw(at: CACurrentMediaTime()) else { return false }
     drawSucceeded = false
     drawRequested = true
     defer { drawRequested = false }

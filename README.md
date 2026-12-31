@@ -47,11 +47,13 @@ Choose **Scenes → New Year** or [play it in your browser](https://rislanov.git
 
 ## Controls and settings
 
-**Apply to Screen Saver** saves your animation. If ThreeBody 0.5.2 is already running, allow a few seconds for the change to appear. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
+**Apply to Screen Saver** saves your animation. If ThreeBody 0.5.3 is already running, allow a few seconds for the change to appear. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
 
 To use a draft later, reopen **Customize Animation** and click **Apply to Screen Saver**.
 
 You can also use **Options** in System Settings. Those edits take precedence until you apply again from ThreeBodyPreview. If Options won’t open, use ThreeBodyPreview or close the Screen Saver panel and quit System Settings (⌘Q) before reopening it. JSON import and export are still available for replaying a scene.
+
+After changing **Options**, return to ThreeBodyPreview. If you kept a separate draft, click **Customize Animation → Load Saver** to replace it with the last known saver settings. If the values look old after signing back in, reopen Options first. The screen saver and ThreeBodyPreview are capped at 30 FPS in all quality modes. With two high-resolution displays, **Auto** also reduces the saver’s rendering resolution. Use **Low** for less GPU load or **High** for full resolution.
 
 | Preview key | Action |
 | --- | --- |

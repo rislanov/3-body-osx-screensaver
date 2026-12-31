@@ -24,6 +24,7 @@ final class ThreeBodyView: ScreenSaverView {
   private var optionsConfiguration: SaverSettings.Configuration?
   private var renderedConfiguration: SaverSettings.Configuration?
   private var powerCheck = 0
+  private var displayCount = 1
   private var statsStart = 0.0
   private var statsFrames = 0
   private var capturedDiagnostics = false
@@ -58,6 +59,7 @@ final class ThreeBodyView: ScreenSaverView {
       wantsLayer = true
       layer?.backgroundColor = NSColor.black.cgColor
       configuration = SaverSettings.current.load(defaults)
+      shareSettings(configuration)
     }
     // A Settings thumbnail can report isPreview == false. Only full-screen
     // sessions advance the shared deck. The standalone lifecycle harness never does.
@@ -71,8 +73,7 @@ final class ThreeBodyView: ScreenSaverView {
       renderer.scene = scene
       renderedConfiguration = configuration
       lastTime = nil
-      animationTimeInterval = 1 / Double(renderer.preferredFPS(
-        pixelCount: Int(metalView.drawableSize.width * metalView.drawableSize.height)))
+      updateDisplay(renderer, view: metalView)
       return
     }
     do {
@@ -86,8 +87,7 @@ final class ThreeBodyView: ScreenSaverView {
       metalView = v
       renderer = r
       renderedConfiguration = configuration
-      animationTimeInterval =
-        1 / Double(r.preferredFPS(pixelCount: Int(v.drawableSize.width * v.drawableSize.height)))
+      updateDisplay(r, view: v)
     } catch {
       NSLog("ThreeBody renderer unavailable: %@", String(describing: error))
     }
@@ -125,6 +125,7 @@ final class ThreeBodyView: ScreenSaverView {
       // Engine that exists when this view starts, never a later fullscreen run.
       engine = runningEngine
     }
+    displayCount = NSScreen.screens.count
     setup(resumingPreview: resumingPreview)
     guard !active, renderer != nil else { return }
     startedIndependently = engine == nil
@@ -145,8 +146,23 @@ final class ThreeBodyView: ScreenSaverView {
       "ThreeBody start preview=%d size=%.0fx%.0f", isPreview ? 1 : 0, bounds.width,
       bounds.height)
     lastTime = nil
+    animationTimeInterval = FramePacer.interval
     super.startAnimation()
   }
+  private func updateDisplay(_ renderer: Renderer, view: MTKView) {
+    let backing = view.convertToBacking(view.bounds).size
+    guard backing.width > 0, backing.height > 0 else { return }
+    let budget = DisplayBudget(
+      size: backing, displays: displayCount, quality: renderer.scene.settings.quality)
+    if budget.reduceLoad {
+      if view.autoResizeDrawable { view.autoResizeDrawable = false }
+      if view.drawableSize != budget.size { view.drawableSize = budget.size }
+    } else if !view.autoResizeDrawable {
+      view.autoResizeDrawable = true
+      view.drawableSize = backing
+    }
+  }
+
   override func animateOneFrame() {
     guard active, let r = renderer, let v = metalView, bounds.width > 0, bounds.height > 0,
       let window, !isHidden,
@@ -157,16 +173,16 @@ final class ThreeBodyView: ScreenSaverView {
     }
     // A retained thumbnail may receive no new start callback after Apply.
     powerCheck += 1
-    if powerCheck % 120 == 0 { setup(resumingPreview: startedIndependently) }
+    if powerCheck % 120 == 0 {
+      displayCount = NSScreen.screens.count
+      setup(resumingPreview: startedIndependently)
+      updateDiagnosticPresentation(r, view: v)
+    }
+    updateDisplay(r, view: v)
     r.scene.viewportAspect = max(0.25, v.drawableSize.width / max(1, v.drawableSize.height))
     let now = CACurrentMediaTime()
     if let lastTime { r.scene.advance(seconds: now - lastTime) }
     lastTime = now
-    if powerCheck % 120 == 0 {
-      updateDiagnosticPresentation(r, view: v)
-      animationTimeInterval =
-        1 / Double(r.preferredFPS(pixelCount: Int(v.drawableSize.width * v.drawableSize.height)))
-    }
     r.draw(view: v)
     if !capturedDiagnostics && r.submittedFrames >= 60
       && Bundle(for: Self.self).url(forResource: "DiagnosticsEnabled", withExtension: "txt") != nil
@@ -371,6 +387,11 @@ final class ThreeBodyView: ScreenSaverView {
       try? handle.write(contentsOf: data)
     }
   }
+  private func shareSettings(_ configuration: SaverSettings.Configuration) {
+    guard SaverSettings.current.canShare(configuration, in: defaults) else { return }
+    OptionsHandoff.send(configuration)
+  }
+
   override var hasConfigureSheet: Bool { true }
   override var configureSheet: NSWindow? {
     if let panel = settingsPanel, panel.window.isVisible || panel.window.sheetParent != nil {
@@ -378,6 +399,7 @@ final class ThreeBodyView: ScreenSaverView {
     }
     let configuration = SaverSettings.current.load(defaults)
     optionsConfiguration = configuration
+    shareSettings(configuration)
     if settingsPanel == nil {
       settingsPanel = SettingsPanel(
         settings: configuration.settings,
@@ -400,6 +422,7 @@ final class ThreeBodyView: ScreenSaverView {
         self.renderer?.scene.apply(settings, importing: importing)
         let saved = SaverSettings.Configuration(revision: previous.revision, settings: settings.forStorage)
         self.optionsConfiguration = saved
+        self.shareSettings(saved)
         self.renderedConfiguration = saved
         self.lastTime = nil
         return true

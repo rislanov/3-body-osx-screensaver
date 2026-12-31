@@ -7,7 +7,8 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
   private let changed: (Settings, _ importing: Bool) -> Bool
   private let replay: (() -> Settings?)?
   private let applyToSaver: ((Settings) throws -> SaverSettings.Installation)?
-  private let draft: SaverSettings.Draft?
+  private var draft: SaverSettings.Draft?
+  private var effective: SaverSettings.Configuration?
   private let checkInMacOS: (() -> Void)?
   private var confirming = false
   private let status = NSTextField(wrappingLabelWithString: "")
@@ -19,18 +20,19 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
   private var randomStart = NSButton(
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
   init(
-    settings: Settings, replay: (() -> Settings?)? = nil,
+    settings: Settings, effective: SaverSettings.Configuration? = nil, replay: (() -> Settings?)? = nil,
     applyToSaver: ((Settings) throws -> SaverSettings.Installation)? = nil,
     checkInMacOS: (() -> Void)? = nil,
     changed: @escaping (Settings, _ importing: Bool) -> Bool
   ) {
     value = settings
     self.changed = changed
+    self.effective = effective
     self.replay = replay
     self.applyToSaver = applyToSaver
     self.checkInMacOS = checkInMacOS
     draft = applyToSaver == nil ? nil :
-      SaverSettings.Draft(initial: settings, published: SaverSettings.current.lastPublished)
+      SaverSettings.Draft(initial: settings, published: effective?.settings)
     window = NSWindow(
       contentRect: NSRect(x: 0, y: 0, width: 460, height: 530), styleMask: [.titled, .closable],
       backing: .buffered, defer: false)
@@ -98,6 +100,11 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       ("Reset", #selector(reset)), ("Import…", #selector(importSettings)),
       ("Export…", #selector(exportSettings)),
     ] { buttons.addArrangedSubview(NSButton(title: name, target: self, action: action)) }
+    if draft != nil {
+      let load = NSButton(title: "Load Saver", target: self, action: #selector(loadSaver))
+      load.toolTip = "Replace this preview with the last known screen saver settings."
+      buttons.addArrangedSubview(load)
+    }
     root.addArrangedSubview(buttons)
     let done = NSButton(title: "Done", target: self, action: #selector(done))
     if draft != nil {
@@ -133,9 +140,9 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       return
     }
     if draft.differsFromPublication(value) || draft.needsConfirmation(value) {
-      status.stringValue = "Preview only. Apply to use these changes in your screen saver."
+      status.stringValue = "Preview only. Apply to update the saver or click Load Saver to use its settings."
     } else if draft.published != nil {
-      status.stringValue = "These are the settings you last applied from ThreeBodyPreview."
+      status.stringValue = "These match the last known screen saver settings."
     } else {
       status.stringValue = "Click Apply to Screen Saver to save this animation."
     }
@@ -187,6 +194,17 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
     clearStatus()
     return changed(value, false)
   }
+  @objc private func loadSaver() {
+    guard let latest = OptionsHandoff.preview(in: .standard).effective else {
+      status.stringValue = "Open ThreeBody Options in System Settings first, then try again."
+      return
+    }
+    effective = latest
+    value = latest.settings
+    draft = SaverSettings.Draft(initial: value, published: value)
+    sync()
+    _ = changed(value, true)
+  }
   @objc private func reset() {
     value = .appDefaults
     sync()
@@ -199,6 +217,14 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
 
   private func publish() -> Bool {
     guard let applyToSaver else { return false }
+    if OptionsHandoff.preview(in: .standard).effective != effective {
+      let alert = NSAlert()
+      alert.messageText = "Screen saver settings changed"
+      alert.informativeText = "Applying this preview will replace the newer settings."
+      alert.addButton(withTitle: "Cancel")
+      alert.addButton(withTitle: "Replace Settings")
+      guard alert.runModal() == .alertSecondButtonReturn else { return false }
+    }
     do {
       let installation = try applyToSaver(value)
       let saved = NSAlert()
@@ -206,7 +232,8 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       case .ready:
         saved.messageText = "Screen saver settings saved"
         saved.informativeText =
-          "ThreeBody 0.5.2 can update while running. Earlier versions need a new start.\n\n"
+          "Allow a few seconds for the screen saver to update. To see changes from Options here, "
+          + "update both the saver and Preview to 0.5.3 or later.\n\n"
           + "To check, select ThreeBody in macOS and click the preview at the top, even if it’s black. "
           + "If the old animation plays, exit full screen, quit System Settings (⌘Q) and reopen it. "
           + "If it persists, install the latest ThreeBody package with System Settings closed."
@@ -273,7 +300,7 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       alert.window.preventsApplicationTerminationWhenModal = true
       switch alert.runModal() {
       case .alertFirstButtonReturn: return publish()
-      case .alertSecondButtonReturn: break
+      case .alertSecondButtonReturn: SaverSettings.Preview.keep(value, in: .standard)
       default: return false
       }
     }

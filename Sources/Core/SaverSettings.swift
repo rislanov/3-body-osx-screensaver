@@ -41,8 +41,72 @@ struct SaverSettings {
     var settings: Settings
   }
 
-  // Preview cannot see subsequent native Options edits. Compare only with
-  // Preview's last publication and keep explicit re-application available.
+  // The host can only write inside its sandbox. An Options handoff is a
+  // preview hint, never permission to publish or change ScreenSaverDefaults.
+  struct Preview: Equatable {
+    let settings: Settings
+    let effective: Configuration?
+    static let draftKey = "keepPreviewDraft"
+
+    static func keep(_ settings: Settings, in defaults: UserDefaults) {
+      settings.save(defaults)
+      defaults.set(true, forKey: draftKey)
+    }
+  }
+
+  // The original panel baseline is for detecting conflicts on Apply. The
+  // user's draft must be compared against the latest settings instead.
+  @discardableResult
+  func saveDraft(_ value: Settings, in defaults: UserDefaults, options: Data?) -> Preview {
+    let latest = preview(in: defaults, options: options).effective
+    value.save(defaults)
+    let draft = Draft(initial: value, published: latest?.settings)
+    defaults.set(latest == nil || draft.differsFromPublication(value), forKey: Preview.draftKey)
+    return Preview(settings: value.forStorage, effective: latest)
+  }
+
+  func preview(in defaults: UserDefaults, options: Data?) -> Preview {
+    let key = "lastSeenSaverConfiguration"
+    func decode(_ data: Data?) -> Configuration? {
+      guard let data, data.count <= Self.maxBytes,
+        var config = try? JSONDecoder().decode(Configuration.self, from: data)
+      else { return nil }
+      config.settings = config.settings.forStorage
+      return config
+    }
+    let applied = snapshot()
+    let cached = decode(defaults.data(forKey: key))
+    let current: Configuration?
+    if let hint = decode(options), hint.revision == applied?.revision,
+      applied != nil || (cached?.revision == nil && currentRevisionMatches(nil)) {
+      current = hint
+    } else if let applied, applied.revision != cached?.revision {
+      current = applied
+    } else {
+      current = cached ?? applied
+    }
+    if current != cached, let current, let data = try? JSONEncoder().encode(current) {
+      defaults.set(data, forKey: key)
+    }
+
+    let local = Settings.load(defaults)
+    // On upgrade preserve local edits made before explicit draft tracking.
+    let keep: Bool
+    if let explicit = defaults.object(forKey: Preview.draftKey) as? Bool {
+      keep = explicit
+    } else if let applied {
+      // Older Preview builds could only match their own Apply. Matching
+      // a later Options edit does not mean a local draft was discarded.
+      keep = defaults.data(forKey: "configuration") != nil
+        && Draft(initial: local, published: applied.settings).differsFromPublication(local)
+      defaults.set(keep, forKey: Preview.draftKey)
+    } else {
+      // A missing snapshot may be temporary. Recheck on the next read.
+      keep = defaults.data(forKey: "configuration") != nil
+    }
+    return Preview(settings: keep ? local : current?.settings ?? local, effective: current)
+  }
+
   var lastPublished: Settings? { snapshot()?.settings }
 
   enum Installation {
@@ -149,6 +213,10 @@ struct SaverSettings {
     guard let url else { return false }
     var info = stat()
     return lstat(url.path, &info) != 0 && errno == ENOENT
+  }
+
+  func canShare(_ configuration: Configuration, in defaults: UserDefaults) -> Bool {
+    currentRevisionMatches(configuration.revision) && load(defaults) == configuration
   }
 
   func saveOptions(

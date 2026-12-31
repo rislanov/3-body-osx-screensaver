@@ -16,7 +16,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   var lastTitleUpdate = 0.0
   var benchmarkActivity: NSObjectProtocol?
   var benchmarkStart: Double?
-  var benchmarkFrames = 0
   var frameIntervals: [Double] = []
   var memorySamples: [UInt64] = []
   var benchmarkLastFrame: Double?
@@ -34,10 +33,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     window.makeKeyAndOrderFront(nil)
     application.activate(ignoringOtherApps: true)
   }
+  private var preview: SaverSettings.Preview?
+
+  func applicationDidBecomeActive(_ notification: Notification) {
+    refreshPreview()
+  }
+
+  private func refreshPreview() {
+    guard let renderer, let window, window.attachedSheet == nil, let previous = preview else { return }
+    let latest = OptionsHandoff.preview(in: defaults)
+    preview = latest
+    let comparison = SaverSettings.Draft(initial: previous.settings, published: latest.settings)
+    guard comparison.differsFromPublication(previous.settings) else { return }
+    renderer.scene = Scene.launch(settings: latest.settings, history: defaults)
+    lastTime = nil
+  }
+
   func applicationDidFinishLaunching(_ notification: Notification) {
     NSApp.setActivationPolicy(.regular)
     do {
-      var settings = Settings.load(defaults)
+      if !args.contains(where: { $0.hasPrefix("--") }) {
+        preview = OptionsHandoff.preview(in: defaults)
+      }
+      var settings = preview?.settings ?? Settings.load(defaults)
       if let seed = argument("--seed").flatMap(UInt64.init) {
         settings.seed = seed
         settings.orbitReplay = nil
@@ -151,12 +169,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
   }
   func startTimer() {
-    timer?.invalidate()
-    lastTime = nil
-    let fps = renderer.preferredFPS(
-      pixelCount: Int(metal.drawableSize.width * metal.drawableSize.height))
     timer = Timer(
-      timeInterval: 1 / Double(fps), target: self, selector: #selector(frame), userInfo: nil,
+      timeInterval: FramePacer.interval, target: self, selector: #selector(frame), userInfo: nil,
       repeats: true)
     timer!.tolerance = 0.001
     RunLoop.main.add(timer!, forMode: .common)
@@ -182,16 +196,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       if benchmarkStart == nil { benchmarkStart = now + 3 }
       if now >= benchmarkStart! {
         if drawn {
-          benchmarkFrames += 1
-          if let last = benchmarkLastFrame { frameIntervals.append(now - last) }
+          if let last = benchmarkLastFrame {
+            frameIntervals.append(now - last)
+          } else {
+            // The first frame starts the measurement. Count complete intervals.
+            benchmarkStart = now
+          }
           benchmarkLastFrame = now
         }
-        if now - benchmarkStart! >= duration {
+        if now > benchmarkStart!, now - benchmarkStart! >= duration {
           renderer.drain()
           let sorted = frameIntervals.sorted()
           let report: [String: Any] = [
-            "seconds": now - benchmarkStart!, "frames": benchmarkFrames,
-            "fps": Double(benchmarkFrames) / (now - benchmarkStart!),
+            "seconds": now - benchmarkStart!, "frames": frameIntervals.count,
+            "fps": Double(frameIntervals.count) / (now - benchmarkStart!),
             "p95FrameIntervalMS": sorted.isEmpty
               ? 0 : sorted[min(sorted.count - 1, Int(Double(sorted.count) * 0.95))] * 1000,
             "renderer": renderer.metrics, "width": metal.drawableSize.width,
@@ -222,9 +240,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           renderer.scene.episodeSeed, renderer.scene.lastTransitionReason)
       if benchmarkStart != nil { memorySamples.append(Self.footprint()) }
       lastTitleUpdate = now
-      let fps = renderer.preferredFPS(
-        pixelCount: Int(metal.drawableSize.width * metal.drawableSize.height))
-      if abs((timer?.timeInterval ?? 0) - 1 / Double(fps)) > 0.001 { startTimer() }
     }
   }
   static func footprint() -> UInt64 {
@@ -378,19 +393,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
   private struct SaverInfo: Decodable { let CFBundleVersion: String }
   @objc func settings(_ sender: Any?) {
     guard window.attachedSheet == nil else { return }
+    refreshPreview()
+    let initial = preview ?? OptionsHandoff.preview(in: defaults)
     panel = SettingsPanel(
       settings: renderer.scene.settings,
+      effective: initial.effective,
       replay: { [weak self] in self?.renderer.scene.replaySettings },
-      applyToSaver: Self.applyToSaver,
+      applyToSaver: { [weak self] settings in
+        let installation = try Self.applyToSaver(settings)
+        if let self {
+          settings.save(self.defaults)
+          self.defaults.set(false, forKey: SaverSettings.Preview.draftKey)
+          self.preview = OptionsHandoff.preview(in: self.defaults)
+        }
+        return installation
+      },
       checkInMacOS: { [weak self] in self?.openScreenSaverSettings(nil) }
     ) { [weak self] s, importing in
       guard let self else { return false }
-      s.save(self.defaults)
+      self.preview = OptionsHandoff.saveDraft(s, in: self.defaults)
       self.renderer.scene.apply(s, importing: importing)
-      self.startTimer()
+      if importing { self.lastTime = nil }
       return true
     }
-    window.beginSheet(panel!.window)
+    window.beginSheet(panel!.window) { [weak self] _ in self?.refreshPreview() }
   }
   @objc func closeWindow(_ sender: Any?) {
     if window.attachedSheet == nil {
@@ -543,6 +569,31 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     try check(.newYear)
     view.startAnimation()
     try check(.newYear)
+
+    // Exercise the actual native controls and a separate Preview defaults domain.
+    func controls(_ root: NSView) -> [NSPopUpButton] {
+      if let popup = root as? NSPopUpButton { return [popup] }
+      return root.subviews.flatMap(controls)
+    }
+    let id = SaverSettings.lifecycleID + "-preview"
+    let appDefaults = UserDefaults(suiteName: id)!
+    defer { appDefaults.removePersistentDomain(forName: id) }
+    guard let content = view.configureSheet?.contentView,
+      let quality = controls(content).first(where: { $0.itemTitles.contains(Quality.low.rawValue) })
+    else { throw RenderError.unavailable("FAIL: Quality missing in Options") }
+    for mode in [Quality.auto, .high, .low] {
+      quality.selectItem(withTitle: mode.rawValue)
+      guard quality.sendAction(quality.action, to: quality.target),
+        OptionsHandoff.preview(in: appDefaults).settings.quality == mode
+      else { throw RenderError.unavailable("FAIL: Options did not reach Preview") }
+      view.animateOneFrame()
+      guard abs(view.animationTimeInterval - 1.0 / 30) < 0.00001 else {
+        throw RenderError.unavailable("FAIL: expected 30 FPS in " + mode.rawValue)
+      }
+    }
+    try SaverSettings.current.publish(settings)
+    guard OptionsHandoff.preview(in: appDefaults).settings.quality == .auto
+    else { throw RenderError.unavailable("FAIL: stale Options replaced newer Apply") }
   }
 
   func lifecycleTest() {
@@ -556,11 +607,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
       defer {
         try? FileManager.default.removeItem(at: directory)
+        OptionsHandoff.board.releaseGlobally()
         UserDefaults.standard.removePersistentDomain(forName: SaverSettings.lifecycleID)
       }
       var log = ["Loaded development saver from \(url.path)"]
       try testSettingsRefresh(type)
       log.append("Retained view picked up Apply on repeated start and without restart")
+      log.append("Native Options reached Preview and the next Apply took precedence")
       try testFullscreenExit(type)
       log.append("Fullscreen exit, reverse order and cancellation checks completed")
       var retainedViews: [ScreenSaverView] = []
