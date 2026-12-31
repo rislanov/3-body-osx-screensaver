@@ -13,7 +13,7 @@ final class DragonflyTests: XCTestCase {
   }
 
   func testOrbitIdentityAndSeam() throws {
-    let orbit = try XCTUnwrap(Orbit.catalog.first { $0.entry.id == "dragonfly" })
+    let orbit = try XCTUnwrap(Orbit.load(id: "dragonfly"))
     XCTAssertNil(Orbit(entry: orbit.entry, data: Data(count: Orbit.count * 8)))
     XCTAssertNil(Orbit(entry: orbit.entry, data: Data()))
     let period = orbit.period
@@ -77,10 +77,10 @@ final class DragonflyTests: XCTestCase {
       for (scene, fps) in [(a, 30), (b, 60)] {
         let count = Int(duration * Double(fps))
         for _ in 0..<count { scene.advance(seconds: 1 / Double(fps)) }
+        XCTAssertFalse(scene.isTransitioning)
         scene.advance(seconds: duration - Double(count) / Double(fps))
         XCTAssertEqual(scene.guideSegments, [0..<Orbit.count])
         XCTAssertEqual(scene.generation, generation)
-        XCTAssertFalse(scene.isTransitioning)
         XCTAssertEqual(scene.opacity, 1)
         XCTAssertEqual(scene.trails.count, Int(trail * 36))
         let before = scene.positions
@@ -89,6 +89,9 @@ final class DragonflyTests: XCTestCase {
         for i in 0..<3 {
           XCTAssertLessThan((before[i] - start[i]).length, 1e-8)
         }
+        // Accumulated floating point error may put the final sample just below T.
+        scene.advance(seconds: 1e-7)
+        XCTAssertTrue(scene.isTransitioning)
       }
       XCTAssertEqual(a.trails.samples.map(\.time), b.trails.samples.map(\.time))
     }

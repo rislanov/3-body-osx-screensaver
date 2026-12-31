@@ -18,8 +18,12 @@ public struct TrailBuffer: Sendable {
       count -= 1
     }
   }
+  subscript(index: Int) -> TrailSample {
+    precondition(index >= 0 && index < count)
+    return storage[(head + index) % Self.capacity]!
+  }
   public var samples: [TrailSample] {
-    (0..<count).compactMap { storage[(head + $0) % Self.capacity] }
+    (0..<count).map { self[$0] }
   }
 }
 public final class Scene {
@@ -110,10 +114,14 @@ public final class Scene {
     if restarting, let orbit, deck != nil { return orbit }
     if deck == nil, let replay = settings.orbitReplay, replay.valid {
       deck = replay
-    } else {
-      deck = OrbitDeck.draw(after: deck, random: random, history: orbitHistory)
+      if let loaded = Orbit.load(id: replay.current) { return loaded }
     }
-    return Orbit.catalog.first { $0.entry.id == deck?.current }
+    var loaded: Orbit?
+    deck = OrbitDeck.draw(after: deck, random: random, history: orbitHistory) { id in
+      loaded = Orbit.load(id: id)
+      return loaded != nil
+    }
+    return loaded
   }
 
   private func reset(index: Int, restarting: Bool = false) {
@@ -299,8 +307,8 @@ public final class Scene {
       episodeTime += delta
       orbitTime += delta * Self.unitsPerSecond * settings.speed
       sampleOrbit(orbit)
-      if orbitTime - orbitStart >= 2 * orbit.period {
-        next(reason: "two orbits complete")
+      if orbitTime - orbitStart >= orbit.period {
+        next(reason: "orbit complete")
       }
       return
     }

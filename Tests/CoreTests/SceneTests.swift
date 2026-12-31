@@ -37,6 +37,18 @@ final class SceneTests: XCTestCase {
     a.advance(seconds: 3600)
     XCTAssertEqual(before, a.physics.bodies)
   }
+  func testTrailOrderAfterWrapAndCutoff() {
+    var buffer = TrailBuffer()
+    let n = TrailBuffer.capacity
+    for i in 0..<(n + 17) {
+      buffer.append(TrailSample(positions: [], time: Double(i)), cutoff: 0)
+    }
+    XCTAssertEqual(buffer.count, n)
+    for i in 0..<n { XCTAssertEqual(buffer[i].time, Double(i + 17)) }
+    buffer.append(TrailSample(positions: [], time: Double(n + 17)), cutoff: Double(n + 15))
+    XCTAssertEqual(buffer.samples.map(\.time), [Double(n + 15), Double(n + 16), Double(n + 17)])
+  }
+
   func testTrailsAndTransitions() {
     let s = Scene(seed: 5, presetIndex: 0)
     for _ in 0..<3600 { s.advance(seconds: 1 / 30) }

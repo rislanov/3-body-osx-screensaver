@@ -1,18 +1,32 @@
 # ThreeBody
 
-A native macOS screensaver with three stars, live Newtonian dynamics, 150 precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
+Three stars follow a single path. Together they draw the wings of a dragonfly, the petals of a chrysanthemum and 148 other shapes.
+
+ThreeBody is a native macOS screensaver built with Swift and Metal. It starts with **150 precomputed three-body choreographies**. Switch to Auto, Chaotic or Figure Eight for live Newtonian simulation. Everything runs offline, with no account, audio or background service.
 
 [![Three stars trace the butterfly-shaped wings of Dragonfly in Cinematic mode](docs/media/dragonfly.gif)](docs/gallery.md)
 
 *Dragonfly · Cinematic · accelerated playback*
 
-**Explore all 150 orbits** · [Cinematic gallery](docs/gallery.md) · [Gravity Fabric gallery](docs/gallery-fabric.md)
+## One orbit, two views
 
-**Current version 0.3.0.** Apple Silicon only; macOS 14 or later is the deployment target. See the [validation report](docs/ACCEPTANCE.md) for the hardware and OS versions actually tested.
+Chrysanthemum at the same instant in both modes. Select a gallery to explore all 150 orbits.
+
+| [Cinematic](docs/gallery.md) | [Gravity Fabric](docs/gallery-fabric.md) |
+| :---: | :---: |
+| [![Three stars tracing ten petals against a dark sky](docs/media/orbits/cinematic/chrysanthemum.webp)](docs/gallery.md) | [![The same ten petals above a grid bending around each star](docs/media/orbits/fabric/chrysanthemum.webp)](docs/gallery-fabric.md) |
+
+## Why the screensaver went black
+
+Metal captured all three stars while the fullscreen saver showed a black screen. Fixing presentation got the first launch working. On the next launch, macOS could restart an old view alongside a new one. [Follow the investigation](docs/ENGINEERING.md) from drawable IDs to duplicate renderers and the memory left behind after exit.
 
 ## Install
 
-Download the `.pkg` from [GitHub Releases](https://github.com/rislanov/3-body-osx-screensaver/releases). The installer requires administrator authorization and installs:
+**ThreeBody 0.3.1 candidate** requires Apple Silicon and targets macOS 14 or later. See the [validation report](docs/validation/0.3.1.md) for test coverage.
+
+**Known issue in build 21 on macOS 27.2.1.** The small preview can turn black after leaving fullscreen. Quit and reopen System Settings to restore it. [Installed test results](docs/validation/0.3.1.md#fullscreen-exit-regression-remains-open).
+
+For published builds, download the `.pkg` from [GitHub Releases](https://github.com/rislanov/3-body-osx-screensaver/releases). The installer requires administrator authorization and installs:
 
 - `/Applications/ThreeBodyPreview.app`
 - `/Library/Screen Savers/ThreeBody.saver`
@@ -38,13 +52,13 @@ swift test -c release           # physics and scene tests
 ./script/verify.sh              # local GUI lifecycle and image checks
 ```
 
-Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.3.0-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
+Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.3.1-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
 
 The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Metal compiler is missing, the build bundles shader source for local runtime compilation. With the compiler installed, the build also includes a compiled metallib.
 
 ## Choreography
 
-The first launch and **Reset** select **Cinematic** and **Scenes → Choreography** at **2×**. Existing preferences are preserved. Each orbit uses one of five palettes. When two stars pass close together, their halos brighten. Three stars draw one of 150 handpicked paths, from the wings of Blue Morpho to the ten petals of Chrysanthemum. A faint line remains as their colored trails fade. After two full periods the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
+The first launch and **Reset** select **Cinematic** and **Scenes → Choreography** at **2×**. Existing preferences are preserved. Each orbit uses one of five palettes. When two stars pass close together, their halos brighten. Three stars draw one of 150 handpicked paths, from the wings of Blue Morpho to the ten petals of Chrysanthemum. A faint line remains as their colored trails fade. After one full period the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
 
 Each random round shows all 150 once. Upgrading from 0.2.0 adds the 100 new paths to the unfinished round. The next round starts with a different orbit from the last one shown. With **Randomize each start** enabled, the preview app and full screen saver remember their progress separately across launches. System Settings previews have a temporary queue. Turn randomization off for a repeatable sequence. JSON exports include the current orbit, its phase seed and the remaining choices.
 

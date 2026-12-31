@@ -7,6 +7,7 @@ final class ThreeBodyView: ScreenSaverView {
   private var metalView: MTKView?
   private var lastTime: Double?
   private var active = false
+  private var resumePreviewOnAttach = false
   private var engine: NSRunningApplication?
   private var sessionTimer: Timer?
 
@@ -33,7 +34,7 @@ final class ThreeBodyView: ScreenSaverView {
   override var wantsUpdateLayer: Bool { true }
   override func updateLayer() { layer?.backgroundColor = NSColor.black.cgColor }
 
-  private func setup() {
+  private func setup(resumingPreview: Bool) {
     wantsLayer = true
     layer?.backgroundColor = NSColor.black.cgColor
     guard renderer == nil else { return }
@@ -43,7 +44,7 @@ final class ThreeBodyView: ScreenSaverView {
     let coversDisplay = window?.screen.map {
       bounds.width >= $0.frame.width && bounds.height >= $0.frame.height
     } ?? false
-    let remember = !isPreview && (engine != nil || coversDisplay)
+    let remember = !resumingPreview && !isPreview && (engine != nil || coversDisplay)
       && !CommandLine.arguments.contains("--lifecycle-test")
     do {
       let r = try Renderer(
@@ -64,20 +65,26 @@ final class ThreeBodyView: ScreenSaverView {
     }
   }
   override func startAnimation() {
+    // A repeated start during reparenting must not allocate a detached renderer.
+    if resumePreviewOnAttach && window == nil { return }
+    startAnimation(resumingPreview: false)
+  }
+  private func startAnimation(resumingPreview: Bool) {
+    resumePreviewOnAttach = false
     if engine?.isTerminated == true {
       stopAnimation()
       recordLifecycle("ignored-ended-session")
       return
     }
     guard !active else { return }
-    if !isPreview {
+    if !isPreview && !resumingPreview {
       // Tahoe can label the Settings preview as non-preview. Only bind an
       // Engine that exists when this view starts, never a later fullscreen run.
       engine = NSRunningApplication.runningApplications(
         withBundleIdentifier: "com.apple.ScreenSaver.Engine"
       ).first { !$0.isTerminated }
     }
-    setup()
+    setup(resumingPreview: resumingPreview)
     guard renderer != nil else { return }
     active = true
     capturedDiagnostics = false
@@ -203,11 +210,19 @@ final class ThreeBodyView: ScreenSaverView {
   override func viewDidMoveToWindow() {
     super.viewDidMoveToWindow()
     if window == nil && active {
+      // A host can move a running preview between windows without sending
+      // another start. Release GPU resources now and remember only the intent.
+      let independent = engine == nil
       recordLifecycle("detached")
       stopAnimation()
+      resumePreviewOnAttach = independent
+    } else if window != nil && resumePreviewOnAttach {
+      startAnimation(resumingPreview: true)
     }
   }
   override func stopAnimation() {
+    // An explicit stop while detached must cancel any pending preview restart.
+    resumePreviewOnAttach = false
     guard active || renderer != nil else { return }
     recordLifecycle("stop")
     active = false

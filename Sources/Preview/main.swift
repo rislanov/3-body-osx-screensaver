@@ -412,6 +412,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             throw RenderError.unavailable(
               "FAIL: displayed drawable never changed across five frames")
           }
+          // The host can reparent an active preview without another start callback.
+          view.removeFromSuperview()
+          if cycle % 4 >= 2 {
+            view.startAnimation()
+            guard !view.subviews.contains(where: { $0 is MTKView }) else {
+              throw RenderError.unavailable("FAIL: detached restart allocated a Metal view")
+            }
+          }
+          metal.addSubview(view)
+          guard view.subviews.filter({ $0 is MTKView }).count == 1 else {
+            throw RenderError.unavailable("FAIL: expected one Metal view after reattachment")
+          }
+          let prior = view.value(forKey: "diagnosticSubmittedFrames") as! Int
+          for _ in 0..<3 {
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.04))
+            view.animateOneFrame()
+          }
+          guard (view.value(forKey: "diagnosticSubmittedFrames") as! Int) > prior else {
+            throw RenderError.unavailable("FAIL: reattached preview stopped rendering")
+          }
           releasedMetal = view.subviews.first as? MTKView
           releasedDelegate = releasedMetal?.delegate
           view.stopAnimation()
@@ -448,8 +468,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
           throw RenderError.unavailable(
             "FAIL: detached saver retains Metal resources without stop callback")
         }
-        metal.addSubview(view)
+        // A stop while detached cancels any pending automatic restart.
         view.stopAnimation()
+        metal.addSubview(view)
+        view.animateOneFrame()
+        guard view.subviews.first(where: { $0 is MTKView }) == nil else {
+          throw RenderError.unavailable("FAIL: stopped preview revived on reattachment")
+        }
         view.setFrameSize(.zero)
         view.startAnimation()
         view.animateOneFrame()
@@ -458,7 +483,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         view.removeFromSuperview()
         retainedViews.append(view)
         log.append(
-          "cycle \(cycle+1): repeated start, rotating drawables, stop, late callback, restart, zero size, settings PASS"
+          "cycle \(cycle+1): repeated start, rotating drawables, reattach, stop, late callback, restart, zero size, settings PASS"
         )
       }
       withExtendedLifetime(retainedViews) {}

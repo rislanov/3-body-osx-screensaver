@@ -7,6 +7,16 @@ NAME="ThreeBody-$VERSION-macos-arm64"
 (cd dist && shasum -a 256 -c "$NAME.sha256")
 WORK="$(mktemp -d "$ROOT/build/verify-package.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
+unzip -q "dist/$NAME.zip" -d "$WORK/zip"
+STAGE="$WORK/zip/$NAME"
+cmp docs/RELEASE-NOTES.md "$STAGE/README.md"
+cmp LICENSE "$STAGE/LICENSE"
+cmp Resources/Orbits.txt "$STAGE/Resources/Orbits.txt"
+[[ ! -e "$STAGE/docs" ]]
+for PRODUCT in ThreeBodyPreview.app ThreeBody.saver; do
+  codesign --verify --strict "$STAGE/$PRODUCT"
+  diff -qr "dist/$PRODUCT" "$STAGE/$PRODUCT"
+done
 pkgutil --expand-full "dist/$NAME.pkg" "$WORK/expanded"
 python3 - "$WORK/expanded" <<'PY'
 import os, pathlib, plistlib, struct, subprocess, sys

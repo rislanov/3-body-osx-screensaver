@@ -231,29 +231,41 @@ final class Renderer: NSObject, MTKViewDelegate {
     }
   }
   private func writeTrails(buffer: MTLBuffer) -> Int {
-    var samples = scene.trails.samples
-    samples.append(TrailSample(positions: scene.positions, time: scene.simulationTime))
-    guard samples.count > 1 else { return 0 }
+    let samples = scene.trails
+    guard samples.count > 0 else { return 0 }
+    let now = scene.simulationTime
+    let tip = TrailSample(positions: scene.positions, time: now)
     let pointer = buffer.contents().bindMemory(
       to: GPUVertex.self, capacity: TrailBuffer.capacity * 18)
-    var count = 0
     let duration = scene.settings.trailSeconds * Scene.unitsPerSecond
+    var count = 0
     for body in 0..<3 {
-      for i in 0..<(min(samples.count, TrailBuffer.capacity) - 1) {
-        for (index, side) in [
-          (i, Float(-1)), (i, Float(1)), (i + 1, Float(-1)), (i, Float(1)), (i + 1, Float(1)),
-          (i + 1, Float(-1)),
-        ] {
-          let p = samples[index].positions[body]
-          let prev = samples[max(0, index - 1)].positions[body]
-          let next = samples[min(samples.count - 1, index + 1)].positions[body]
-          let tangent = p + (next - prev)
-          let age = Float(max(0, min(1, 1 - (scene.simulationTime - samples[index].time) / duration)))
-          pointer[count] = GPUVertex(
-            point: SIMD4(Float(p.x), Float(p.y), side, age),
-            tangent: SIMD4(Float(tangent.x), Float(tangent.y), Float(body + 1), 0))
-          count += 1
-        }
+      // Adjacent segments share the two vertices at their common endpoint.
+      func edge(_ index: Int) -> (left: GPUVertex, right: GPUVertex) {
+        let sample = index == samples.count ? tip : samples[index]
+        let p = sample.positions[body]
+        let prev = index == 0 ? p : samples[index - 1].positions[body]
+        let next = index + 1 < samples.count ? samples[index + 1].positions[body] : tip.positions[body]
+        let tangent = p + (next - prev)
+        let age = Float(max(0, min(1, 1 - (now - sample.time) / duration)))
+        let left = GPUVertex(
+          point: SIMD4(Float(p.x), Float(p.y), -1, age),
+          tangent: SIMD4(Float(tangent.x), Float(tangent.y), Float(body + 1), 0))
+        var right = left
+        right.point.z = 1
+        return (left, right)
+      }
+      var a = edge(0)
+      for index in 1...min(samples.count, TrailBuffer.capacity - 1) {
+        let b = edge(index)
+        pointer[count] = a.left
+        pointer[count + 1] = a.right
+        pointer[count + 2] = b.left
+        pointer[count + 3] = a.right
+        pointer[count + 4] = b.right
+        pointer[count + 5] = b.left
+        count += 6
+        a = b
       }
     }
     return count

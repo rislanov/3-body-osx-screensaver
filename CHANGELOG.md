@@ -2,6 +2,14 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
+## [0.3.1] - 2026-12-31
+
+- Advance after one full choreography period at the selected speed. Keep the same trajectories, random rounds and JSON replay format.
+- Decode and verify the active orbit on demand. Reuse shared trail vertices and read samples directly from the ring buffer.
+- Resume an active preview after window reattachment unless the host explicitly stopped it.
+- Keep galleries online and ship a self-contained installation guide in the ZIP.
+- Compare both visual modes in the README and document the fullscreen and preview investigations.
+
 ## [0.3.0] - 2026-12-31
 
 - Add 100 choreographies and include them in the current shuffle without repeating previously shown orbits. A fixed seed produces a repeatable sequence within this version, but its order can differ from 0.2.0.

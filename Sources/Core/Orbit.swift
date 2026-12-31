@@ -1,5 +1,6 @@
 import CryptoKit
 import Foundation
+import Darwin
 
 /// One precomputed period from the Three-Body Catalogue. See Resources/Orbits.txt.
 struct Orbit {
@@ -19,7 +20,9 @@ struct Orbit {
 
   // The saver runs inside another process. Bundle.main belongs to the host.
   private final class BundleMarker {}
-  static let catalog: [Orbit] = {
+  // Pin the file that matches the manifest, even if an update replaces its path.
+  // Each scene owns just the decoded points for its current orbit.
+  private static let catalog: (entries: [Entry], file: FileHandle?) = {
     #if SWIFT_PACKAGE
     let bundle = Bundle.module
     #else
@@ -29,21 +32,30 @@ struct Orbit {
       let url = bundle.url(forResource: "Orbits", withExtension: "bin"),
       let json = try? Data(contentsOf: manifest),
       let entries = try? JSONDecoder().decode([Entry].self, from: json),
-      let data = try? Data(contentsOf: url, options: .mappedIfSafe),
-      entries.count == 150, data.count == entries.count * count * 8,
+      let file = try? FileHandle(forReadingFrom: url),
+      entries.count == 150, (try? file.seekToEnd()) == UInt64(entries.count * count * 8),
       Set(entries.map(\.id)).count == entries.count
     else {
       NSLog("ThreeBody: missing or invalid orbit catalogue, using Figure Eight")
-      return []
+      return ([], nil)
     }
-    let size = count * 8
-    return entries.enumerated().compactMap { i, entry in
-      let orbit = Orbit(entry: entry, data: data.subdata(in: (i * size)..<((i + 1) * size)))
-      if orbit == nil { NSLog("ThreeBody: skipping invalid orbit %@", entry.id) }
-      return orbit
-    }
+    return (entries, file)
   }()
-  static let ids = catalog.map { $0.entry.id }
+  static let ids = catalog.entries.map(\.id)
+
+  static func load(id: String) -> Orbit? {
+    guard let index = ids.firstIndex(of: id), let file = catalog.file else { return nil }
+    let size = count * 8
+    var data = Data(count: size)
+    // Concurrent displays can read different offsets without sharing a seek position.
+    let bytesRead = data.withUnsafeMutableBytes { bytes in
+      pread(file.fileDescriptor, bytes.baseAddress, size, off_t(index * size))
+    }
+    guard bytesRead == size else { return nil }
+    let orbit = Orbit(entry: catalog.entries[index], data: data)
+    if orbit == nil { NSLog("ThreeBody: skipping invalid orbit %@", id) }
+    return orbit
+  }
 
   init?(entry: Entry, data: Data) {
     guard entry.period.isFinite, entry.period > 0, data.count == Self.count * 8,

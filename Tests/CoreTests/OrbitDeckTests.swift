@@ -55,13 +55,39 @@ final class OrbitDeckTests: XCTestCase {
     XCTAssertEqual(live.viewScale(aspect: 1.6), live.cameraScale)
   }
 
-  func testAllOrbitsAndFraming() {
-    XCTAssertEqual(Orbit.catalog.count, 150)
+  func testSkippedDrawsDoNotOverwriteHistoryOnFailure() throws {
+    let suite = "ThreeBodyTest-" + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    var tried = [String]()
+    let first = try XCTUnwrap(OrbitDeck.draw(after: nil, random: 42, history: defaults) { id in
+      tried.append(id)
+      return tried.count == 2
+    })
+    XCTAssertEqual(first.current, tried[1])
+    XCTAssertFalse(first.remaining.contains(tried[0]))
+    let expected = OrbitDeck.draw(after: nil, random: 42, history: defaults, commit: false)
+    var attempts = 0
+    let failed = OrbitDeck.draw(after: nil, random: 42, history: defaults) { _ in
+      attempts += 1
+      return false
+    }
+    XCTAssertNil(failed)
+    XCTAssertEqual(attempts, first.remaining.count + Orbit.ids.count)
+    XCTAssertEqual(OrbitDeck.draw(after: nil, random: 42, history: defaults), expected)
+  }
+
+  func testAllOrbitsAndFraming() throws {
+    XCTAssertNil(Orbit.load(id: "unknown"))
+    XCTAssertEqual(Orbit.ids.count, 150)
     XCTAssertEqual(Set(Orbit.ids).count, 150)
-    XCTAssertEqual(Set(Orbit.catalog.map { $0.entry.source }).count, 150)
-    XCTAssertEqual(Set(Orbit.catalog.map { $0.entry.digest }).count, 150)
+    var sources = Set<String>(), digests = Set<String>()
     XCTAssertTrue(Set(Orbit.ids).isDisjoint(with: Preset.catalog.map { $0.id }))
-    for orbit in Orbit.catalog {
+    for id in Orbit.ids {
+      let orbit = try XCTUnwrap(Orbit.load(id: id))
+      XCTAssertEqual(orbit.entry.id, id)
+      XCTAssertTrue(sources.insert(orbit.entry.source).inserted)
+      XCTAssertTrue(digests.insert(orbit.entry.digest).inserted)
       let n = Orbit.count
       for j in 0..<n {
         let p = orbit.positions(at: (Double(j) + 0.5) * orbit.period / Double(n))
@@ -213,13 +239,31 @@ final class OrbitDeckTests: XCTestCase {
     }
   }
 
-  func testAutomaticChangeAfterTwoPeriods() throws {
+  func testAutomaticRoundCoversEveryOrbit() throws {
+    let scene = Scene(settings: .appDefaults, seed: 42)
+    var seen = Set<String>()
+    for _ in Orbit.ids {
+      let orbit = try XCTUnwrap(scene.orbit)
+      XCTAssertTrue(seen.insert(orbit.entry.id).inserted)
+      let ticks = Int(ceil(orbit.period / (Scene.unitsPerSecond * scene.settings.speed * 0.25)))
+      for _ in 0..<(ticks - 1) { scene.advance(seconds: 0.25) }
+      XCTAssertFalse(scene.isTransitioning)
+      XCTAssertEqual(scene.guideSegments, [0..<Orbit.count])
+      scene.advance(seconds: 0.25)
+      XCTAssertTrue(scene.isTransitioning)
+      finishFade(scene)
+      XCTAssertFalse(scene.isTransitioning)
+    }
+    XCTAssertEqual(seen, Set(Orbit.ids))
+  }
+
+  func testAutomaticChangeAfterOnePeriod() throws {
     var s = settings
     s.orbitReplay = OrbitDeck(startingWith: "infinity")
     s.speed = 2
     let scene = Scene(settings: s)
     let orbit = try XCTUnwrap(scene.orbit)
-    let steps = Int(2 * orbit.period / (Scene.unitsPerSecond * s.speed * 0.25))
+    let steps = Int(orbit.period / (Scene.unitsPerSecond * s.speed * 0.25))
     for _ in 0..<steps { scene.advance(seconds: 0.25) }
     XCTAssertFalse(scene.isTransitioning)
     scene.advance(seconds: 0.25)

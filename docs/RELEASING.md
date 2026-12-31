@@ -42,7 +42,7 @@ Use the new version instead of `0.1.0` on later releases. Tags should point to r
 
 `./script/package.sh` creates `dist/ThreeBody-VERSION-macos-arm64.pkg`, `.zip`, and `.sha256`. `--no-build` reuses bundles only after checking versions and signatures. Diagnostic builds are rejected. Build outputs are ignored by Git.
 
-The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and contains no installer scripts. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles and documentation.
+The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and contains no installer scripts. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles, license, credits, version files, changelog and the release notes as a standalone README. The image galleries stay online.
 
 Check a download from its directory:
 
