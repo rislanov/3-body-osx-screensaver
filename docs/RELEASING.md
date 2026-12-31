@@ -18,7 +18,7 @@ Use PATCH for fixes, MINOR for new functionality (and breaking changes during 0.
 4. Expands the PKG without installing it, checking versions, target paths, architecture, signatures, OS requirements, and checksums.
 5. Uploads downloads and logs as workflow artifacts.
 
-A separate job with `contents: write` publishes a GitHub Release only after a successful tag build. It downloads the exact tested artifacts, creates a draft, uploads assets, then publishes. A failed upload leaves a draft for retry. Branch, PR, and manually dispatched runs only produce artifacts. No custom secrets are needed; publication uses the repository's `GITHUB_TOKEN`.
+Pull requests, branch pushes and manual runs end with development artifacts. Only pushing a matching version tag triggers signing. A separate macOS job waits for approval of the `release` environment, checks that the tagged commit is on `main`, and signs the tested binaries. Only the final Ubuntu job has `contents: write`. It verifies the notarized downloads against their checksums and publishes them through a draft using `GITHUB_TOKEN`. A failed upload leaves a draft for retry. A published release cannot be overwritten by a retry.
 
 The hosted runner is selected explicitly rather than using `macos-latest`; the runner's default Xcode can still change. Runner architecture is documented in [GitHub's runner reference](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
@@ -36,7 +36,9 @@ git tag -a v0.1.0 -m "ThreeBody 0.1.0"
 git push origin v0.1.0
 ```
 
-Use the new version instead of `0.1.0` on later releases. Tags should point to reviewed commits on `main`; configure repository rules to protect `main` and release tags if needed. The workflow files must be pushed to GitHub before they can run.
+Replace the example version with the new version. Check the commit and version before pushing. Repository rules restrict creation of `v*` tags to the owner and block updates and deletions.
+
+5. In **Actions → CI and Release**, open the tag run. Check the commit SHA, workflow, signing scripts and build results before choosing **Review deployments → release → Approve and deploy**. This approves signing and automatic publication for that run. Reject unexpected requests. A rejected job or a failed signature, notarization or verification stops publication.
 
 ## Artifacts and installation
 
@@ -52,11 +54,20 @@ shasum -a 256 -c ThreeBody-0.1.0-macos-arm64.sha256
 
 Keep both the PKG and ZIP beside the checksum file when checking it. Checksums detect corruption; they are not Developer ID signatures.
 
-## Signing status
+## Signing and notarization
 
-Current builds use ad-hoc code signatures; the installer is unsigned and no notarization occurs. This produces development artifacts, not a Gatekeeper-approved external distribution. Downloaded artifacts may be blocked.
+Keep the GitHub environment `release` restricted to tags matching `v*`, with the repository owner as required reviewer and administrator bypass disabled. Allow self-review so the owner can approve their own tag push. This requires a manual decision and does not provide independent two-person review. Protect the owner account and review changes to workflow files and scripts with care.
 
-To add trusted distribution, configure Developer ID Application signing for both bundles, assess hardened runtime compatibility with the saver host, sign the installer with Developer ID Installer, submit it through `notarytool`, staple the accepted ticket, then validate a downloaded package on a clean Mac. Certificates and notarization credentials are not available or configured by this workflow. Do not disable Gatekeeper to compensate.
+Store the following as **environment secrets** in `release`. Keep them out of repository variables, source files and logs.
+
+- `APPLE_CERTIFICATE_P12` contains base64 of an encrypted PKCS#12 export with the Developer ID Application and Developer ID Installer identities and their intermediate CA.
+- `APPLE_CERTIFICATE_PASSWORD` unlocks that export.
+- `APPLE_TEAM_ID` identifies the team shared by both certificates.
+- `APPLE_ID` and `APPLE_APP_SPECIFIC_PASSWORD` authenticate with Apple's notary service.
+
+The signing step imports the identities into a temporary keychain, applies hardened runtime and secure timestamps, signs the installer, and removes the keychain. The next step submits the PKG, waits for an Accepted result, staples the tickets to the PKG and both bundles, and recreates the ZIP and checksums. Verification checks the tickets after extraction and assesses the installer with Gatekeeper. For a rejected submission, use the submission ID from the job with `xcrun notarytool log` and your local credentials.
+
+Development builds and the original 0.4.0 downloads have ad hoc bundle signatures and an unsigned installer. For a new signed release, test the downloaded files on a clean Mac and confirm that the installed saver runs in its system host. Keep Gatekeeper enabled.
 
 ## Moving from a per-user installation
 

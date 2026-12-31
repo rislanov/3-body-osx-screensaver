@@ -7,7 +7,7 @@ NAME="ThreeBody-$VERSION-macos-arm64"
 (cd dist && shasum -a 256 -c "$NAME.sha256")
 WORK="$(mktemp -d "$ROOT/build/verify-package.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
-unzip -q "dist/$NAME.zip" -d "$WORK/zip"
+ditto -x -k "dist/$NAME.zip" "$WORK/zip"
 STAGE="$WORK/zip/$NAME"
 cmp docs/RELEASE-NOTES.md "$STAGE/README.md"
 cmp LICENSE "$STAGE/LICENSE"
@@ -16,6 +16,9 @@ cmp Resources/Orbits.txt "$STAGE/Resources/Orbits.txt"
 for PRODUCT in ThreeBodyPreview.app ThreeBody.saver; do
   codesign --verify --strict "$STAGE/$PRODUCT"
   diff -qr "dist/$PRODUCT" "$STAGE/$PRODUCT"
+  if [[ "${1:-}" == --notarized ]]; then
+    xcrun stapler validate "$STAGE/$PRODUCT"
+  fi
 done
 pkgutil --expand-full "dist/$NAME.pkg" "$WORK/expanded"
 python3 - "$WORK/expanded" <<'PY'
@@ -50,3 +53,8 @@ for relative in ('Applications/ThreeBodyPreview.app', 'Library/Screen Savers/Thr
     subprocess.run(['lipo', str(bundle / 'Contents/MacOS' / metadata['CFBundleExecutable']), '-verify_arch', 'arm64'], check=True)
 print('Package payload, versions, architecture, signatures and checksums passed.')
 PY
+if [[ "${1:-}" == --notarized ]]; then
+  xcrun stapler validate "dist/$NAME.pkg"
+  pkgutil --check-signature "dist/$NAME.pkg" >/dev/null
+  spctl --assess --type install "dist/$NAME.pkg"
+fi

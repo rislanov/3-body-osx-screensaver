@@ -22,6 +22,6 @@ Build 25 targets Apple Silicon and macOS 14 or later. Stop the saver before upda
 
 To uninstall, select a different saver and remove only the installed ThreeBody.saver and ThreeBodyPreview.app bundles.
 
-The installer is unsigned and the bundles have ad hoc signatures. This release is not notarized and downloaded builds may be blocked by Gatekeeper. Do not disable system protections. See the [build instructions](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.0/README.md#build-and-run) to build locally.
+The original 0.4.0 downloads and development builds have an unsigned installer and ad hoc bundle signatures. Gatekeeper may block these downloads. Do not disable system protections. See the [build instructions](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.0/README.md#build-and-run) to build locally.
 
 The precomputed paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). We integrated, rotated and resampled the data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Scientific Background & Credits](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.0/README.md#scientific-background--credits) for the paper and sources.
