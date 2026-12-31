@@ -79,6 +79,16 @@ Development builds and the original 0.4.0 downloads have ad hoc bundle signature
 
 ## Moving from a per-user installation
 
+**If ThreeBodyPreview reports two versions**, first check which copy is older. Leave both files in place while you check.
+
+1. In Finder, press ⇧⌘G and paste `~/Library/Screen Savers`. Select **ThreeBody.saver** and press ⌘I to check the version. Repeat for `/Library/Screen Savers` without the tilde.
+2. If the copy in your home folder is older and the system copy is 0.5.0 or newer, temporarily select another screen saver. Save your work, log out of macOS and log back in.
+3. Before reopening ThreeBody, move only the older **ThreeBody.saver** from `~/Library/Screen Savers` to a backup folder outside both Screen Savers folders. Leave the system copy in place. Select ThreeBody again and apply your animation in ThreeBodyPreview.
+
+If you cannot tell the copies apart, leave them in place. If the system copy is older, update it with the latest compatible PKG.
+
+### Technical notes for maintainers
+
 A running `legacyScreenSaver` process may retain the old module and its original bundle URL even after System Settings is closed. Moving `~/Library/Screen Savers/ThreeBody.saver` while that module is loaded can leave it unable to locate its resources, producing black output. Installing a valid system-wide package does not unload the earlier library.
 
 Keep the original path available during migration. On the development Mac, after the old per-user bundle had been backed up, a compatibility symlink from `~/Library/Screen Savers/ThreeBody.saver` to `/Library/Screen Savers/ThreeBody.saver` restored the existing host's resource access. This is one installed bundle with a second path, not a second binary copy. Do not overwrite an existing bundle or unrelated symlink blindly.
