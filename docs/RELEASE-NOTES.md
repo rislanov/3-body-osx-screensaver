@@ -12,19 +12,27 @@ The installer now offers to open **ThreeBodyPreview**. Use **Choose Screen Saver
 
 ## Turn on New Year
 
-1. Open **ThreeBodyPreview** from the last page of Installer or from Applications.
-2. Click **Choose Screen Saver in macOS**. Choose **Custom** if shown. Scroll down to **Other → Show All**, scroll down again, select **ThreeBody** and click **Done**.
-3. In **ThreeBodyPreview → Customize Animation** (⌘,), choose **Scenes → New Year**. Adjust Speed, Glow and Quality, then click **Apply to Screen Saver**.
-4. After saving, click **Check in macOS**. Make sure ThreeBody is selected and click the preview at the top to play it full screen. The small image may be black or show the previous scene. If the old animation still plays, exit the full-screen preview and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it.
+- **PKG** — Open **ThreeBodyPreview** from the last page of Installer or from Applications.
+- **ZIP** — Open **ThreeBodyPreview.app** in the extracted folder to try the animation. To use it as a screen saver, open **ThreeBody.saver** to install it, then select ThreeBody in macOS.
+
+The installer leaves your current screen saver selected. If you already use ThreeBody, skip step 1 below.
+
+1. Click **Choose Screen Saver in macOS**. Select **Custom** if shown. Scroll down to **Other → Show All**, scroll down again and select **ThreeBody**. Choose how long your Mac should wait before starting the screen saver and click **Done**.
+2. In **ThreeBodyPreview → Customize Animation** (⌘,), choose **Scenes → New Year**. Adjust Speed, Glow and Quality, then click **Apply to Screen Saver**.
+
+**Optional check.** Click **Check in macOS**, make sure ThreeBody is selected and click the picture at the top to play it full screen, even if the picture is black.
+
+**Still seeing the old scene?** Exit full screen and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it. If the problem persists after an upgrade, save your work, log out of macOS and log back in.
 
 **Apply to Screen Saver** saves your animation for the next time ThreeBody starts. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
 
+To use a draft later, reopen **Customize Animation** and click **Apply to Screen Saver**.
+
 ## Installation
 
-Build 28 targets Apple Silicon and macOS 14 or later. Stop the saver before updating. If macOS still shows the old version, log out and back in to reload the module.
+Build 28 targets Apple Silicon and macOS 14 or later. Stop the screen saver before updating. The PKG requires administrator approval and installs the app in Applications and the saver in `/Library/Screen Savers`.
 
-- **ZIP** — Open ThreeBodyPreview.app to try it. Open ThreeBody.saver for the system installation dialog.
-- **PKG** — The installer requires administrator authorization. It installs ThreeBodyPreview.app in `/Applications` and ThreeBody.saver in `/Library/Screen Savers`.
+[Upgrading from a per-user installation](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/docs/RELEASING.md#moving-from-a-per-user-installation)
 
 To uninstall, select a different saver and remove only the installed ThreeBody.saver and ThreeBodyPreview.app bundles.
 

@@ -320,7 +320,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       let alert = NSAlert()
       alert.messageText = "Choose Screen Saver in macOS"
       alert.informativeText =
-        "Open System Settings and find Screen Saver, then select ThreeBody. If ThreeBody is missing, install the ThreeBody package first."
+        "In System Settings, find Screen Saver. Choose Custom if shown, then scroll to Other → Show All and scroll down again to ThreeBody. If it’s missing, install the ThreeBody package first."
       alert.addButton(withTitle: "OK")
       alert.beginSheetModal(for: window)
       return
@@ -364,7 +364,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     lastTime = nil
   }
   @objc func fullscreen(_ sender: Any?) { window.toggleFullScreen(nil) }
-  private static func applyToSaver(_ settings: Settings) throws -> String {
+  private static func applyToSaver(_ settings: Settings) throws -> SaverSettings.Installation {
     try SaverSettings.current.publish(settings)
     let folders = FileManager.default.urls(for: .libraryDirectory, in: [.userDomainMask, .localDomainMask])
     let builds = folders.compactMap { folder -> Int? in
@@ -373,13 +373,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let plist = try? PropertyListDecoder().decode(SaverInfo.self, from: data) else { return nil }
       return Int(plist.CFBundleVersion)
     }
-    if builds.isEmpty { return "Saved. Install ThreeBody and select it in System Settings." }
-    if builds.contains(where: { $0 < 27 }) {
-      return "Saved. Update ThreeBody.saver to 0.5.0 or later to use these settings."
-    }
-    return "ThreeBody will use this animation next time it starts.\n\n"
-      + "To check it, select ThreeBody in macOS and click the preview at the top. "
-      + "It plays full screen even if the small picture looks black or out of date."
+    return SaverSettings.Installation(builds: builds)
   }
   private struct SaverInfo: Decodable { let CFBundleVersion: String }
   @objc func settings(_ sender: Any?) {

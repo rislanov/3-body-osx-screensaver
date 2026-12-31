@@ -6,7 +6,7 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
   private var value: Settings
   private let changed: (Settings, _ importing: Bool) -> Bool
   private let replay: (() -> Settings?)?
-  private let applyToSaver: ((Settings) throws -> String)?
+  private let applyToSaver: ((Settings) throws -> SaverSettings.Installation)?
   private let draft: SaverSettings.Draft?
   private let checkInMacOS: (() -> Void)?
   private var confirming = false
@@ -20,7 +20,7 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
   init(
     settings: Settings, replay: (() -> Settings?)? = nil,
-    applyToSaver: ((Settings) throws -> String)? = nil,
+    applyToSaver: ((Settings) throws -> SaverSettings.Installation)? = nil,
     checkInMacOS: (() -> Void)? = nil,
     changed: @escaping (Settings, _ importing: Bool) -> Bool
   ) {
@@ -132,9 +132,13 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       status.stringValue = ""
       return
     }
-    status.stringValue = draft.differsFromPublication(value) || draft.needsConfirmation(value)
-      ? "Preview only. Apply to use these changes in your screen saver."
-      : "Apply to use this animation next time ThreeBody starts."
+    if draft.differsFromPublication(value) || draft.needsConfirmation(value) {
+      status.stringValue = "Preview only. Apply to use these changes in your screen saver."
+    } else if draft.published != nil {
+      status.stringValue = "These are the settings you last applied from ThreeBodyPreview."
+    } else {
+      status.stringValue = "Apply to use this animation next time ThreeBody starts."
+    }
   }
   private func sync() {
     clearStatus()
@@ -196,16 +200,48 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
   private func publish() -> Bool {
     guard let applyToSaver else { return false }
     do {
-      let message = try applyToSaver(value)
+      let installation = try applyToSaver(value)
       let saved = NSAlert()
-      saved.messageText = "Screen saver settings saved"
-      saved.informativeText = message
+      switch installation {
+      case .ready:
+        saved.messageText = "Screen saver settings saved"
+        saved.informativeText =
+          "ThreeBody reads these settings on startup.\n\n"
+          + "To check, select ThreeBody in macOS and click the preview at the top, even if it’s black. "
+          + "If the old animation plays, exit full screen and click the preview again."
+      case .missing:
+        saved.messageText = "Settings saved. Install the screen saver to use them."
+        saved.informativeText =
+          "Open ThreeBody.saver from the extracted ZIP or run the ThreeBody installer. "
+          + "Then choose ThreeBody in System Settings."
+      case .outdated:
+        saved.messageText = "Settings saved. Update the screen saver to use them."
+        saved.informativeText =
+          "Install ThreeBody 0.5.0 or later. Older screen savers can’t read these settings."
+      case .mixed:
+        saved.messageText = "Settings saved. Two versions of ThreeBody are installed."
+        saved.informativeText =
+          "An older copy may ignore these settings. Leave both copies in place until you’ve read "
+          + "how to switch to the updated screen saver."
+      }
       saved.addButton(withTitle: "Done")
-      if checkInMacOS != nil { saved.addButton(withTitle: "Check in macOS") }
+      if installation == .ready, checkInMacOS != nil {
+        saved.addButton(withTitle: "Check in macOS")
+      } else if installation == .mixed {
+        saved.addButton(withTitle: "Open Upgrade Guide")
+      }
       saved.window.preventsApplicationTerminationWhenModal = true
-      let check = saved.runModal() == .alertSecondButtonReturn
+      let response = saved.runModal()
       finish()
-      if check { checkInMacOS?() }
+      if response == .alertSecondButtonReturn {
+        if installation == .mixed {
+          let guide = "https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/"
+            + "RELEASING.md#moving-from-a-per-user-installation"
+          NSWorkspace.shared.open(URL(string: guide)!)
+        } else {
+          checkInMacOS?()
+        }
+      }
       return true
     } catch {
       status.stringValue = "Could not confirm your changes. Try applying again."

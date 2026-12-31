@@ -3,6 +3,17 @@ import XCTest
 @testable import ThreeBodyCore
 
 final class SaverSettingsTests: XCTestCase {
+  func testInstallationGuidanceForPreviewAndDuplicateCopies() {
+    typealias Installation = SaverSettings.Installation
+    XCTAssertEqual(Installation(builds: []), .missing)
+    XCTAssertEqual(Installation(builds: [26]), .outdated)
+    XCTAssertEqual(Installation(builds: [26, 25]), .outdated)
+    XCTAssertEqual(Installation(builds: [26, 28]), .mixed)
+    XCTAssertEqual(Installation(builds: [28, 26]), .mixed)
+    XCTAssertEqual(Installation(builds: [27]), .ready)
+    XCTAssertEqual(Installation(builds: [28, 28]), .ready)
+  }
+
   func testDraftWarnsOnlyForNewUnappliedEdits() {
     var kept = Settings.appDefaults
     kept.scenes = .eight

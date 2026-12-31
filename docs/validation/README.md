@@ -35,3 +35,5 @@ This run did not cover a clean install, [idle activation or locking](../DEVELOPM
 - Quit System Settings and restored New Year via the ⌘W prompt and **Apply to Screen Saver**. **Check in macOS** showed the tree immediately. With Preview closed, native Options confirmed New Year, Cinematic and 2×. ThreeBody remained selected with a five-minute delay.
 
 This was a local development upgrade. Clean installation, idle activation, other macOS versions and the Russian and Serbian completion screens after installation were not tested.
+
+After the installed walkthrough, a review clarified the installer and app messages, including guidance for missing, outdated and mixed installations. All 46 core tests, 20 lifecycle cycles and seven captures passed on the revised build. The revised wording was not tested in a second system-wide upgrade.

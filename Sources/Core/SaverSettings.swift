@@ -33,6 +33,21 @@ struct SaverSettings {
   // Preview's last publication and keep explicit re-application available.
   var lastPublished: Settings? { snapshot()?.settings }
 
+  enum Installation {
+    case missing, outdated, mixed, ready
+
+    init(builds: [Int]) {
+      // Build 27 introduced support for Preview's published configuration.
+      if builds.isEmpty {
+        self = .missing
+      } else if builds.allSatisfy({ $0 >= 27 }) {
+        self = .ready
+      } else {
+        self = builds.contains(where: { $0 >= 27 }) ? .mixed : .outdated
+      }
+    }
+  }
+
   struct Draft {
     let initial: Settings
     let published: Settings?
