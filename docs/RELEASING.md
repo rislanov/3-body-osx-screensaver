@@ -1,7 +1,5 @@
 # Versioning and releases
 
-[English](RELEASING.md) · [Русский](RELEASING_RU.md) · [Српски](RELEASING_SR.md)
-
 ## Version policy
 
 `VERSION` is the single source for the public version, initially `0.1.0`. Use exactly `MAJOR.MINOR.PATCH`, without a prefix, leading zeros, or prerelease suffix. Both bundles' `CFBundleShortVersionString`, PKG metadata, archive names, and Git tags derive from it. Tags have the form `v0.1.0` and must match the file; mismatched tags fail before building.
@@ -28,17 +26,27 @@ CI does not claim visual or installed-system-host validation. Run `./script/veri
 
 ## Publish a version
 
-1. Update `VERSION` and increment `BUILD_NUMBER`. In all three languages, update `CHANGELOG.md`, `docs/RELEASE-NOTES.md` and the version and examples in the README.
-2. Run `swift test -c release`, `./script/package.sh`, and `./script/verify-package.sh`.
-3. Commit and merge the changes to `main`; confirm CI is green.
-4. Create and push the matching annotated tag:
+1. Update `VERSION` and increment `BUILD_NUMBER`. Prepare the English, Russian and Serbian documentation.
 
-```sh
-git tag -a v0.1.0 -m "ThreeBody 0.1.0"
-git push origin v0.1.0
-```
+   - Finish pending translations of the README, galleries and installer pages.
+   - Start each release note with `# ThreeBody VERSION`. Check that the English copy works as the ZIP installation guide. In new releases, link all three languages to the upgrade instructions in `docs/RELEASING.md#moving-from-a-per-user-installation` at the new tag.
+   - Use the same release date in all three changelogs, for example `## [0.5.1] - 2026-12-31`.
 
-Replace the example version with the new version. Check the commit and version before pushing. Repository rules restrict creation of `v*` tags to the owner and block updates and deletions.
+2. Run the tag checks locally before creating the tag. Ordinary branch builds allow undated changelog entries. The last command checks the release dates without creating or pushing a tag.
+
+   ```sh
+   swift test -c release
+   ./script/package.sh
+   GITHUB_REF_TYPE=tag GITHUB_REF_NAME="v$(cat VERSION)" ./script/verify-package.sh
+   ```
+
+3. Commit and merge the changes to `main` and confirm CI is green.
+4. Check the commit and version before pushing. Replace the example version with the new version. Repository rules restrict creation of `v*` tags to the owner and block updates and deletions.
+
+   ```sh
+   git tag -a v0.1.0 -m "ThreeBody 0.1.0"
+   git push origin v0.1.0
+   ```
 
 5. In **Actions → CI and Release**, open the tag run. Check the commit SHA, workflow, signing scripts and build results before choosing **Review deployments → release → Approve and deploy**. This approves signing and automatic publication for that run. Reject unexpected requests. A rejected job or a failed signature, notarization or verification stops publication.
 

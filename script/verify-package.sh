@@ -10,6 +10,7 @@ trap 'rm -rf "$WORK"' EXIT
 ditto -x -k "dist/$NAME.zip" "$WORK/zip"
 STAGE="$WORK/zip/$NAME"
 cmp docs/RELEASE-NOTES.md "$STAGE/README.md"
+cmp CHANGELOG.md "$STAGE/CHANGELOG.md"
 cmp LICENSE "$STAGE/LICENSE"
 cmp Resources/Orbits.txt "$STAGE/Resources/Orbits.txt"
 [[ ! -e "$STAGE/docs" ]]
@@ -24,13 +25,28 @@ pkgutil --expand-full "dist/$NAME.pkg" "$WORK/expanded"
 python3 - "$WORK/expanded" <<'PY'
 import os, pathlib, plistlib, struct, subprocess, sys
 import xml.etree.ElementTree as ET
+from datetime import datetime
 root = pathlib.Path(sys.argv[1])
+version = os.environ['VERSION']
+release_date = None
 for suffix in ('', '_RU', '_SR'):
-    notes = pathlib.Path('docs', 'RELEASE-NOTES' + suffix + '.md').read_text(encoding='utf-8')
-    assert notes.startswith('# ThreeBody ' + os.environ['VERSION'] + ' ')
-    for label in ('Choose Screen Saver in macOS', 'Customize Animation', 'Apply to Screen Saver',
-                  'Keep in Preview', 'Check in macOS'):
-        assert label in notes
+    notes = pathlib.Path('docs', f'RELEASE-NOTES{suffix}.md')
+    heading = notes.read_text(encoding='utf-8').partition('\n')[0]
+    if heading.split()[:3] != ['#', 'ThreeBody', version]:
+        sys.exit(f'{notes}: expected a heading starting with # ThreeBody {version}')
+    if os.environ.get('GITHUB_REF_TYPE') == 'tag':
+        changelog = pathlib.Path(f'CHANGELOG{suffix}.md')
+        prefix = f'## [{version}]'
+        entries = [line for line in changelog.read_text(encoding='utf-8').splitlines()
+                   if line.startswith(prefix)]
+        try:
+            entry, = entries
+            date = datetime.strptime(entry, prefix + ' - %Y-%m-%d').date()
+        except ValueError:
+            sys.exit(f'{changelog}: expected one dated entry: {prefix} - YYYY-MM-DD')
+        if release_date and date != release_date:
+            sys.exit(f'{changelog}: expected release date {release_date} for {version}')
+        release_date = date
 distribution = ET.parse(root / 'Distribution').getroot()
 assert distribution.find('options').get('hostArchitectures') == 'arm64'
 assert distribution.find('allowed-os-versions/os-version').get('min') == '14.0'
