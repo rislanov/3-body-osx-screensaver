@@ -1,5 +1,6 @@
 import { drawIcon, loadOrbits, scene, draw2D, unitsPerSecond } from './orbits.js';
 import { webgl } from './cinematic.js';
+import { drawTreeIcon, drawTree2D, loadNewYear, newYearFrame } from './new-year.js';
 
 const find = selector => document.querySelector(selector);
 const stage = find('#stage'), rail = find('nav'), message = find('#message');
@@ -15,6 +16,9 @@ about.onclick = event => {
 };
 
 function start(orbits) {
+  const newYear = { id: 'new-year', title: 'New Year' };
+  const scenes = [newYear, ...orbits];
+  let tree, loading = false, customSpeed = false;
   const controls = find('.controls');
   let canvas = stage.querySelector('canvas'), render;
   let current, elapsed, viewTime, last, frame;
@@ -31,7 +35,7 @@ function start(orbits) {
     canvas.replaceWith(replacement);
     canvas = replacement;
     const ctx = canvas.getContext('2d');
-    render = state => draw2D(ctx, state);
+    render = state => state.image ? drawTree2D(ctx, state) : draw2D(ctx, state);
   }
   try {
     render = webgl(canvas);
@@ -40,7 +44,7 @@ function start(orbits) {
     fallback();
   }
 
-  const buttons = orbits.map((orbit, i) => {
+  const buttons = scenes.map((orbit, i) => {
     const button = document.createElement('button');
     const icon = document.createElement('canvas');
     icon.ariaHidden = 'true';
@@ -50,9 +54,38 @@ function start(orbits) {
     return button;
   });
 
+  async function prepareTree() {
+    message.hidden = false;
+    message.textContent = 'Loading New Year…';
+    if (loading) return;
+    loading = true;
+    try {
+      tree = await loadNewYear();
+    } catch (error) {
+      if (scenes[current] !== newYear) return;
+      console.warn(error);
+      message.textContent = 'Could not load New Year.';
+      const retry = document.createElement('button');
+      retry.textContent = 'Try again';
+      retry.onclick = prepareTree;
+      message.append(retry);
+      return;
+    } finally {
+      loading = false;
+    }
+    if (scenes[current] === newYear) {
+      message.hidden = true;
+      last = undefined;
+      draw();
+    }
+  }
+
   function draw() {
-    const orbit = orbits[current];
-    const state = scene(orbit, initial(orbit), elapsed, viewTime, canvas.width, canvas.height);
+    const orbit = scenes[current];
+    if (orbit === newYear && !tree) return;
+    const state = orbit === newYear
+      ? newYearFrame(tree, elapsed, viewTime, canvas.width, canvas.height)
+      : scene(orbit, initial(orbit), elapsed, viewTime, canvas.width, canvas.height);
     const alpha = fade / fadeDuration;
     state.opacity = alpha * alpha * (3 - 2 * alpha);
     try {
@@ -76,8 +109,9 @@ function start(orbits) {
       if (!icon.clientWidth) return;
       icon.width = icon.clientWidth * 2;
       icon.height = icon.clientHeight * 2;
-      const orbit = orbits[i];
-      drawIcon(icon.getContext('2d'), orbit, initial(orbit), tints[i]);
+      const orbit = scenes[i];
+      if (orbit === newYear) drawTreeIcon(icon.getContext('2d'));
+      else drawIcon(icon.getContext('2d'), orbit, initial(orbit), tints[i - 1]);
     });
     layout();
   }
@@ -90,13 +124,16 @@ function start(orbits) {
   }
 
   function select(index, { redraw = true, fadeIn = false } = {}) {
-    current = (index + orbits.length) % orbits.length;
-    const orbit = orbits[current];
+    current = (index + scenes.length) % scenes.length;
+    const orbit = scenes[current];
+    message.hidden = true;
+    if (!customSpeed) speed.value = orbit === newYear ? '2' : '5';
+    if (orbit === newYear && !tree) prepareTree();
     elapsed = 0;
     viewTime = 0;
     fade = fadeIn ? 0 : fadeDuration;
     find('h1').textContent = orbit.title;
-    find('#count').textContent = number(current + 1) + ' / ' + number(orbits.length);
+    find('#count').textContent = orbit === newYear ? 'Loop' : number(current) + ' / ' + number(orbits.length);
     buttons.forEach((button, i) => {
       if (i === current) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
@@ -113,13 +150,25 @@ function start(orbits) {
   }
 
   function fromHash(options) {
-    select(Math.max(0, orbits.findIndex(orbit => orbit.id === location.hash.slice(1))), options);
+    const index = scenes.findIndex(orbit => orbit.id === location.hash.slice(1));
+    select(index < 0 ? 1 : index, options);
   }
   function tick(now) {
     // Bound catch-up after a stall while still advancing on slow software renderers.
     const delta = last === undefined ? 0 : Math.max(0, Math.min(250, now - last));
-    const period = orbits[current].period;
+    const orbit = scenes[current];
+    const step = delta / 1000 * unitsPerSecond * Number(speed.value);
     last = now;
+    if (orbit === newYear) {
+      if (tree) {
+        elapsed = (elapsed + step) % tree.period;
+        viewTime += delta / 1000;
+        draw();
+      }
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    const period = orbit.period;
     // Scene.advance freezes both clocks during the two halves of an automatic fade.
     if (elapsed >= period) {
       fade = Math.max(0, fade - delta);
@@ -127,11 +176,11 @@ function start(orbits) {
       fade = Math.min(fadeDuration, fade + delta);
     } else {
       // Accumulate simulation time so a speed change never moves the stars retroactively.
-      elapsed = Math.min(period, elapsed + delta / 1000 * unitsPerSecond * Number(speed.value));
+      elapsed = Math.min(period, elapsed + step);
       viewTime += delta / 1000;
     }
     if (elapsed >= period && (fade === 0 || reduced.matches)) {
-      select(current + 1, { fadeIn: !reduced.matches });
+      select(current === orbits.length ? 1 : current + 1, { fadeIn: !reduced.matches });
     } else {
       draw();
     }
@@ -189,7 +238,7 @@ function start(orbits) {
   let pointerSpeed = false;
   speed.onpointerdown = () => { pointerSpeed = true; };
   speed.onkeydown = () => { pointerSpeed = false; };
-  speed.onchange = () => { if (pointerSpeed) speed.blur(); };
+  speed.onchange = () => { customSpeed = true; if (pointerSpeed) speed.blur(); };
   for (const event of ['pointermove', 'pointerdown', 'keydown', 'focusin', 'change']) {
     document.addEventListener(event, reveal, { passive: true });
   }
@@ -223,7 +272,6 @@ function start(orbits) {
   about.addEventListener('close', sync);
   find('#about').addEventListener('click', sync);
   controls.hidden = rail.hidden = false;
-  message.remove();
   fromHash({ redraw: false });
   resize();
   new ResizeObserver(resize).observe(stage);

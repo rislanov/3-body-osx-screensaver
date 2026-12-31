@@ -1,6 +1,6 @@
 # ThreeBody
 
-**[Play the interactive demo →](https://rislanov.github.io/3-body-osx-screensaver/)** · Eight orbits in your browser, no installation required.
+**[Play the interactive demo →](https://rislanov.github.io/3-body-osx-screensaver/)** · Eight choreographies and a glowing New Year tree in your browser, no installation required.
 
 Three stars follow a single path. Together they draw the wings of a dragonfly, the petals of a chrysanthemum and 148 other shapes.
 
@@ -22,7 +22,9 @@ Chrysanthemum at the same instant in both modes. Select a gallery to explore all
 
 One gold star starts at the top of the tree and two start on the lower branches. Each follows its own path in [orbit 21.542p1-D1-36-1](https://suvakov.github.io/three-body-catalogue/#21.542p1-D1-36-1). The green branches stay lit as the stars move.
 
-![Three gold stars moving along the glowing green branches of a Christmas tree against a starry sky](docs/media/new-year.gif)
+**[Play New Year in your browser →](https://rislanov.github.io/3-body-osx-screensaver/#new-year)**
+
+[![Three gold stars moving along the glowing green branches of a Christmas tree against a starry sky](docs/media/new-year.gif)](https://rislanov.github.io/3-body-osx-screensaver/#new-year)
 
 *The first 12 seconds at the default 2× speed, captured directly from ThreeBody’s Metal renderer.*
 

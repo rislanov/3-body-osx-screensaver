@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#03050d">
   <title>ThreeBody · Interactive orbit gallery</title>
-  <meta name="description" content="Watch three stars share a single orbit. Explore eight periodic solutions of the three-body problem from the ThreeBody macOS screensaver.">
+  <meta name="description" content="Explore eight three-body choreographies and a glowing New Year tree from the ThreeBody macOS screensaver.">
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -29,13 +29,13 @@
         <h1></h1><span id="count"></span>
       </div>
       <div class="transport">
-        <button id="prev" aria-label="Previous orbit" title="Previous orbit (←)">
+        <button id="prev" aria-label="Previous scene" title="Previous scene (←)">
           <svg viewBox="0 0 24 24"><path d="M3 3h2.8v18H3ZM6 12 21 3v18Z"/></svg>
         </button>
         <button id="play" aria-label="Pause" title="Pause (Space)">
           <svg viewBox="0 0 24 24"><path class="pause" d="M5 3h5v18H5Zm9 0h5v18h-5Z"/><path class="play" d="M6 2 22 12 6 22Z"/></svg>
         </button>
-        <button id="next" aria-label="Next orbit" title="Next orbit (→)">
+        <button id="next" aria-label="Next scene" title="Next scene (→)">
           <svg viewBox="0 0 24 24"><path d="M21 3h-2.8v18H21ZM18 12 3 3v18Z"/></svg>
         </button>
       </div>
@@ -43,6 +43,7 @@
         <label class="speed">
           <select id="speed" aria-label="Playback speed">
             <option value="1">1×</option>
+            <option value="2">2×</option>
             <option value="5" selected>5×</option>
             <option value="10">10×</option>
           </select>
@@ -56,14 +57,14 @@
         </button>
       </div>
     </div>
-    <nav aria-label="Choose an orbit" hidden></nav>
+    <nav aria-label="Choose a scene" hidden></nav>
   </main>
   <dialog aria-labelledby="info-title">
     <form method="dialog"><button aria-label="Close" autofocus>×</button></form>
     <h2 id="info-title">ThreeBody</h2>
-    <p>Three stars of equal mass follow the same path, each a third of a period behind the next. Their mutual gravity brings them back to where they started.</p>
-    <p>These eight orbits use the same precomputed positions as the macOS screensaver. The stars trace the whole pattern in a third of a period. After one full period the next orbit begins. The demo starts at 5×. Choose 1× to match the screensaver’s 1× speed.</p>
-    <p>Swipe or use ← and → to switch orbits. Press Space to pause. Copy the page address to share the current orbit.</p>
+    <p>In eight choreographies, three stars of equal mass share a path, each a third of a period behind the next. The gallery starts at 5× and switches orbits after each full period.</p>
+    <p>Choose <strong>New Year</strong> to watch three gold stars follow separate paths along a glowing tree. This scene loops at the screensaver’s default 2× speed until you switch scenes. If you pick a speed, it stays selected.</p>
+    <p>Swipe or use ← and → to change scenes. Press Space to pause. Copy the page address to share the current scene.</p>
     <p class="credits">Orbits from <a href="https://suvakov.github.io/three-body-catalogue/">Milovan Šuvakov’s Three-Body Catalogue</a>, selected, integrated and resampled for ThreeBody under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p>
     <footer><a href="./credits.txt">Orbit credits</a><a href="https://github.com/rislanov/3-body-osx-screensaver">Source on GitHub ↗</a></footer>
   </dialog>

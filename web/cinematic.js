@@ -1,4 +1,5 @@
 import { palette, sampleTrail, trailSize } from './orbits.js';
+import { treeFragment } from './new-year.js';
 
 // GLSL equivalents of the Cinematic passes in Sources/Rendering/Shaders.metal.
 // Catalogue y points up. Metal stores -y as world z. WebGL texture UVs also
@@ -159,13 +160,18 @@ export function webgl(canvas) {
   gl.uniform1i(finish.bloom, 1);
   gl.blendFuncSeparate(gl.ONE, gl.ONE, gl.ZERO, gl.ONE);
 
-  function target() {
+  function texture2D() {
     const texture = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, texture);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return texture;
+  }
+
+  function target() {
+    const texture = texture2D();
     const buffer = gl.createFramebuffer();
     gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
@@ -192,8 +198,36 @@ export function webgl(canvas) {
   const guide = gl.createBuffer(), trail = gl.createBuffer();
   const points = new Float32Array(trailSize * 2), vertices = new Float32Array(trailSize * 8);
   const colors = new Float32Array(palette.flat()), lights = new Float32Array(9);
+  let tree, masks;
+  function drawTree({ image, width, height, scale, drift, bodies }) {
+    if (!tree) {
+      tree = program(fullscreen, treeFragment, ['viewport', 'scale', 'drift', 'bodies']);
+      // WebGL2 only guarantees 2048 pixels. Half resolution preserves the aspect ratio.
+      if (image.naturalHeight > gl.getParameter(gl.MAX_TEXTURE_SIZE)) {
+        const half = document.createElement('canvas');
+        half.width = image.naturalWidth / 2;
+        half.height = image.naturalHeight / 2;
+        half.getContext('2d').drawImage(image, 0, 0, half.width, half.height);
+        image = half;
+      }
+      masks = texture2D();
+      // These are intensity channels, not a color photograph.
+      gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      if (gl.getError() !== gl.NO_ERROR) throw new Error('Cannot upload New Year mask');
+    }
+    gl.useProgram(tree.id);
+    gl.uniform2f(tree.viewport, width, height);
+    gl.uniform1f(tree.scale, scale);
+    gl.uniform2fv(tree.drift, drift);
+    gl.uniform2fv(tree.bodies, bodies);
+    pass(null, width, height, tree, { texture: masks });
+  }
   let current;
   return frame => {
+    if (frame.image) return drawTree(frame);
     const { orbit, width, height, bodies, proximity } = frame;
     function use(shader) {
       gl.useProgram(shader.id);

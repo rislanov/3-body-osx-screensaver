@@ -8,6 +8,9 @@ on:
       - Tests/Web/**
       - script/build_web.py
       - Sources/Core/Resources/Orbits.*
+      - Sources/Core/Resources/NewYear.bin
+      - Resources/NewYear.png
+      - script/new_year.csv
       - Resources/Orbits.txt
       - LICENSE
       - .github/workflows/pages.yml

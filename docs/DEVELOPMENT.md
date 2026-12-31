@@ -89,7 +89,9 @@ Open [localhost:8000](http://localhost:8000/). Use the arrow keys or swipe to ch
 
 The exporter reads the eight IDs in `FEATURED`, verifies their SHA-256 digests and copies the original 12,288 little-endian float pairs per orbit. The web player uses the same periodic Catmull–Rom interpolation and one-third-period offsets as the saver. The three stars start with empty trails and reveal only the segments they have traversed. Together they finish the outline after a third of a period. The player uses the native seed-42 palette.
 
-The speed multiplier scales the same 0.18 simulation units per active second as the saver. The demo offers 1×, 5× (default) and 10×. A complete period takes `period / (0.18 * speed)` seconds. Automatic changes freeze motion for a 1.5-second fade out and a 1.5-second fade in, matching the saver. Manual selection and reduced motion skip the fades.
+The speed multiplier scales the same 0.18 simulation units per active second as the saver. The demo offers 1×, 2×, 5× and 10×. The gallery starts at 5×. A manual speed choice persists across scenes. A complete period takes `period / (0.18 * speed)` seconds. Automatic changes freeze motion for a 1.5-second fade out and a 1.5-second fade in, matching the saver. Manual selection and reduced motion skip the fades.
+
+Select [New Year](https://rislanov.github.io/3-body-osx-screensaver/#new-year) to loop the tree at the native default of 2×, outside the eight-orbit rotation. On first selection, the player loads the native light mask and 24,000 interleaved samples of three independent paths. It interpolates linearly across the seam and keeps the camera drift continuous. The WebGL2 pass matches `newYearFragment` and outputs display RGB directly.
 
 The WebGL2 player ports the Cinematic passes from `Sources/Rendering/Shaders.metal`. It uses the same camera drift, perspective, trail decay and proximity-dependent glow. Light accumulates in a linear RGBA16F target, followed by half-resolution bloom, tone mapping and sRGB encoding. The canvas is capped at about four megapixels. Canvas 2D approximates the lighting when WebGL2 or float targets are unavailable.
 

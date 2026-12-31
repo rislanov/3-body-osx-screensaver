@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { loadOrbits, position, project, sampleTrail, scene, trailSize, unitsPerSecond } from '../../build/site/orbits.js';
+import { loadNewYear, newYearFrame } from '../../build/site/new-year.js';
 import { webgl } from '../../build/site/cinematic.js';
 
 async function gallery(t) {
@@ -102,7 +103,43 @@ test('the exported speed menu uses the native 1× clock and defaults to 5×', as
   const menu = html.match(/<select id="speed"[^>]*>(.*?)<\/select>/s)[1];
   const choices = Array.from(menu.matchAll(/<option value="(\d+)"( selected)?>(\d+)×/g));
   assert.deepEqual(choices.map(m => [m[1], !!m[2], m[3]]), [
-    ['1', false, '1'], ['5', true, '5'], ['10', false, '10'],
+    ['1', false, '1'], ['2', false, '2'], ['5', true, '5'], ['10', false, '10'],
   ]);
   assert.equal(unitsPerSecond, .18);
+});
+
+test('New Year uses the native mask and three independent, seamlessly looping tracks', async t => {
+  const root = new URL('../../build/site/', import.meta.url);
+  const native = file => readFile(new URL('../../' + file, import.meta.url));
+  t.mock.method(globalThis, 'fetch', async file => new Response(await readFile(new URL(file, root))));
+  // Exercise the same loader as the browser, reading dimensions from the PNG header.
+  globalThis.Image = class {
+    async decode() {
+      const png = await readFile(new URL(this.src, root));
+      assert.deepEqual(png, await native('Resources/NewYear.png'));
+      this.naturalWidth = png.readUInt32BE(16);
+      this.naturalHeight = png.readUInt32BE(20);
+    }
+  };
+  t.after(() => { delete globalThis.Image; });
+  const tree = await loadNewYear();
+  assert.deepEqual(Buffer.from(tree.data.buffer), await native('Sources/Core/Resources/NewYear.bin'));
+  assert.equal(tree.samples, 24000);
+  assert.ok(Math.abs(tree.period - 51.45050341983547) < 1e-12);
+  const frame = (elapsed, seconds = 0) => newYearFrame(tree, elapsed, seconds, 1080, 1350);
+  const start = frame(0);
+  assert.deepEqual(Array.from(start.bodies, Math.round), [273, 907, 540, 322, 807, 907]);
+  assert.equal(start.scale, 1);
+  const loop = frame(tree.period, tree.period / (.18 * 2));
+  assert.deepEqual(loop.bodies, start.bodies);
+  assert.notDeepEqual(loop.drift, start.drift);
+  const half = frame(tree.period * (1 - .5 / tree.samples));
+  const last = frame(tree.period * (1 - 1 / tree.samples));
+  for (let i = 0; i < 6; i++) {
+    assert.ok(Math.abs(half.bodies[i] - (last.bodies[i] + start.bodies[i]) / 2) < .0001);
+  }
+  for (const [w, h] of [[390, 640], [960, 600]]) {
+    const { scale } = newYearFrame(tree, 0, 0, w, h);
+    assert.equal(scale, Math.min(w / 1080, h / 1350));
+  }
 });
