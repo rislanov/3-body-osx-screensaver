@@ -10,8 +10,7 @@ final class SettingsPanel: NSObject {
     quality = NSPopUpButton()
   private var trail = NSSlider(), glow = NSSlider(), grid = NSSlider()
   private let seed = NSTextField()
-  private let orbitCredit = NSTextField(
-    labelWithString: "\(Orbit.ids.count) orbits · Three-Body Catalogue · M. Šuvakov · CC BY 4.0")
+  private let orbitCredit = NSTextField(labelWithString: "")
   private var randomStart = NSButton(
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
   init(
@@ -95,8 +94,18 @@ final class SettingsPanel: NSObject {
     grid.doubleValue = value.grid
     seed.stringValue = String(value.seed)
     randomStart.state = value.randomizeStart == false ? .off : .on
-    seed.isEnabled = randomStart.state == .off
-    orbitCredit.isHidden = value.scenes != .choreography
+    syncSceneControls()
+  }
+  private func syncSceneControls() {
+    let tree = value.scenes == .newYear
+    mode.isEnabled = !tree
+    grid.isEnabled = !tree
+    trail.isEnabled = !tree
+    randomStart.isEnabled = !tree
+    seed.isEnabled = !tree && randomStart.state == .off
+    let credit = tree ? "21.542p1-D1-36-1" : "\(Orbit.ids.count) orbits"
+    orbitCredit.stringValue = "\(credit) · Three-Body Catalogue · M. Šuvakov · CC BY 4.0"
+    orbitCredit.isHidden = !tree && value.scenes != .choreography
   }
   @objc private func update() {
     value.mode = VisualMode(rawValue: mode.titleOfSelectedItem ?? "") ?? value.mode
@@ -113,8 +122,7 @@ final class SettingsPanel: NSObject {
     value.grid = grid.doubleValue
     value.seed = UInt64(seed.stringValue) ?? value.seed
     value.randomizeStart = randomStart.state == .on
-    seed.isEnabled = randomStart.state == .off
-    orbitCredit.isHidden = value.scenes != .choreography
+    syncSceneControls()
     value.sanitize()
     changed(value, false)
   }

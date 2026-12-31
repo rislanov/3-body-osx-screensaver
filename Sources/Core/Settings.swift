@@ -9,6 +9,7 @@ public enum SceneMode: String, Codable, CaseIterable, Sendable {
   case chaotic = "Chaotic"
   case eight = "Figure Eight"
   case choreography = "Choreography"
+  case newYear = "New Year"
 }
 public enum Quality: String, Codable, CaseIterable, Sendable {
   case auto = "Auto"

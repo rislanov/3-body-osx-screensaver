@@ -28,4 +28,10 @@ if cmp -s artifacts/dragonfly-{cinematic,fabric}.png; then
   echo "Visual modes produced identical captures" >&2
   exit 1
 fi
-printf 'Core tests, signatures, 20 saver lifecycle cycles, 3 frame sizes and both visual modes passed.\n'
+snapshot new-year 1080x1350 --preset new-year
+snapshot new-year-moving 1080x1350 --preset new-year --time 12
+if cmp -s artifacts/new-year{,-moving}.png; then
+  echo "New Year did not animate" >&2
+  exit 1
+fi
+printf 'Core tests, signatures, 20 saver lifecycle cycles, 3 frame sizes, both visual modes and New Year passed.\n'

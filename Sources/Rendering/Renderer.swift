@@ -42,6 +42,9 @@ final class Renderer: NSObject, MTKViewDelegate {
   let device: MTLDevice
   let queue: MTLCommandQueue
   let scene: Scene
+  private let newYearPass: MTLRenderPipelineState
+  private let maskURL: URL?
+  private var masks: MTLTexture?
   private let background: MTLRenderPipelineState
   private let grid: MTLRenderPipelineState
   private let trail: MTLRenderPipelineState
@@ -113,6 +116,8 @@ final class Renderer: NSObject, MTKViewDelegate {
       }
       return try d.makeRenderPipelineState(descriptor: p)
     }
+    maskURL = bundle.url(forResource: "NewYear", withExtension: "png")
+    newYearPass = try pipeline("fullscreen", "newYearFragment", format: .bgra8Unorm_srgb)
     background = try pipeline("fullscreen", "background")
     grid = try pipeline("gridVertex", "gridFragment", additive: true)
     trail = try pipeline("trailVertex", "trailFragment", additive: true)
@@ -197,7 +202,7 @@ final class Renderer: NSObject, MTKViewDelegate {
         Float(scene.cameraCenter.x), Float(scene.cameraCenter.y), Float(scene.opacity),
         scene.settings.mode == .fabric ? 1 : 0),
       style: SIMD4(
-        Float(scene.settings.glow), Float(scene.settings.grid), Float(scene.simulationTime),
+        Float(scene.settings.glow), Float(scene.settings.grid), Float(scene.episodeTime),
         scene.orbit == nil ? 0 : 1),
       a: b[0], b: b[1], c: b[2],
       palette: Palette.options[Int(scene.paletteSeed % UInt64(Palette.options.count))])
@@ -329,21 +334,42 @@ final class Renderer: NSObject, MTKViewDelegate {
     }
     return rep
   }
+  // The three masks contain intensity, not sRGB color. Generate mipmaps once
+  // so the thin lines stay continuous in the System Settings thumbnail.
+  private func prepareMasks() {
+    guard scene.newYear != nil else {
+      masks = nil
+      return
+    }
+    guard masks == nil else { return }
+    if let maskURL {
+      masks = try? MTKTextureLoader(device: device).newTexture(
+        URL: maskURL, options: [.SRGB: false, .generateMipmaps: true])
+    }
+    if masks == nil {
+      scene.disableNewYear()
+    } else {
+      // In-flight command buffers retain their own textures.
+      hdr = nil
+      bloomA = nil
+      bloomB = nil
+      guide = nil
+      guideID = nil
+    }
+  }
   private func render(to target: MTLTexture, drawable: CAMetalDrawable?, wait: Bool) -> Bool {
     let start = CACurrentMediaTime()
     let w = target.width
     let h = target.height
-    guard w > 0, h > 0, resize(w, h), inflight.wait(timeout: .now()) == .success else {
-      return false
-    }
-    guard let command = queue.makeCommandBuffer(), let hdr, let bloomA, let bloomB else {
+    guard w > 0, h > 0 else { return false }
+    prepareMasks()
+    if masks == nil && !resize(w, h) { return false }
+    guard inflight.wait(timeout: .now()) == .success else { return false }
+    guard let command = queue.makeCommandBuffer() else {
       inflight.signal()
       return false
     }
     var u = uniforms(width: w, height: h)
-    let buffer = buffers[slot]
-    slot = (slot + 1) % 3
-    let count = writeTrails(buffer: buffer)
     func pass(_ target: MTLTexture, _ body: (MTLRenderCommandEncoder) -> Void) {
       let p = MTLRenderPassDescriptor()
       p.colorAttachments[0].texture = target
@@ -355,35 +381,46 @@ final class Renderer: NSObject, MTKViewDelegate {
       body(e)
       e.endEncoding()
     }
-    pass(hdr) { e in
-      e.setRenderPipelineState(background)
-      e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-      if scene.settings.mode == .fabric {
-        e.setRenderPipelineState(grid)
-        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 256 * 256 * 6)
+    if let masks {
+      pass(target) { e in
+        e.setRenderPipelineState(newYearPass)
+        e.setFragmentTexture(masks, index: 0)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
       }
-      e.setRenderPipelineState(trail)
-      if let orbit = scene.orbit { drawGuide(orbit, on: e) }
-      e.setVertexBuffer(buffer, offset: 0, index: 1)
-      if count > 0 { e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: count) }
-      e.setRenderPipelineState(star)
-      e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 3)
-    }
-    pass(bloomA) { e in
-      e.setRenderPipelineState(horizontal)
-      e.setFragmentTexture(hdr, index: 0)
-      e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-    }
-    pass(bloomB) { e in
-      e.setRenderPipelineState(vertical)
-      e.setFragmentTexture(bloomA, index: 0)
-      e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-    }
-    pass(target) { e in
-      e.setRenderPipelineState(composite)
-      e.setFragmentTexture(hdr, index: 0)
-      e.setFragmentTexture(bloomB, index: 1)
-      e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+    } else if let hdr, let bloomA, let bloomB {
+      let buffer = buffers[slot]
+      slot = (slot + 1) % 3
+      let count = writeTrails(buffer: buffer)
+      pass(hdr) { e in
+        e.setRenderPipelineState(background)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        if scene.settings.mode == .fabric {
+          e.setRenderPipelineState(grid)
+          e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 256 * 256 * 6)
+        }
+        e.setRenderPipelineState(trail)
+        if let orbit = scene.orbit { drawGuide(orbit, on: e) }
+        e.setVertexBuffer(buffer, offset: 0, index: 1)
+        if count > 0 { e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: count) }
+        e.setRenderPipelineState(star)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 3)
+      }
+      pass(bloomA) { e in
+        e.setRenderPipelineState(horizontal)
+        e.setFragmentTexture(hdr, index: 0)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+      }
+      pass(bloomB) { e in
+        e.setRenderPipelineState(vertical)
+        e.setFragmentTexture(bloomA, index: 0)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+      }
+      pass(target) { e in
+        e.setRenderPipelineState(composite)
+        e.setFragmentTexture(hdr, index: 0)
+        e.setFragmentTexture(bloomB, index: 1)
+        e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+      }
     }
     if let drawable, !transactionPresentation { command.present(drawable) }
     let cpu = CACurrentMediaTime() - start

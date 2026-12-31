@@ -45,11 +45,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       if argument("--mode") == "cinematic" { settings.mode = .cinematic }
       if argument("--mode") == "fabric" { settings.mode = .fabric }
       let index = argument("--preset").flatMap { id in Preset.catalog.firstIndex { $0.id == id } }
-      if let id = argument("--preset"), id == "choreography" || (index == nil && Orbit.ids.contains(id)) {
+      if argument("--preset") == "new-year" {
+        settings.scenes = .newYear
+        settings.presetID = nil
+        settings.orbitReplay = nil
+      } else if let id = argument("--preset"), id == "choreography" || (index == nil && Orbit.ids.contains(id)) {
         settings.scenes = .choreography
         settings.presetID = nil
         settings.orbitReplay = OrbitDeck(startingWith: id)
-      } else if index != nil && settings.scenes == .choreography {
+      } else if index != nil && (settings.scenes == .choreography || settings.scenes == .newYear) {
         settings.scenes = .auto
       }
       let automated = ["--snapshot", "--capture", "--benchmark", "--lifecycle-test"].contains {
@@ -200,8 +204,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
       }
     }
     if now - lastTitleUpdate > 1 {
-      subtitle.stringValue =
-        "\(renderer.scene.title)  ·  \(renderer.scene.settings.mode.rawValue)"
+      subtitle.stringValue = renderer.scene.newYear != nil
+        ? "New Year  ·  21.542p1-D1-36-1"
+        : "\(renderer.scene.title)  ·  \(renderer.scene.settings.mode.rawValue)"
       diagnostics.stringValue =
         renderer.metrics
         + String(

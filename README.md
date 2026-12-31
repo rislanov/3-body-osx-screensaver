@@ -18,17 +18,29 @@ Chrysanthemum at the same instant in both modes. Select a gallery to explore all
 | :---: | :---: |
 | [![Three stars tracing ten petals against a dark sky](docs/media/orbits/cinematic/chrysanthemum.webp)](docs/gallery.md) | [![The same ten petals above a grid bending around each star](docs/media/orbits/fabric/chrysanthemum.webp)](docs/gallery-fabric.md) |
 
+## New Year
+
+One gold star starts at the top of the tree and two start on the lower branches. Each follows its own path in [orbit 21.542p1-D1-36-1](https://suvakov.github.io/three-body-catalogue/#21.542p1-D1-36-1). The green branches stay lit as the stars move.
+
+![Three gold stars moving along the glowing green branches of a Christmas tree against a starry sky](docs/media/new-year.gif)
+
+*The first 12 seconds at the default 2× speed, captured directly from ThreeBody’s Metal renderer.*
+
+Select **Scenes → New Year** in ThreeBody’s settings. The scene repeats continuously, separate from the 150-orbit shuffle. Adjust **Speed**, **Glow** and **Quality** as usual. Press **R** in the preview to bring the stars back to the tips of the tree.
+
+New Year is available in [ThreeBody 0.4.0](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.0). To try it after installing the PKG without changing your saved settings, run `open -n /Applications/ThreeBodyPreview.app --args --preset new-year`.
+
 ## Why the screensaver went black
 
 Metal captured all three stars while the fullscreen saver showed a black screen. Fixing presentation got the first launch working. On the next launch, macOS could restart an old view alongside a new one. [Follow the investigation](docs/ENGINEERING.md) from drawable IDs to duplicate renderers and the memory left behind after exit.
 
 ## Install
 
-**ThreeBody 0.3.1** requires Apple Silicon and targets macOS 14 or later. See the [validation report](docs/validation/0.3.1.md) for test coverage.
+**ThreeBody 0.4.0** (build 25) requires Apple Silicon and macOS 14 or later.
 
 On macOS 27.2.1, the preview resumed after fullscreen in [installed checks on builds 23 and 24](docs/validation/0.3.1.md#recovery-on-build-23). If the preview goes black on builds 20 or 21, quit and reopen System Settings.
 
-Download the `.pkg` or ZIP from [ThreeBody 0.3.1 on GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.3.1). The installer requires administrator authorization and installs the following bundles.
+Download the `.pkg` or ZIP from [ThreeBody 0.4.0 on GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.0). The installer requires administrator authorization and installs the following bundles.
 
 - `/Applications/ThreeBodyPreview.app`
 - `/Library/Screen Savers/ThreeBody.saver`
@@ -54,7 +66,7 @@ swift test -c release           # physics and scene tests
 ./script/verify.sh              # local GUI lifecycle and image checks
 ```
 
-Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.3.1-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
+Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.4.0-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
 
 The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Metal compiler is missing, the build bundles shader source for local runtime compilation. With the compiler installed, the build also includes a compiled metallib.
 
@@ -71,6 +83,7 @@ In a three-body choreography, three equal masses follow the same closed path, ea
 Thank you to **Milovan Šuvakov** for making the [Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/) and its [data and tools on GitHub](https://github.com/suvakov/three-body-catalogue) publicly available. His paper, [*A catalogue of over a million periodic orbits of the planar three-body problem*](https://arxiv.org/abs/2612.44942), describes the research behind the catalogue.
 
 - **Orbit data** © 2026 Milovan Šuvakov, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 150 sets of initial conditions, integrated the trajectories, rotated the curves and resampled them for offline playback. [Orbit credits](Resources/Orbits.txt) match each display name to its catalogue ID and list earlier publications where applicable.
+- **New Year** uses a separate [catalogue entry](script/new_year.csv). The build includes all three tracks and their light masks. To regenerate them, run `python3 script/make_new_year.py` with NumPy, SciPy and Pillow installed.
 - **Numerical solver** adapted from Šuvakov’s `data/check_orbit.py` under the [MIT License](https://opensource.org/license/mit). The offline generator `script/make_orbits.py` retains the original copyright and license notice.
 
 ## Controls and settings

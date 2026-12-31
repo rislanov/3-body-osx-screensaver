@@ -20,6 +20,7 @@ xcrun swiftc "${FLAGS[@]}" "${COMMON[@]}" Sources/Preview/*.swift -framework AVF
 xcrun swiftc "${FLAGS[@]}" "${COMMON[@]}" Sources/Saver/*.swift -emit-library -module-name ThreeBodySaver -Xlinker -bundle -framework ScreenSaver -o dist/ThreeBody.saver/Contents/MacOS/ThreeBody
 for PRODUCT in ThreeBodyPreview.app ThreeBody.saver; do
   cp Sources/Core/Resources/Orbits.{json,bin} Resources/Orbits.txt Resources/ThreeBody.icns "dist/$PRODUCT/Contents/Resources/"
+  cp Sources/Core/Resources/NewYear.bin Resources/NewYear.png "dist/$PRODUCT/Contents/Resources/"
   cp Sources/Rendering/Shaders.metal "dist/$PRODUCT/Contents/Resources/"
   if [[ -f build/ThreeBody.metallib ]]; then cp build/ThreeBody.metallib "dist/$PRODUCT/Contents/Resources/"; fi
 done

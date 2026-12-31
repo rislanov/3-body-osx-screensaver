@@ -40,6 +40,8 @@ public final class Scene {
   }
   public var physics: Physics
   private(set) var orbit: Orbit?
+  private(set) var newYear: NewYearOrbit?
+  private var newYearAvailable = true
   private let history: UserDefaults?
   private var deck: OrbitDeck?
   private var orbitTime = 0.0
@@ -52,8 +54,11 @@ public final class Scene {
       * (1 + 0.02 * sin(episodeTime * (2 * .pi / 60)))
   }
 
-  public var simulationTime: Double { orbit == nil ? physics.time : orbitTime }
-  public var title: String { orbit?.entry.title ?? Preset.catalog[presetIndex].title }
+  public var simulationTime: Double { orbit == nil && newYear == nil ? physics.time : orbitTime }
+  public var title: String {
+    if newYear != nil { return SceneMode.newYear.rawValue }
+    return orbit?.entry.title ?? Preset.catalog[presetIndex].title
+  }
   public private(set) var trails = TrailBuffer()
   public private(set) var presetIndex: Int
   public private(set) var generation = 0
@@ -78,6 +83,7 @@ public final class Scene {
     physics.bodies.map { ($0.position - physics.center).length }.max() ?? 0
   }
   public var positions: [V2] {
+    if let newYear { return newYear.positions(at: orbitTime) }
     if let orbit { return orbit.positions(at: orbitTime) }
     let t = min(1, max(0, accumulator / Physics.dt))
     return zip(previous, physics.bodies).map { $0.position * (1 - t) + $1.position * t }
@@ -126,11 +132,12 @@ public final class Scene {
 
   private func reset(index: Int, restarting: Bool = false) {
     // Keep the selected mode intact if playback falls back to the live eight.
-    presetIndex = settings.scenes == .eight || settings.scenes == .choreography ? 0 : index
+    presetIndex = settings.scenes == .auto || settings.scenes == .chaotic ? index : 0
     let p = Preset.catalog[presetIndex]
     episodeSeed = random
     random = nextRandom
     orbit = chooseOrbit(restarting: restarting)
+    newYear = settings.scenes == .newYear && newYearAvailable ? NewYearOrbit.shared : nil
     // Change colors only at the dark midpoint. Mix the replay seed independently
     // so choosing a palette never consumes an orbit draw.
     paletteSeed = orbit == nil ? 0 : (episodeSeed &* 0x9E37_79B9_7F4A_7C15) >> 32
@@ -140,6 +147,11 @@ public final class Scene {
     accumulator = 0
     episodeTime = 0
     generation += 1
+    if newYear != nil {
+      orbitTime = 0
+      cameraCenter = .zero
+      return
+    }
     if let orbit {
       orbitStart = fraction * orbit.period
       orbitTime = orbitStart
@@ -210,7 +222,7 @@ public final class Scene {
     lastTransitionReason = reason
   }
   private func selectNext() -> Int {
-    if settings.scenes == .eight || settings.scenes == .choreography { return 0 }
+    if settings.scenes != .auto && settings.scenes != .chaotic { return 0 }
     random = nextRandom
     let count = settings.scenes == .chaotic ? 7 : 8
     let base = settings.scenes == .chaotic ? 1 : 0
@@ -243,6 +255,11 @@ public final class Scene {
     episodeSeed = seed
     settings.seed = seed
   }
+  func disableNewYear() {
+    NSLog("ThreeBody: missing New Year light masks, using Figure Eight")
+    newYearAvailable = false
+    reset(index: 0)
+  }
   public func restart() {
     random = episodeSeed
     transition = nil
@@ -258,6 +275,9 @@ public final class Scene {
       // Settings may be exported while paused, before the dark midpoint.
       result.orbitReplay = deck ?? settings.orbitReplay
         ?? OrbitDeck.draw(after: nil, random: nextRandom, history: orbitHistory, commit: false)
+    } else if settings.scenes == .newYear {
+      result.presetID = nil
+      result.orbitReplay = nil
     } else if orbit == nil {
       result.presetID = Preset.catalog[presetIndex].id
     }
@@ -301,6 +321,12 @@ public final class Scene {
           opacity = 1
         }
       }
+      return
+    }
+    if newYear != nil {
+      episodeTime += delta
+      orbitTime = (orbitTime + delta * Self.unitsPerSecond * settings.speed)
+        .truncatingRemainder(dividingBy: NewYearOrbit.period)
       return
     }
     if let orbit {

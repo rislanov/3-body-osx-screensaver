@@ -2,6 +2,13 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
+## [0.4.0] - 2026-12-31
+
+- Add **Scenes → New Year** to the macOS saver and preview. Three gold stars follow separate paths in orbit 21.542p1-D1-36-1 against a glowing evergreen.
+- Keep the tree lit across repeated periods. The scene has its own framing and glow and leaves the 150-orbit shuffle unchanged.
+- Add `--preset new-year`, offline trajectory samples, light masks and a preview GIF captured from Metal.
+- Include the new resources in both bundles and verify them in the installer payload.
+
 ## [0.3.1] - 2026-12-31
 
 - Advance after one full choreography period at the selected speed. Keep the same trajectories, random rounds and JSON replay format.

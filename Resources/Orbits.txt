@@ -9,6 +9,12 @@ are licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Changes include selection, numerical integration, rotation by the catalogue
 display angle, quarter turns for narrow curves, resampling and conversion to single precision for playback.
 
+New Year · 21.542p1-D1-36-1
+https://suvakov.github.io/three-body-catalogue/#21.542p1-D1-36-1
+The separate row in script/new_year.csv, NewYear.bin and NewYear.png are
+also under CC BY 4.0. We integrated, rotated and resampled all three tracks,
+shifted the starting phase and weighted each track to create the light masks.
+
 The titles below are display names chosen for ThreeBody. Numbers in brackets
 refer to the original publications listed below.
 

@@ -131,3 +131,47 @@ fragment float4 composite(Out in [[stage_in]], texture2d<float> scene [[texture(
     c+=noise/3500.;
     return float4(max(c,0.),1);
 }
+
+// The reference uses display RGB light levels and an exponential response.
+// Convert the result back to linear for the sRGB render target.
+float3 newYearStar(float2 p, bool gold) {
+    float2 v = abs(p) / (gold ? 18.0 : 12.0);
+    float r2 = dot(v, v);
+    if (r2 > 144.0) return 0;
+    float halo = exp(-1.4*r2) + .18*exp(-.14*r2) + .08*exp(-r2/22.0);
+    halo += .45*exp(-v.y*8-v.x*.44) + .6*exp(-v.x*9-v.y*.34);
+    halo += .15*(exp(-abs(v.x-v.y)*11) + exp(-(v.x+v.y)*11))*exp(-r2/6);
+    return halo * (gold ? float3(1380,660,174) : float3(1100,360,90))
+        + exp(-6*r2)*float3(700,800,920);
+}
+
+float3 winterSky(float2 p) {
+    float3 sky = float3(2,5,16) + float3(1,17,21)*exp(-dot(p,p)/220000.);
+    // One faint, deterministic star per cell. Keep the field stationary as the tree drifts.
+    float2 cell = floor(p/36.);
+    float3 h = fract(cell.xyx * float3(.1031,.1030,.0973));
+    h += dot(h, h.yzx+33.33);
+    h = fract((h.xxy+h.yzz)*h.zyx);
+    float2 d = (fract(p/36.)-.15-.7*h.xy)*36.;
+    float size = .35 + 1.5*h.z*h.z*h.z;
+    float r2 = dot(d,d)/(size*size);
+    return sky + float3(153,194,245)*(.12+.68*fract(h.x*41.))*(exp(-1.4*r2)+.18*exp(-.14*r2));
+}
+
+fragment float4 newYearFragment(Out in [[stage_in]], texture2d<float> masks [[texture(0)]],
+                                constant Uniforms &u [[buffer(0)]]) {
+    constexpr sampler s(filter::linear, mip_filter::linear, address::clamp_to_zero);
+    float2 canvas = float2(1080,1350);
+    float scale = max(canvas.x/u.viewport.x, canvas.y/u.viewport.y);
+    float2 center = (in.uv-.5)*u.viewport.xy*scale;
+    float t = u.style.z;
+    float2 drift = float2(36*sin(t*.037), 18*(1-cos(t*.057)));
+    float2 p = center + .5*canvas - drift;
+    float3 m = masks.sample(s, p/canvas).rgb*2;
+    float3 tree = m.r*float3(40,242,157) + m.g*float3(112,254,196) + m.b*float3(31,224,175);
+    for (uint i=0; i<3; ++i) tree += newYearStar(p-u.bodies[i].xy, i==1);
+    float3 sky = winterSky(center-float2(0,81));
+    float3 rgb = (1-exp(-(sky+tree*u.style.x)/255.))*u.camera.z;
+    float3 linearRGB = select(rgb/12.92, pow((rgb+.055)/1.055, 2.4), rgb>.04045);
+    return float4(linearRGB,1);
+}
