@@ -67,13 +67,15 @@ In an isolated two-process test a sandboxed host loaded the saver. The test sele
 
 A regression test reproduced a drop to 150 accepted frames out of 300 when 30 Hz callbacks alternated between early and late by 4 or 6 ms. The revised pacer accepted 300 in both tests. It still limited 60 and 120 Hz callbacks to 300 frames in ten seconds.
 
-Two independent saver views ran on separate displays on the M4 with AC power. The test used the backing sizes above, Cinematic, 2× speed, seed 42, Auto and a main run loop timer at the requested interval. After a three-second warmup it recorded frame submissions for 60 seconds per scene. The interval is sampled after both views finish each callback, counting only callbacks with a submission on the corresponding view.
+Two independent saver views ran on separate displays on the M4 with AC power. The test used Cinematic, 2× speed, seed 42 and Auto. After a three-second warmup, a passive main run loop observer sampled each view’s submitted frame counter for 60 seconds per scene. Only the ScreenSaverView timers drove frames. The intervals below measure when the observer detected new submissions. They do not measure physical scanout.
 
 | Scene | Backing pixels | Rendered pixels | Frames | FPS | p95 interval | p95 GPU time | Gaps over 50 ms |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| Choreography | 3420×2214 | 2547×1648 | 1800 | 29.98 | 34.17 ms | 10.15 ms | 0 |
-| Choreography | 3840×2160 | 2732×1537 | 1800 | 29.98 | 34.17 ms | 11.70 ms | 0 |
-| New Year | 3420×2214 | 2547×1648 | 1800 | 29.98 | 35.10 ms | 6.69 ms | 1 |
-| New Year | 3840×2160 | 2732×1537 | 1799 | 29.97 | 35.10 ms | 7.78 ms | 1 |
+| Choreography | 3420×2214 | 2547×1648 | 1800 | 29.99 | 36.23 ms | 14.61 ms | 0 |
+| Choreography | 3840×2160 | 2732×1537 | 1800 | 29.99 | 36.23 ms | 13.34 ms | 0 |
+| New Year | 3420×2214 | 2547×1648 | 1800 | 29.99 | 36.39 ms | 11.63 ms | 0 |
+| New Year | 3840×2160 | 2732×1537 | 1800 | 29.99 | 36.39 ms | 12.05 ms | 0 |
+
+A separate stress test also called each view’s animation method from a second timer. Each view still submitted 1799–1800 frames in a minute. This checks the frame cap under extra callbacks.
 
 The test used locally built bundles and isolated preferences. Apple's fullscreen host, an actual upgrade on macOS 26.2, login-session changes and unplugging a running display remain unverified.
