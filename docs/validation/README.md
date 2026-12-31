@@ -35,3 +35,45 @@ This run did not cover a clean install, [idle activation or locking](../DEVELOPM
 This was a local development upgrade. Clean installation, idle activation, other macOS versions and the Russian and Serbian completion screens after installation were not tested.
 
 After the installed walkthrough, a review clarified the installer and app messages, including guidance for missing, outdated and mixed installations. All 46 core tests, 20 lifecycle cycles and seven captures passed on the revised build. The revised wording was not tested in a second system-wide upgrade.
+
+## Development after 0.5.2 · Options and two displays
+
+On an M4 running macOS 27.2.1 with AC power, 56 core tests passed with Swift 5.8.1 and swift-corelibs-xctest 5.8. The installed Command Line Tools could not supply the SDK PlatformPath for `swift test`. Five installer tests, 20 lifecycle cycles, seven frame captures and development package checks passed.
+
+A separate sandboxed test host loaded the saver using isolated settings. A native Options edit from New Year / Auto to Figure Eight / Low survived the host quitting. A cold launch of Preview showed the new values in the controls and renderer. A new Apply revision superseded the edit. With Preview's settings sheet open, changing Options and cancelling the overwrite warning left the Apply file unchanged. **Load Saver** then retrieved Figure Eight / Low.
+
+Two simultaneous development saver views on separate displays used 3420×2214 and 3840×2160 backing pixels to model a scaled Retina screen and a 4K monitor. Both builds used the same compiler, seed 42, Cinematic, 2× speed, two seconds of warmup and eight seconds of sampling per scene. The harness drove both views at the requested interval. The table shows one paired run. The sum of Metal command durations can include overlapping work on independent queues.
+
+| Scene | Build | Submitted FPS per view | Total output pixels per frame | Sum of GPU command durations per second |
+| --- | --- | ---: | ---: | ---: |
+| New Year | 0.5.2 | 60.1 | 15.87 M | 697 ms |
+| New Year | Development | 30.0 | 8.40 M | 213 ms |
+| Choreography | 0.5.2 | 60.1 | 15.87 M | 1007 ms |
+| Choreography | Development | 30.1 | 8.40 M | 541 ms |
+
+The development drawables measured 2547×1648 and 2732×1537. The 95th percentile harness callback interval was about 41 ms for a 33 ms target. Measurements vary with GPU power state. The harness does not establish visible smoothness, energy savings or behavior in Apple's actual fullscreen host on macOS 26.2.
+
+### 30 FPS limit across quality levels
+
+A follow-up build caps live playback at 30 FPS per view. On the same M4, the two-view harness drove New Year in High at 3420×2214 and 3840×2160. Each view submitted 180 frames in six seconds at 120 Hz input, 180 at 60 Hz and 177 at 30 Hz. Switching High → Auto → Low → High kept the 1/30-second request throughout and restored the second surface to 3840×2160.
+
+In the 1280×720 offscreen Preview benchmark, High previously ran at 59.97 FPS. With the limit, four-second samples rounded to 30.0 FPS for High, Auto and Low. The benchmark now starts timing on the first measured frame and counts subsequent frames, avoiding a one-frame bias in short samples. All 58 core tests, 20 lifecycle cycles, seven captures and package checks passed. These tests used development bundles outside the system fullscreen host.
+
+## 0.5.3 · Build 30 · macOS 27.2.1
+
+After review, 63 core tests and five simulated installer tests passed locally. The lifecycle harness passed 20 cycles, including Options → Preview and a subsequent Apply. The release package checks passed with the version tag and dated changelogs.
+
+In an isolated two-process test a sandboxed host loaded the saver. The test selected Figure Eight and Low in Options and quit the host. A cold Preview launch showed both changes in the controls and renderer. Clicking **Apply to Screen Saver** with New Year and Auto restored those values in a new host. **Keep in Preview** preserved a separate Chaotic / High draft across relaunch. **Load Saver** restored Figure Eight / Low. In another run the test changed Options while Preview’s settings sheet was open, cancelled the overwrite warning and loaded the newer settings.
+
+A regression test reproduced a drop to 150 accepted frames out of 300 when 30 Hz callbacks alternated between early and late by 4 or 6 ms. The revised pacer accepted 300 in both tests. It still limited 60 and 120 Hz callbacks to 300 frames in ten seconds.
+
+Two independent saver views ran on separate displays on the M4 with AC power. The test used the backing sizes above, Cinematic, 2× speed, seed 42, Auto and a main run loop timer at the requested interval. After a three-second warmup it recorded frame submissions for 60 seconds per scene. The interval is sampled after both views finish each callback, counting only callbacks with a submission on the corresponding view.
+
+| Scene | Backing pixels | Rendered pixels | Frames | FPS | p95 interval | p95 GPU time | Gaps over 50 ms |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Choreography | 3420×2214 | 2547×1648 | 1800 | 29.98 | 34.17 ms | 10.15 ms | 0 |
+| Choreography | 3840×2160 | 2732×1537 | 1800 | 29.98 | 34.17 ms | 11.70 ms | 0 |
+| New Year | 3420×2214 | 2547×1648 | 1800 | 29.98 | 35.10 ms | 6.69 ms | 1 |
+| New Year | 3840×2160 | 2732×1537 | 1799 | 29.97 | 35.10 ms | 7.78 ms | 1 |
+
+The test used locally built bundles and isolated preferences. Apple's fullscreen host, an actual upgrade on macOS 26.2, login-session changes and unplugging a running display remain unverified.

@@ -4,6 +4,11 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
+## [0.5.3] - 2026-12-31
+
+- ThreeBodyPreview now picks up changes made in **Options** in System Settings. **Load Saver** lets you replace a separate draft with the last known screen saver settings. Preview asks before applying over newer changes.
+- All quality modes are capped at 30 FPS per display. **Auto** reduces rendering resolution on multiple large displays. **High** keeps full resolution, and **Low** further limits GPU work.
+
 ## [0.5.2] - 2026-12-31
 
 - The PKG checks for an older copy of ThreeBody still running before and after an upgrade. It can close an idle copy without restarting your Mac.

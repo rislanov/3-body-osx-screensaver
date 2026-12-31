@@ -90,7 +90,7 @@ The subsequent product refinement requires randomized starts by default. Random 
 - Exactly three mutually gravitating masses. Planar Newtonian dynamics rendered in 3D is sufficient.
 - Dimensionless units with `G = 1`; CPU calculations in `Double`, conversion to `Float` only at the rendering boundary. Do not label time or velocity with physical units without defining a scale.
 - Start with fixed-step velocity Verlet/leapfrog. Choose the step from tests, not FPS. Another method requires justification and equivalent validation.
-- Separate physics stepping from rendering with a bounded accumulator and interpolation. Quality settings and 30/60 FPS must not change equations or preset parameters.
+- Separate physics stepping from rendering with a bounded accumulator and interpolation. Render quality and frame rate must not change equations or preset parameters.
 - Bound catch-up work under load; slowing the presentation is safer than taking a large unstable step. After sleep, discard elapsed wall time rather than simulating hours of absence.
 - Chaotic scenes may use a small explicit softening value, consistent in acceleration and potential energy, fixed during an episode, and documented.
 - Validate the reference figure eight with published initial conditions and the original unsoftened force law. Do not call a softened variant an exact periodic orbit. Grid smoothing is independent of physical softening.
@@ -102,8 +102,8 @@ The subsequent product refinement requires randomized starts by default. Random 
 - Use linear color blending, controlled bloom, and final SDR tone mapping. An attractive ordinary SDR display is mandatory; HDR/EDR is not a first-release dependency.
 - Reduce bloom resolution while retaining sufficient resolution for star cores, trails, and grid. Check dark-gradient banding, halos, trail intersections, and thin lines.
 - Do not use heavy ray tracing or a large 3D engine for three objects.
-- Offer Auto, High, and Low quality. On battery, Auto prefers 30 FPS and cheaper postprocessing while preserving simulation speed when computational capacity permits.
-- M1 Pro targets, one active display on AC: Auto at 60 FPS through 4K; stable 30 FPS at 5K, with 60 FPS a stretch target. These are requirements to measure, not assumed achievements.
+- Cap live playback at 30 FPS per view in both the saver and ThreeBodyPreview for Auto, High, and Low, regardless of power source or display count. Keep High at native resolution. Auto uses cheaper postprocessing on battery.
+- On M1 Pro with one active display on AC, target stable 30 FPS in Auto through 5K. Verify the delivered frame rate separately from the requested interval.
 - Publish actual FPS, p95 frame time, memory, and conditions: hardware, OS, resolution, mode, settings, and power source. Optimize bloom, grid, and buffers first if targets are missed, then disclose limitations.
 - Bound trail points, GPU resources, and concurrent commands. Memory must not grow with runtime after warmup.
 - After stop, submit no new frames and advance no simulation. Complete already-submitted GPU work correctly; restarting must not add rendering loops.
@@ -134,7 +134,7 @@ The preview additionally provides fullscreen, pause, restart, next preset, fixed
 
 ## 10. Validation and acceptance
 
-**Physics and logic:** automate pair-force symmetry, momentum conservation, reproducibility, trail lifetime and capacity, transitions, and long-pause behavior. Compare 30 and 60 FPS schedules at the same simulation time.
+**Physics and logic:** automate pair-force symmetry, momentum conservation, reproducibility, trail lifetime and capacity, transitions, and long-pause behavior. Compare synthetic 30 and 60 Hz simulation schedules at the same simulation time. Verify that 30, 60, and 120 Hz callbacks produce at most 30 FPS in steady state.
 
 For a nondegenerate two-body test over 100 periods and the reference figure eight over 20 periods, require an initial energy threshold of `max |E(t) − E(0)| / (K(0) + |U(0)|) ≤ 10⁻⁴`. This is a test normalization, not an infinite-horizon comparison of chaotic trajectories. Check figure-eight return after one period with a documented spatial tolerance. Obtain initial conditions and period from primary sources and account for fixture precision.
 
