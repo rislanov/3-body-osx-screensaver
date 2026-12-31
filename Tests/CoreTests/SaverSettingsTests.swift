@@ -161,6 +161,20 @@ final class SaverSettingsTests: XCTestCase {
     }
   }
 
+  func testUpgradeKeepsNativeRevisionWhenApplyFileIsMissing() throws {
+    try withStore { store, _, defaults in
+      // 0.5.1 persisted the native edit but had no lastReadableApply cache.
+      let native = SaverSettings.Configuration(revision: UUID(), settings: Settings())
+      defaults.set(try JSONEncoder().encode(native), forKey: "saverOptions")
+      let restored = store.load(defaults)
+      XCTAssertEqual(restored, native)
+      XCTAssertFalse(store.saveOptions(.appDefaults, basedOn: restored, in: defaults))
+      XCTAssertEqual(store.load(defaults), native)
+      try store.publish(.appDefaults)
+      XCTAssertEqual(store.load(defaults).settings, .appDefaults)
+    }
+  }
+
   func testApplyPreservesFixedReplayButDoesNotPinRandomOrbit() throws {
     try withStore { store, _, defaults in
       var draft = Settings.appDefaults

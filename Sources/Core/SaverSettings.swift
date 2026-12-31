@@ -127,8 +127,11 @@ struct SaverSettings {
       applied.settings = applied.settings.forStorage
       return applied
     }
+    // On upgrade, a native edit may be the only remaining record of an
+    // earlier Apply. Keep its revision so a missing file cannot enable writes.
     return Configuration(
-      revision: applied?.revision, settings: local?.settings.forStorage ?? Settings.load(defaults))
+      revision: applied?.revision ?? local?.revision,
+      settings: local?.settings.forStorage ?? Settings.load(defaults))
   }
 
   // Two native edits can share the same Apply revision. Compare the saved
