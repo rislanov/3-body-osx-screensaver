@@ -90,6 +90,33 @@ final class SaverSettingsTests: XCTestCase {
     }
   }
 
+  func testRetainedViewPicksUpApplyOverLegacyNewYearOnlyOnce() throws {
+    try withStore { store, url, defaults in
+      var legacy = Settings.appDefaults
+      legacy.scenes = .newYear
+      legacy.save(defaults)
+      let initial = store.load(defaults)
+      XCTAssertEqual(initial.settings.speed, 2)
+      XCTAssertEqual(initial.settings.scenes, .newYear)
+      XCTAssertNil(store.update(after: initial.revision, in: defaults))
+
+      var next = Settings.appDefaults
+      next.scenes = .eight
+      next.speed = 1
+      try store.publish(next)
+      let change = try XCTUnwrap(store.update(after: initial.revision, in: defaults))
+      XCTAssertEqual(change.settings, next)
+      XCTAssertNil(store.update(after: change.revision, in: defaults))
+      XCTAssertTrue(store.saveOptions(legacy, basedOn: change.revision, in: defaults))
+      XCTAssertEqual(store.update(after: nil, in: defaults)?.settings, legacy)
+      try store.publish(next)
+      let reapplied = try XCTUnwrap(store.update(after: change.revision, in: defaults))
+      XCTAssertEqual(reapplied.settings, next)
+      try Data("{}".utf8).write(to: url)
+      XCTAssertNil(store.update(after: reapplied.revision, in: defaults))
+    }
+  }
+
   func testApplyPreservesFixedReplayButDoesNotPinRandomOrbit() throws {
     try withStore { store, _, defaults in
       var draft = Settings.appDefaults

@@ -54,11 +54,15 @@ CI does not claim visual or installed-system-host validation. Run `./script/veri
 
 `./script/package.sh` creates `dist/ThreeBody-VERSION-macos-arm64.pkg`, `.zip`, and `.sha256`. `--no-build` reuses bundles only after checking versions and signatures. Diagnostic builds are rejected. Build outputs are ignored by Git.
 
-The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and contains no installer scripts. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles, license, credits, version files, changelog and the release notes as a standalone README. The image galleries stay online.
+The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and includes a single `preinstall` script. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles, license, credits, version files, changelog and the release notes as a standalone README. The image galleries stay online.
+
+On a system-wide upgrade, the installer tries to unload the old ThreeBody module before replacing its files. The script runs the process checks as the console user. It requests a normal exit (SIGTERM) only for that user’s Apple `legacyScreenSaver` host with the exact system-wide ThreeBody executable mapped and no other detected saver. It skips locked sessions, open System Settings, a running ScreenSaverEngine, other target volumes and inconclusive checks. The PKG can still install if the refresh is skipped. ZIP installation does not run this step.
+
+To test an upgrade, load the old animation in System Settings, close it, install the PKG and apply a different scene in ThreeBodyPreview. Verify that the next fullscreen session shows the new scene without signing out. Confirm that the previous process exited and another loaded the updated system copy. Run `python3 Tests/Installer/test_preinstall.py` for simulated session and process checks.
 
 The final Installer page explains how to select ThreeBody and apply settings. `verify-package.sh` compares the English, Russian and Serbian pages against `Resources/Installer`. Check that the localized page appears after installation. The package leaves the active saver and lock settings alone.
 
-Test the **Open ThreeBodyPreview** link from the actual completion page. Verify that the new copy in Applications runs. Installer requests that Preview quit before replacing it. The link only activates Preview. If the link does not work, open the app in Applications.
+Test the **Open ThreeBodyPreview** link from the actual completion page. Verify that the new copy in Applications runs. Installer asks to close ThreeBodyPreview and System Settings if open. The link only activates Preview. If the link does not work, open the app in Applications.
 
 To uninstall a system-wide installation, select another screen saver and remove only `/Library/Screen Savers/ThreeBody.saver` and `/Applications/ThreeBodyPreview.app`. Log out and back in if macOS still has the previous module loaded.
 
@@ -97,10 +101,10 @@ If you cannot tell the copies apart, leave them in place. If the system copy is 
 
 ### Technical notes for maintainers
 
-A running `legacyScreenSaver` process may retain the old module and its original bundle URL even after System Settings is closed. Moving `~/Library/Screen Savers/ThreeBody.saver` while that module is loaded can leave it unable to locate its resources, producing black output. Installing a valid system-wide package does not unload the earlier library.
+A running `legacyScreenSaver` process may retain the old module and its original bundle URL even after System Settings is closed. Moving `~/Library/Screen Savers/ThreeBody.saver` while that module is loaded can leave it unable to locate its resources, producing black output. The system-wide PKG leaves per-user copies and their hosts alone.
 
 Keep the original path available during migration. On the development Mac, after the old per-user bundle had been backed up, a compatibility symlink from `~/Library/Screen Savers/ThreeBody.saver` to `/Library/Screen Savers/ThreeBody.saver` restored the existing host's resource access. This is one installed bundle with a second path, not a second binary copy. Do not overwrite an existing bundle or unrelated symlink blindly.
 
-For a clean transition, finish work and log out/in after installing the system-wide package; remove only the compatibility link once the old host is gone, then select the system-wide ThreeBody if necessary. Do not terminate the system host from the installer or alter lock/security settings. Reopen System Settings to refresh a cached gallery thumbnail.
+For a clean transition, finish work and log out/in after installing the system-wide package; remove only the compatibility link once the old host is gone, then select the system-wide ThreeBody if necessary. The installer skips per-user modules. Leave lock and security settings unchanged. Reopen System Settings to refresh a cached gallery thumbnail.
 
 After migration, verify visible motion in System Settings and in a real fullscreen ScreenSaverEngine session. Package/signature checks and standalone preview rendering do not establish that the installed host is working.

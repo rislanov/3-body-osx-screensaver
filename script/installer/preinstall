@@ -1,0 +1,48 @@
+#!/bin/sh
+# Run before replacement, while lsof can still identify the old mapped file.
+# A skipped refresh must never block installation.
+[ "${3:-}" = / ] || exit 0
+[ -f '/Library/Screen Savers/ThreeBody.saver/Contents/MacOS/ThreeBody' ] || exit 0
+uid=$(/usr/bin/stat -f%u /dev/console) || exit 0
+case "$uid" in ''|*[!0-9]*) exit 0 ;; esac
+[ "$uid" -ge 501 ] || exit 0
+
+# Only the console user may inspect or signal their own host. Use literal
+# script input rather than executing anything from the installed application.
+set -- /bin/sh -s -- "$uid"
+if [ "$(/usr/bin/id -u)" = 0 ]; then
+  set -- /usr/bin/sudo -n -u "#$uid" -- "$@"
+fi
+"$@" <<'USER_SCRIPT'
+uid=$1
+[ "$(/usr/bin/id -u)" = "$uid" ] || exit 0
+idle_session() {
+  [ "$(/usr/bin/stat -f%u /dev/console)" = "$uid" ] || return 1
+  locked=$(/usr/sbin/ioreg -n Root -d1 -a | /usr/bin/plutil -extract IOConsoleLocked raw -o - -)
+  [ "$locked" = false ] || return 1
+  /usr/bin/pgrep -u "$uid" -x 'System Settings|ScreenSaverEngine' >/dev/null
+  [ "$?" = 1 ]
+}
+
+idle_session || exit 0
+hosts=$(/usr/bin/pgrep -u "$uid" -x legacyScreenSaver) || exit 0
+for pid in $hosts; do
+  case "$pid" in ''|0|1|*[!0-9]*) continue ;; esac
+  files=$(/usr/sbin/lsof -nP -a -u "$uid" -p "$pid" -d txt -Fn) || continue
+  printf '%s\n' "$files" | /usr/bin/awk '
+    $0 == "n/System/Library/Frameworks/ScreenSaver.framework/PlugIns/legacyScreenSaver.appex/Contents/MacOS/legacyScreenSaver" { host = 1 }
+    $0 == "n/Library/Screen Savers/ThreeBody.saver/Contents/MacOS/ThreeBody" { threebody = 1; next }
+    tolower($0) ~ /\.saver\// { other = 1 }
+    END { exit !(host && threebody && !other) }
+  ' || continue
+  idle_session || exit 0
+  /usr/bin/pgrep -u "$uid" -x legacyScreenSaver | /usr/bin/grep -Fxq "$pid" || continue
+  kill -TERM "$pid" || continue
+  # Allow a normal exit. Never force termination or retry against a new PID.
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    kill -0 "$pid" 2>/dev/null || break
+    /bin/sleep 0.1
+  done
+done
+USER_SCRIPT
+exit 0

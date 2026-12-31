@@ -41,7 +41,7 @@ enum RenderError: Error { case unavailable(String) }
 final class Renderer: NSObject, MTKViewDelegate {
   let device: MTLDevice
   let queue: MTLCommandQueue
-  let scene: Scene
+  var scene: Scene
   private let newYearPass: MTLRenderPipelineState
   private let maskURL: URL?
   private var masks: MTLTexture?

@@ -22,7 +22,7 @@ The installer leaves your current screen saver selected. If you already use Thre
 
 **Optional check.** Click **Check in macOS**, make sure ThreeBody is selected and click the picture at the top to play it full screen, even if the picture is black.
 
-**Still seeing the old scene?** Exit full screen and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it. If the problem persists after an upgrade, save your work, log out of macOS and log back in.
+**Still seeing the old scene?** Exit full screen and quit System Settings (⌘Q). In ThreeBodyPreview, click **Apply to Screen Saver**, then **Check in macOS**. If the old scene persists, [check for an older copy of ThreeBody](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASING.md#moving-from-a-per-user-installation).
 
 **Apply to Screen Saver** saves your animation for the next time ThreeBody starts. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
 
@@ -30,7 +30,7 @@ To use a draft later, reopen **Customize Animation** and click **Apply to Screen
 
 ## Installation
 
-Build 28 targets Apple Silicon and macOS 14 or later. Stop the screen saver before updating. The PKG requires administrator approval and installs the app in Applications and the saver in `/Library/Screen Savers`.
+Build 28 targets Apple Silicon and macOS 14 or later. Before upgrading, stop the screen saver and quit System Settings (⌘Q). The PKG requires administrator approval and installs the app in Applications and the saver in `/Library/Screen Savers`.
 
 [Upgrading from a per-user installation](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/docs/RELEASING.md#moving-from-a-per-user-installation)
 

@@ -36,7 +36,10 @@ for component in components:
 with open(path, 'wb') as f:
     plistlib.dump(components, f)
 PY
+mkdir "$PACKAGE_WORK/scripts"
+install -m 755 script/installer/preinstall "$PACKAGE_WORK/scripts/preinstall"
 pkgbuild --root "$PAYLOAD" --component-plist "$PACKAGE_WORK/components.plist" \
+  --scripts "$PACKAGE_WORK/scripts" \
   --identifier studio.threebody.installer --version "$VERSION" \
   --install-location / --ownership recommended "$PACKAGE_WORK/payload.pkg"
 cat > "$PACKAGE_WORK/distribution.xml" <<XML
@@ -51,7 +54,10 @@ cat > "$PACKAGE_WORK/distribution.xml" <<XML
   <choice id="default" visible="false"><pkg-ref id="studio.threebody.installer"/></choice>
   <pkg-ref id="studio.threebody.installer" version="$VERSION" onConclusion="none">payload.pkg</pkg-ref>
   <pkg-ref id="studio.threebody.installer">
-    <must-close><app id="studio.threebody.preview"/></must-close>
+    <must-close>
+      <app id="studio.threebody.preview"/>
+      <app id="com.apple.systempreferences"/>
+    </must-close>
   </pkg-ref>
 </installer-gui-script>
 XML

@@ -46,10 +46,18 @@ final class ThreeBodyView: ScreenSaverView {
   override func updateLayer() { layer?.backgroundColor = NSColor.black.cgColor }
 
   private func setup(resumingPreview: Bool) {
-    wantsLayer = true
-    layer?.backgroundColor = NSColor.black.cgColor
-    guard renderer == nil else { return }
-    let configuration = SaverSettings.current.load(defaults)
+    let configuration: SaverSettings.Configuration
+    if active {
+      // macOS can start an already running view again after Apply. Only a
+      // new publication should restart its scene, never a duplicate callback.
+      guard let update = SaverSettings.current.update(after: renderedRevision, in: defaults)
+      else { return }
+      configuration = update
+    } else {
+      wantsLayer = true
+      layer?.backgroundColor = NSColor.black.cgColor
+      configuration = SaverSettings.current.load(defaults)
+    }
     // A Settings thumbnail can report isPreview == false. Only full-screen
     // sessions advance the shared deck. The standalone lifecycle harness never does.
     let coversDisplay = window?.screen.map {
@@ -57,10 +65,17 @@ final class ThreeBodyView: ScreenSaverView {
     } ?? false
     let remember = !resumingPreview && !isPreview && (engine != nil || coversDisplay)
       && !CommandLine.arguments.contains("--lifecycle-test")
+    let scene = Scene.launch(settings: configuration.settings, history: remember ? defaults : nil)
+    if let renderer, let metalView {
+      renderer.scene = scene
+      renderedRevision = configuration.revision
+      lastTime = nil
+      animationTimeInterval = 1 / Double(renderer.preferredFPS(
+        pixelCount: Int(metalView.drawableSize.width * metalView.drawableSize.height)))
+      return
+    }
     do {
-      let r = try Renderer(
-        scene: Scene.launch(settings: configuration.settings, history: remember ? defaults : nil),
-        bundle: Bundle(for: Self.self))
+      let r = try Renderer(scene: scene, bundle: Bundle(for: Self.self))
       let v = MTKView(frame: bounds, device: r.device)
       v.autoresizingMask = [.width, .height]
       r.configure(v)
@@ -104,14 +119,13 @@ final class ThreeBodyView: ScreenSaverView {
       recordLifecycle("ignored-ended-session")
       return
     }
-    guard !active else { return }
-    if !isPreview && !resumingPreview {
+    if !active && !isPreview && !resumingPreview {
       // Tahoe can label the Settings preview as non-preview. Only bind an
       // Engine that exists when this view starts, never a later fullscreen run.
       engine = runningEngine
     }
     setup(resumingPreview: resumingPreview)
-    guard renderer != nil else { return }
+    guard !active, renderer != nil else { return }
     startedIndependently = engine == nil
     active = true
     capturedDiagnostics = false

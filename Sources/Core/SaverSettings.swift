@@ -111,6 +111,14 @@ struct SaverSettings {
       revision: applied?.revision, settings: local?.settings.forStorage ?? Settings.load(defaults))
   }
 
+  // A repeated start may reuse a running view. Keep its scene if the file is
+  // missing or unreadable instead of reverting to the pre-upgrade defaults.
+  func update(after revision: UUID?, in defaults: UserDefaults) -> Configuration? {
+    let latest = load(defaults)
+    guard latest.revision != nil, latest.revision != revision else { return nil }
+    return latest
+  }
+
   func saveOptions(_ settings: Settings, basedOn revision: UUID?, in defaults: UserDefaults) -> Bool {
     guard snapshot()?.revision == revision,
       let data = try? JSONEncoder().encode(

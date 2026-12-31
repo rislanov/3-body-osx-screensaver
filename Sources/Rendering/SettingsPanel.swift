@@ -208,7 +208,7 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
         saved.informativeText =
           "ThreeBody reads these settings on startup.\n\n"
           + "To check, select ThreeBody in macOS and click the preview at the top, even if it’s black. "
-          + "If the old animation plays, exit full screen and click the preview again."
+          + "If the old animation plays, exit full screen, quit System Settings (⌘Q), then click Choose Screen Saver in macOS in ThreeBodyPreview."
       case .missing:
         saved.messageText = "Settings saved. Install the screen saver to use them."
         saved.informativeText =
