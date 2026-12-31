@@ -41,7 +41,9 @@ Auto requests 30 FPS on battery/Low Power Mode or above 8.4 million pixels, othe
 
 ## Applying settings to the screen saver
 
-**Apply to Screen Saver** atomically writes a snapshot with a new UUID to `~/Library/Application Support/studio.threebody.saver/applied-v1.json`. The saver reads it when creating the renderer or reopening Options. It resolves the account home because the system host runs in a container. If the file is missing, unreadable or invalid, the saver uses its own `ScreenSaverDefaults`. Options saves the settings with the UUID it saw, so a new Apply takes precedence over older edits. Random orbit history stays separate.
+**Apply to Screen Saver** atomically writes a snapshot with a new UUID to `~/Library/Application Support/studio.threebody.saver/applied-v1.json`. The saver resolves the account home because the system host runs in a container. It checks the snapshot on start, when reopening Options and every 120 frames. A retained view compares the stored settings and UUID, so native edits can refresh it even when the UUID stays the same.
+
+If the file is missing, unreadable or invalid, playback can use the last readable Apply cached in `ScreenSaverDefaults`. Native edits associated with that UUID still win. Without a cached Apply the saver uses native settings, including the UUID of a previous edit if available. Options checks the live revision before and after saving. Only users with no known Apply revision and a confirmed absent file can save without a snapshot. Random orbit history stays separate.
 
 Preview checks the snapshot after writing. The close prompt compares the draft to the values when the panel opened and to the last published snapshot, ignoring random seeds. Test Close, Escape, ⌘W and ⌘Q. Cancel must keep editing, Keep in Preview must leave the snapshot untouched and Apply must offer **Check in macOS**.
 
