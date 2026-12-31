@@ -1,5 +1,7 @@
 # Installed black-preview regression check
 
+[English](black-preview-0.1.3.md) · [Русский](black-preview-0.1.3_RU.md) · [Srpski](black-preview-0.1.3_SR.md)
+
 November 10, 2026. Local development version 0.1.3 / build 14, MacBook Air M4, macOS 26.7.2. This is not a published release or a CI result.
 
 ## Reproduced causes

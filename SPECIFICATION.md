@@ -1,5 +1,7 @@
 # ThreeBody: cinematic macOS screensaver specification
 
+[English](SPECIFICATION.md) · [Русский](SPECIFICATION_RU.md) · [Srpski](SPECIFICATION_SR.md)
+
 This is the English edition of the original product brief. Requirements describe the intended product, not completed verification. See [the acceptance report](docs/ACCEPTANCE.md) for actual results and outstanding checks.
 
 ## 1. Objective and priorities
