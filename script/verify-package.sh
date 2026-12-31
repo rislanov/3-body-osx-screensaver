@@ -52,7 +52,8 @@ assert distribution.find('options').get('hostArchitectures') == 'arm64'
 assert distribution.find('allowed-os-versions/os-version').get('min') == '14.0'
 conclusion = distribution.find('conclusion')
 assert conclusion.get('file') == 'Conclusion.html' and conclusion.get('mime-type') == 'text/html'
-assert distribution.find("pkg-ref[@id='studio.threebody.installer']/must-close/app").get('id') == 'studio.threebody.preview'
+close = distribution.findall("pkg-ref[@id='studio.threebody.installer']/must-close/app")
+assert sorted(app.get('id') for app in close) == ['com.apple.systempreferences', 'studio.threebody.preview']
 for language in ('en', 'ru', 'sr'):
     relative = pathlib.Path(language + '.lproj', 'Conclusion.html')
     page = (root / 'Resources' / relative).read_text(encoding='utf-8')
@@ -61,7 +62,16 @@ for language in ('en', 'ru', 'sr'):
                   'Other', 'Show All', 'Customize Animation', 'Apply to Screen Saver'):
         assert label in page
 info = ET.parse(root / 'payload.pkg/PackageInfo').getroot()
-assert info.find('scripts') is None
+scripts, = info.findall('scripts')
+phases = ['postinstall', 'preinstall']
+assert sorted(hook.tag for hook in scripts) == phases
+assert all(hook.get('file') == './' + hook.tag for hook in scripts)
+folder = root / 'payload.pkg/Scripts'
+assert not folder.is_symlink() and sorted(f.name for f in folder.iterdir()) == phases
+for script in folder.iterdir():
+    assert not script.is_symlink() and script.is_file() and os.access(script, os.X_OK)
+    assert script.read_bytes() == pathlib.Path('script/installer/preinstall').read_bytes()
+    subprocess.run(['/bin/sh', '-n', str(script)], check=True)
 assert info.get('version') == os.environ['VERSION']
 assert info.get('install-location') == '/'
 payload = root / 'payload.pkg/Payload'

@@ -71,7 +71,8 @@ final class SaverSettingsTests: XCTestCase {
       native.save(defaults)
       XCTAssertEqual(store.load(defaults).settings, native)
       XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
-      XCTAssertTrue(store.saveOptions(native, basedOn: nil, in: defaults))
+      let before = store.load(defaults)
+      XCTAssertTrue(store.saveOptions(native, basedOn: before, in: defaults))
 
       var draft = Settings.appDefaults
       draft.scenes = .newYear
@@ -79,14 +80,98 @@ final class SaverSettingsTests: XCTestCase {
       let first = store.load(defaults)
       XCTAssertNotNil(first.revision)
       XCTAssertEqual(first.settings, draft)
-      XCTAssertFalse(store.saveOptions(native, basedOn: nil, in: defaults))
-      XCTAssertTrue(store.saveOptions(native, basedOn: first.revision, in: defaults))
+      XCTAssertFalse(store.saveOptions(native, basedOn: before, in: defaults))
+      XCTAssertTrue(store.saveOptions(native, basedOn: first, in: defaults))
       XCTAssertEqual(store.load(defaults).settings, native)
 
       try store.publish(draft)
       XCTAssertNotEqual(store.load(defaults).revision, first.revision)
-      XCTAssertFalse(store.saveOptions(native, basedOn: first.revision, in: defaults))
+      XCTAssertFalse(store.saveOptions(native, basedOn: first, in: defaults))
       XCTAssertEqual(store.load(defaults).settings, draft)
+    }
+  }
+
+  func testRetainedViewPicksUpApplyOverLegacyNewYearOnlyOnce() throws {
+    try withStore { store, url, defaults in
+      var legacy = Settings.appDefaults
+      legacy.scenes = .newYear
+      legacy.save(defaults)
+      let initial = store.load(defaults)
+      XCTAssertEqual(initial.settings.speed, 2)
+      XCTAssertEqual(initial.settings.scenes, .newYear)
+      XCTAssertNil(store.update(after: initial, in: defaults))
+
+      var next = Settings.appDefaults
+      next.scenes = .eight
+      next.speed = 1
+      try store.publish(next)
+      let change = try XCTUnwrap(store.update(after: initial, in: defaults))
+      XCTAssertEqual(change.settings, next)
+      XCTAssertNil(store.update(after: change, in: defaults))
+      XCTAssertTrue(store.saveOptions(legacy, basedOn: change, in: defaults))
+      let native = try XCTUnwrap(store.update(after: change, in: defaults))
+      XCTAssertEqual(native.settings, legacy)
+      XCTAssertEqual(native.revision, change.revision)
+      XCTAssertFalse(store.saveOptions(next, basedOn: change, in: defaults))
+      XCTAssertNil(store.update(after: native, in: defaults))
+      try store.publish(next)
+      let reapplied = try XCTUnwrap(store.update(after: native, in: defaults))
+      XCTAssertEqual(reapplied.settings, next)
+      try Data("{}".utf8).write(to: url)
+      XCTAssertNil(store.update(after: reapplied, in: defaults))
+      XCTAssertEqual(store.load(defaults), reapplied)
+      try FileManager.default.removeItem(at: url)
+      XCTAssertEqual(store.load(defaults), reapplied)
+      try store.publish(legacy)
+      XCTAssertEqual(store.update(after: reapplied, in: defaults)?.settings, legacy)
+    }
+  }
+
+  func testNativeEditsBeforeFirstApplyRefreshOtherViews() throws {
+    try withStore { store, _, defaults in
+      let initial = store.load(defaults)
+      var tree = initial.settings
+      tree.scenes = .newYear
+      XCTAssertTrue(store.saveOptions(tree, basedOn: initial, in: defaults))
+      let other = try XCTUnwrap(store.update(after: initial, in: defaults))
+      XCTAssertNil(other.revision)
+      XCTAssertEqual(other.settings, tree)
+      XCTAssertFalse(store.saveOptions(initial.settings, basedOn: initial, in: defaults))
+      XCTAssertEqual(store.load(defaults), other)
+    }
+  }
+
+  func testUnreadableApplyIsOnlyAFallbackForRendering() throws {
+    try withStore { store, url, defaults in
+      try store.publish(.appDefaults)
+      let previous = store.load(defaults)
+      var newer = Settings.appDefaults
+      newer.scenes = .eight
+      try store.publish(newer)
+      let latest = try Data(contentsOf: url)
+      try Data("{}".utf8).write(to: url, options: .atomic)
+      XCTAssertEqual(store.load(defaults), previous)
+      XCTAssertFalse(store.saveOptions(Settings(), basedOn: previous, in: defaults))
+      XCTAssertEqual(store.load(defaults), previous)
+      try FileManager.default.removeItem(at: url)
+      XCTAssertFalse(store.saveOptions(Settings(), basedOn: previous, in: defaults))
+      try latest.write(to: url, options: .atomic)
+      XCTAssertFalse(store.saveOptions(Settings(), basedOn: previous, in: defaults))
+      XCTAssertEqual(store.load(defaults).settings, newer)
+    }
+  }
+
+  func testUpgradeKeepsNativeRevisionWhenApplyFileIsMissing() throws {
+    try withStore { store, _, defaults in
+      // 0.5.1 persisted the native edit but had no lastReadableApply cache.
+      let native = SaverSettings.Configuration(revision: UUID(), settings: Settings())
+      defaults.set(try JSONEncoder().encode(native), forKey: "saverOptions")
+      let restored = store.load(defaults)
+      XCTAssertEqual(restored, native)
+      XCTAssertFalse(store.saveOptions(.appDefaults, basedOn: restored, in: defaults))
+      XCTAssertEqual(store.load(defaults), native)
+      try store.publish(.appDefaults)
+      XCTAssertEqual(store.load(defaults).settings, .appDefaults)
     }
   }
 
@@ -112,7 +197,7 @@ final class SaverSettingsTests: XCTestCase {
     try withStore { store, url, defaults in
       let native = Settings()
       try store.publish(.appDefaults)
-      XCTAssertTrue(store.saveOptions(native, basedOn: store.load(defaults).revision, in: defaults))
+      XCTAssertTrue(store.saveOptions(native, basedOn: store.load(defaults), in: defaults))
       for data in [Data("{}".utf8), Data("bad".utf8), Data(repeating: 32, count: 70_000)] {
         try data.write(to: url)
         XCTAssertEqual(store.load(defaults).settings, native)

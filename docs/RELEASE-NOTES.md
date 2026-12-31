@@ -1,12 +1,12 @@
-# ThreeBody 0.5.1 · Screen saver settings in ThreeBodyPreview
+# ThreeBody 0.5.2 · Screen saver updates
 
 [English](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES.md) · [Русский](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES_RU.md) · [Српски](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES_SR.md)
 
-The installer now offers to open **ThreeBodyPreview**. Use **Choose Screen Saver in macOS** to select ThreeBody and **Customize Animation** to change its appearance.
+The PKG checks for an older copy of ThreeBody still running before and after an upgrade. It can close an idle copy without restarting your Mac. A running screen saver now picks up changes from ThreeBodyPreview and Options. If the settings file is temporarily unavailable, ThreeBody keeps the last settings it read.
 
 [Try New Year in your browser](https://rislanov.github.io/3-body-osx-screensaver/#new-year) or install ThreeBody to see the tree on your Mac.
 
-![Three gold stars moving along the branches of a glowing evergreen](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.5.1/docs/media/new-year.gif)
+![Three gold stars moving along the branches of a glowing evergreen](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.5.2/docs/media/new-year.gif)
 
 *The first 12 seconds at the default 2× speed, captured from the Metal renderer.*
 
@@ -22,20 +22,20 @@ The installer leaves your current screen saver selected. If you already use Thre
 
 **Optional check.** Click **Check in macOS**, make sure ThreeBody is selected and click the picture at the top to play it full screen, even if the picture is black.
 
-**Still seeing the old scene?** Exit full screen and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it. If the problem persists after an upgrade, save your work, log out of macOS and log back in.
+**Still seeing the old scene?** Exit full screen and quit System Settings (⌘Q). In ThreeBodyPreview, click **Apply to Screen Saver**, then **Check in macOS**. If the old scene persists, [check for an older copy of ThreeBody](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASING.md#moving-from-a-per-user-installation).
 
-**Apply to Screen Saver** saves your animation for the next time ThreeBody starts. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
+**Apply to Screen Saver** saves your animation. If ThreeBody 0.5.2 is already running, allow a few seconds for the change to appear. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
 
 To use a draft later, reopen **Customize Animation** and click **Apply to Screen Saver**.
 
 ## Installation
 
-Build 28 targets Apple Silicon and macOS 14 or later. Stop the screen saver before updating. The PKG requires administrator approval and installs the app in Applications and the saver in `/Library/Screen Savers`.
+Build 29 targets Apple Silicon and macOS 14 or later. Before upgrading, stop the screen saver and quit System Settings (⌘Q). The PKG requires administrator approval and installs the app in Applications and the saver in `/Library/Screen Savers`.
 
-[Upgrading from a per-user installation](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/docs/RELEASING.md#moving-from-a-per-user-installation)
+[Upgrading from a per-user installation](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.2/docs/RELEASING.md#moving-from-a-per-user-installation)
 
 To uninstall, select a different saver and remove only the installed ThreeBody.saver and ThreeBodyPreview.app bundles.
 
-For the signed downloads, use the [GitHub release assets](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.5.1). Local builds and development artifacts use ad hoc signatures.
+For the signed downloads, use the [GitHub release assets](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.5.2). Local builds and development artifacts use ad hoc signatures.
 
-The precomputed paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). We integrated, rotated and resampled the data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Scientific Background & Credits](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/README.md#scientific-background--credits) for the paper and sources.
+The precomputed paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). We integrated, rotated and resampled the data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Scientific Background & Credits](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.2/README.md#scientific-background--credits) for the paper and sources.

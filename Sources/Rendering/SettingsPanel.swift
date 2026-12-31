@@ -137,7 +137,7 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
     } else if draft.published != nil {
       status.stringValue = "These are the settings you last applied from ThreeBodyPreview."
     } else {
-      status.stringValue = "Apply to use this animation next time ThreeBody starts."
+      status.stringValue = "Click Apply to Screen Saver to save this animation."
     }
   }
   private func sync() {
@@ -206,9 +206,10 @@ final class SettingsPanel: NSObject, NSWindowDelegate {
       case .ready:
         saved.messageText = "Screen saver settings saved"
         saved.informativeText =
-          "ThreeBody reads these settings on startup.\n\n"
+          "ThreeBody 0.5.2 can update while running. Earlier versions need a new start.\n\n"
           + "To check, select ThreeBody in macOS and click the preview at the top, even if it’s black. "
-          + "If the old animation plays, exit full screen and click the preview again."
+          + "If the old animation plays, exit full screen, quit System Settings (⌘Q) and reopen it. "
+          + "If it persists, install the latest ThreeBody package with System Settings closed."
       case .missing:
         saved.messageText = "Settings saved. Install the screen saver to use them."
         saved.informativeText =
