@@ -1,5 +1,11 @@
 # ThreeBody
 
+[![CI on main](https://img.shields.io/github/actions/workflow/status/rislanov/3-body-osx-screensaver/ci.yml?branch=main&label=CI&logo=github)](https://github.com/rislanov/3-body-osx-screensaver/actions/workflows/ci.yml?query=branch%3Amain)
+[![Latest release](https://img.shields.io/github/v/release/rislanov/3-body-osx-screensaver?color=ea7c32)](https://github.com/rislanov/3-body-osx-screensaver/releases/latest)
+[![Swift 5.9+](https://img.shields.io/badge/Swift-5.9%2B-f05138?logo=swift&logoColor=f97348)](Package.swift)
+[![macOS 14+ on Apple Silicon](https://img.shields.io/badge/macOS-14%2B%20%C2%B7%20Apple%20Silicon-6264ce?logo=apple)](#install)
+[![Apache 2.0 license](https://img.shields.io/badge/license-Apache%202.0-147cb3)](LICENSE)
+
 **[Play the interactive demo →](https://rislanov.github.io/3-body-osx-screensaver/)** · Eight choreographies and a glowing New Year tree in your browser, no installation required.
 
 Three stars follow a single path. Together they draw the wings of a dragonfly, the petals of a chrysanthemum and 148 other shapes.
@@ -42,14 +48,14 @@ Metal captured all three stars while the fullscreen saver showed a black screen.
 
 On macOS 27.2.1, the preview resumed after fullscreen in [installed checks on builds 23 and 24](docs/validation/0.3.1.md#recovery-on-build-23). If the preview goes black on builds 20 or 21, quit and reopen System Settings.
 
-Download the `.pkg` or ZIP from [ThreeBody 0.4.1 on GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.1). The installer requires administrator authorization and installs the following bundles.
+Download the `.pkg` or ZIP from the [latest GitHub release](https://github.com/rislanov/3-body-osx-screensaver/releases/latest). The installer requires administrator authorization and installs the following bundles.
 
 - `/Applications/ThreeBodyPreview.app`
 - `/Library/Screen Savers/ThreeBody.saver`
 
 Select ThreeBody in System Settings → Screen Saver after installation. The installer does not select the saver, change lock settings, or terminate the system host. Stop the saver before updating. macOS may keep an old module loaded until logout/login. If you previously installed a per-user copy, do not move or remove it while macOS still has it loaded. See the [migration instructions](docs/RELEASING.md#moving-from-a-per-user-installation) before switching to the system-wide package.
 
-The official 0.4.1 downloads use **Developer ID signing and Apple notarization**. The installer, preview app and screen saver each carry a notarization ticket. Local builds and development artifacts use ad hoc signatures and an unsigned installer. See [Releasing](docs/RELEASING.md) for verification instructions.
+Starting with 0.4.1, official downloads use **Developer ID signing and Apple notarization**. The installer, preview app and screen saver each carry a notarization ticket. Earlier releases, local builds and development artifacts use ad hoc signatures and an unsigned installer. See [Releasing](docs/RELEASING.md) for verification instructions.
 
 The ZIP contains the same bundles plus documentation for manual installation. Open `ThreeBody.saver` to use the system installation dialog, or run the preview app directly.
 
