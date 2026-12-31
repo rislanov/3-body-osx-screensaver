@@ -4,7 +4,7 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
-## [0.5.2] - Unreleased
+## [0.5.2] - 2026-12-31
 
 - The PKG checks for an older copy of ThreeBody still running before and after an upgrade. It can close an idle copy without restarting your Mac.
 - A running screen saver now picks up changes from ThreeBodyPreview and Options. If the settings file is temporarily unavailable, ThreeBody keeps the last settings it read.
