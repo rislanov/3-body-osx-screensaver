@@ -1,6 +1,6 @@
 # Версии и выпуски
 
-[English](RELEASING.md) · [Русский](RELEASING_RU.md) · [Srpski](RELEASING_SR.md)
+[English](RELEASING.md) · [Русский](RELEASING_RU.md) · [Српски](RELEASING_SR.md)
 
 ## Правила нумерации
 

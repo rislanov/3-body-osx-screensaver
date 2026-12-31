@@ -1,6 +1,6 @@
 # Orbit gallery · Gravity Fabric
 
-[English](gallery-fabric.md) · [Русский](gallery-fabric_RU.md) · [Srpski](gallery-fabric_SR.md)
+[English](gallery-fabric.md) · [Русский](gallery-fabric_RU.md) · [Српски](gallery-fabric_SR.md)
 
 [← ThreeBody](../README.md) · [Cinematic](gallery.md) · **Gravity Fabric**
 

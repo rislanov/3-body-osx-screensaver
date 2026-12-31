@@ -1,6 +1,6 @@
 # История изменений
 
-[English](CHANGELOG.md) · [Русский](CHANGELOG_RU.md) · [Srpski](CHANGELOG_SR.md)
+[English](CHANGELOG.md) · [Русский](CHANGELOG_RU.md) · [Српски](CHANGELOG_SR.md)
 
 Публичная нумерация MAJOR.MINOR.PATCH началась с 0.1.0. В старых отчётах сохранены внутренние номера сборок 1.0.x.
 

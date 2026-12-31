@@ -1,6 +1,6 @@
 # ThreeBody
 
-[English](README.md) · [Русский](README_RU.md) · [Srpski](README_SR.md) · [Как участвовать](CONTRIBUTING_RU.md)
+[English](README.md) · [Русский](README_RU.md) · [Српски](README_SR.md) · [Как участвовать](CONTRIBUTING_RU.md)
 
 [![CI для main](https://img.shields.io/github/actions/workflow/status/rislanov/3-body-osx-screensaver/ci.yml?branch=main&label=CI&logo=github)](https://github.com/rislanov/3-body-osx-screensaver/actions/workflows/ci.yml?query=branch%3Amain)
 [![Последний выпуск](https://img.shields.io/github/v/release/rislanov/3-body-osx-screensaver?color=ea7c32)](https://github.com/rislanov/3-body-osx-screensaver/releases/latest)

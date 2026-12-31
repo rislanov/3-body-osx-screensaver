@@ -1,17 +1,17 @@
-# Plan automatizacije izdanja
+# План аутоматизације издања
 
-[English](2026-11-10-release-pipeline.md) · [Русский](2026-11-10-release-pipeline_RU.md) · [Srpski](2026-11-10-release-pipeline_SR.md)
+[English](2026-11-10-release-pipeline.md) · [Русский](2026-11-10-release-pipeline_RU.md) · [Српски](2026-11-10-release-pipeline_SR.md)
 
-**Cilj** je izrada verzionisanih PKG i ZIP paketa i objavljivanje izdanja na GitHubu po oznaci od 0.1.0.
+**Циљ** је израда верзионисаних PKG и ZIP пакета и објављивање издања на платформи GitHub по ознаци од 0.1.0.
 
-**Arhitektura** zadržava postojeće skripte komandne ljuske. Centralizovati verziju i broj izgradnje. Pakovati module za sve korisnike Appleovim alatima. CI testira i proverava artefakte pre objave u zasebnom poslu.
+**Архитектура** задржава постојеће скрипте командне љуске. Централизовати верзију и број изградње. Паковати модуле за све кориснике алатима компаније Apple. CI тестира и проверава артефакте пре објаве у засебном послу.
 
-**Ograničenja** su Apple Silicon, macOS 14+ i provera bez instalacije. Sačuvati ranije rezultate. Ne izmišljati pristupne podatke za potpisivanje.
+**Ограничења** су Apple Silicon, macOS 14+ и провера без инсталације. Сачувати раније резултате. Не измишљати приступне податке за потписивање.
 
-- [x] Proveriti VERSION i BUILD_NUMBER i koristiti ih pri čistoj izgradnji paketa.
-- [x] Odrediti fiksne putanje instalacije, napraviti ZIP i kontrolne sume. Odbiti zastarele i dijagnostičke pakete.
-- [x] Dodati CI provere i objavljivanje samo po oznakama.
-- [x] Odvojiti kratko uputstvo, tehničku dokumentaciju, postupak objave i stare rezultate.
-- [x] Pokrenuti testove jezgra, izgraditi stvarni paket, proveriti sadržaj i tok rada, obaviti statičke provere.
+- [x] Проверити VERSION и BUILD_NUMBER и користити их при чистој изградњи пакета.
+- [x] Одредити фиксне путање инсталације, направити ZIP и контролне суме. Одбити застареле и дијагностичке пакете.
+- [x] Додати CI провере и објављивање само по ознакама.
+- [x] Одвојити кратко упутство, техничку документацију, поступак објаве и старе резултате.
+- [x] Покренути тестове језгра, изградити стварни пакет, проверити садржај и ток рада, обавити статичке провере.
 
-Pri pregledu proveriti neslaganja oznaka, zastarele metapodatke, dijagnostičke oznake, fiksna odredišta ažuriranja i očuvanje starih oznaka verzija.
+При прегледу проверити неслагања ознака, застареле метаподатке, дијагностичке ознаке, фиксна одредишта ажурирања и очување старих ознака верзија.

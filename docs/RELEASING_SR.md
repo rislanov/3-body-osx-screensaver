@@ -1,84 +1,84 @@
-# Verzije i izdanja
+# Верзије и издања
 
-[English](RELEASING.md) · [Русский](RELEASING_RU.md) · [Srpski](RELEASING_SR.md)
+[English](RELEASING.md) · [Русский](RELEASING_RU.md) · [Српски](RELEASING_SR.md)
 
-## Pravila za verzije
+## Правила за верзије
 
-Datoteka `VERSION` je jedini izvor javne verzije, počev od `0.1.0`. Koristite tačno oblik `MAJOR.MINOR.PATCH`, bez prefiksa, vodećih nula i sufiksa za probna izdanja. Iz nje se izvode `CFBundleShortVersionString` oba paketa, metapodaci za PKG, imena arhiva i Git oznake. Oznaka oblika `v0.1.0` mora odgovarati verziji u datoteci. Neslaganje prekida postupak pre izgradnje.
+Датотека `VERSION` је једини извор јавне верзије, почев од `0.1.0`. Користите тачно облик `MAJOR.MINOR.PATCH`, без префикса, водећих нула и суфикса за пробна издања. Из ње се изводе `CFBundleShortVersionString` оба пакета, метаподаци за PKG, имена архива и Git ознаке. Ознака облика `v0.1.0` мора одговарати верзији у датотеци. Неслагање прекида поступак пре изградње.
 
-Datoteka `BUILD_NUMBER` određuje `CFBundleVersion`. Povećajte broj pri svakoj distribuciji, čak i kad numeraciju javne verzije vratite na početak. Prvi broj je 11 jer je već postojala interna izgradnja 10. Broj se čuva u Gitu nezavisno od broja pokretanja CI-ja, pa lokalne i CI verzije imaju iste metapodatke. Dozvoljene vrednosti su 1–9999.
+Датотека `BUILD_NUMBER` одређује `CFBundleVersion`. Повећајте број при свакој дистрибуцији, чак и кад нумерацију јавне верзије вратите на почетак. Први број је 11 јер је већ постојала интерна изградња 10. Број се чува у систему Git независно од броја покретања CI-ја, па локалне и CI верзије имају исте метаподатке. Дозвољене вредности су 1–9999.
 
-Za ispravke povećajte PATCH, za nove funkcije i nekompatibilne izmene tokom razvoja 0.x povećajte MINOR, a za stabilnu verziju 1.0 i kasnije nekompatibilne izmene povećajte MAJOR. Nikada ne pomerajte objavljenu oznaku. Objavite novu verziju. Oznake 1.0.x u starim izveštajima odnose se na interne verzije.
+За исправке повећајте PATCH, за нове функције и некомпатибилне измене током развоја 0.x повећајте MINOR, а за стабилну верзију 1.0 и касније некомпатибилне измене повећајте MAJOR. Никада не померајте објављену ознаку. Објавите нову верзију. Ознаке 1.0.x у старим извештајима односе се на интерне верзије.
 
-## CI i CD
+## CI и CD
 
-Proces `.github/workflows/ci.yml` pokreće se za PR, pri slanju izmena na `main`, slanju oznaka `v*` i ručno. Posao na sistemu `macos-15` sa Apple Silicon čipom izvodi sledeće korake.
+Процес `.github/workflows/ci.yml` покреће се за PR, при слању измена на `main`, слању ознака `v*` и ручно. Посао на систему `macos-15` са Apple Silicon чипом изводи следеће кораке.
 
-1. Proverava metapodatke i izvornu arhitekturu, beleži verzije Xcode-a i Swifta.
-2. Pokreće testove jezgra u konfiguraciji release.
-3. Gradi aplikaciju i čuvar ekrana, pravi PKG i ZIP.
-4. Raspakuje PKG bez instalacije. Proverava verzije, odredišne putanje, arhitekturu, potpise, zahteve za OS i kontrolne sume.
-5. Otprema datoteke za preuzimanje i dnevnike kao artefakte izvršavanja.
+1. Проверава метаподатке и изворну архитектуру, бележи верзије алата Xcode и језика Swift.
+2. Покреће тестове језгра у конфигурацији release.
+3. Гради апликацију и чувар екрана, прави PKG и ZIP.
+4. Распакује PKG без инсталације. Проверава верзије, одредишне путање, архитектуру, потписе, захтеве за OS и контролне суме.
+5. Отпрема датотеке за преузимање и дневнике као артефакте извршавања.
 
-Za PR, grane i ručna pokretanja postupak se završava razvojnim artefaktima. Potpisivanje pokreće samo slanje odgovarajuće oznake verzije. Zaseban posao na macOS-u čeka odobrenje za okruženje `release`, proverava da li je označeni komit na grani `main` i potpisuje proverene datoteke. Samo završni posao na Ubuntuu ima pravo `contents: write`. On proverava kontrolne sume datoteka posle notarizacije i objavljuje izdanje preko nacrta pomoću `GITHUB_TOKEN`. Ako otpremanje ne uspe, nacrt ostaje za novi pokušaj. Ponovljeni pokušaj ne može prepisati objavljeno izdanje.
+За PR, гране и ручна покретања поступак се завршава развојним артефактима. Потписивање покреће само слање одговарајуће ознаке верзије. Засебан посао на macOS-у чека одобрење за окружење `release`, проверава да ли је означени комит на грани `main` и потписује проверене датотеке. Само завршни посао на систему Ubuntu има право `contents: write`. Он проверава контролне суме датотека после нотаризације и објављује издање преко нацрта помоћу `GITHUB_TOKEN`. Ако отпремање не успе, нацрт остаје за нови покушај. Поновљени покушај не може преписати објављено издање.
 
-Verzija GitHub okruženja je izabrana izričito umesto `macos-latest`. Podrazumevana verzija Xcode-a ipak može da se promeni. Arhitektura je navedena u [dokumentaciji GitHuba](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+Верзија GitHub окружења је изабрана изричито уместо `macos-latest`. Подразумевана верзија Xcode-а ипак може да се промени. Архитектура је наведена у [документацији платформе GitHub](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
 
-CI ne proverava izgled ni rad instaliranog modula u sistemskom procesu. Za proveru životnog ciklusa i snimaka pokrenite `./script/verify.sh` u lokalnoj grafičkoj sesiji, a zatim zasebno obavite [ručne provere](ACCEPTANCE_SR.md).
+CI не проверава изглед ни рад инсталираног модула у системском процесу. За проверу животног циклуса и снимака покрените `./script/verify.sh` у локалној графичкој сесији, а затим засебно обавите [ручне провере](ACCEPTANCE_SR.md).
 
-## Objavljivanje verzije
+## Објављивање верзије
 
-1. Ažurirajte `VERSION` i povećajte `BUILD_NUMBER`. Ažurirajte `CHANGELOG.md`, `docs/RELEASE-NOTES.md` i primere sa aktuelnom verzijom u README dokumentu na sva tri jezika.
-2. Pokrenite `swift test -c release`, `./script/package.sh` i `./script/verify-package.sh`.
-3. Napravite komit, spojite izmene sa granom `main` putem PR-a i proverite uspeh CI-ja.
-4. Napravite i pošaljite odgovarajuću oznaku sa opisom.
+1. Ажурирајте `VERSION` и повећајте `BUILD_NUMBER`. Ажурирајте `CHANGELOG.md`, `docs/RELEASE-NOTES.md` и примере са актуелном верзијом у README документу на сва три језика.
+2. Покрените `swift test -c release`, `./script/package.sh` и `./script/verify-package.sh`.
+3. Направите комит, спојите измене са граном `main` путем PR-а и проверите успех CI-ја.
+4. Направите и пошаљите одговарајућу ознаку са описом.
 
 ```sh
 git tag -a v0.1.0 -m "ThreeBody 0.1.0"
 git push origin v0.1.0
 ```
 
-Unesite novu verziju umesto primera. Pre slanja proverite komit i verziju. Samo vlasnik može da pravi oznake `v*`. Izmene i brisanje su zabranjeni.
+Унесите нову верзију уместо примера. Пре слања проверите комит и верзију. Само власник може да прави ознаке `v*`. Измене и брисање су забрањени.
 
-5. U **Actions → CI and Release** otvorite izvršavanje za oznaku. Proverite SHA komita, tok rada, skripte za potpisivanje i rezultate izgradnje. Izborom **Review deployments → release → Approve and deploy** odobravate potpisivanje i automatsko objavljivanje za to izvršavanje. Odbijte neočekivane zahteve. Odbijanje ili greška pri potpisivanju, notarizaciji ili proveri zaustavlja objavljivanje.
+5. У **Actions → CI and Release** отворите извршавање за ознаку. Проверите SHA комита, ток рада, скрипте за потписивање и резултате изградње. Избором **Review deployments → release → Approve and deploy** одобравате потписивање и аутоматско објављивање за то извршавање. Одбијте неочекиване захтеве. Одбијање или грешка при потписивању, нотаризацији или провери зауставља објављивање.
 
-## Datoteke i instalacija
+## Датотеке и инсталација
 
-Skripta `./script/package.sh` pravi `dist/ThreeBody-VERSION-macos-arm64.pkg`, `.zip` i `.sha256`. Opcija `--no-build` ponovo koristi pakete tek posle provere verzija i potpisa. Dijagnostičke verzije se odbijaju. Git zanemaruje rezultate izgradnje.
+Скрипта `./script/package.sh` прави `dist/ThreeBody-VERSION-macos-arm64.pkg`, `.zip` и `.sha256`. Опција `--no-build` поново користи пакете тек после провере верзија и потписа. Дијагностичке верзије се одбијају. Git занемарује резултате изградње.
 
-PKG je namenjen za Apple Silicon i macOS 14+, instalira se za sve korisnike i ne sadrži instalacione skripte. Putanje su fiksne pa se ažuriraju upravo `/Applications/ThreeBodyPreview.app` i `/Library/Screen Savers/ThreeBody.saver`. Pakovanje i provera ništa ne instaliraju. ZIP sadrži oba paketa, licencu, podatke o autorima, verzije, istoriju izmena i beleške o izdanju kao samostalni README. Galerije ostaju na internetu.
+PKG је намењен за Apple Silicon и macOS 14+, инсталира се за све кориснике и не садржи инсталационе скрипте. Путање су фиксне па се ажурирају управо `/Applications/ThreeBodyPreview.app` и `/Library/Screen Savers/ThreeBody.saver`. Паковање и провера ништа не инсталирају. ZIP садржи оба пакета, лиценцу, податке о ауторима, верзије, историју измена и белешке о издању као самостални README. Галерије остају на интернету.
 
-Za deinstalaciju izaberite drugi čuvar ekrana i uklonite samo `/Library/Screen Savers/ThreeBody.saver` i `/Applications/ThreeBodyPreview.app`. Ako macOS još koristi stari modul, odjavite se i ponovo se prijavite.
+За деинсталацију изаберите други чувар екрана и уклоните само `/Library/Screen Savers/ThreeBody.saver` и `/Applications/ThreeBodyPreview.app`. Ако macOS још користи стари модул, одјавите се и поново се пријавите.
 
-Za proveru stavite PKG, ZIP i datoteku sa kontrolnim sumama u istu fasciklu. Unesite broj preuzete verzije.
+За проверу ставите PKG, ZIP и датотеку са контролним сумама у исту фасциклу. Унесите број преузете верзије.
 
 ```sh
 shasum -a 256 -c ThreeBody-0.4.1-macos-arm64.sha256
 ```
 
-Kontrolne sume otkrivaju oštećenja. Za proveru priložene potvrde pokrenite `xcrun stapler validate ThreeBody-0.4.1-macos-arm64.pkg` za paket ili istu komandu za svaki paket raspakovan iz ZIP arhive.
+Контролне суме откривају оштећења. За проверу приложене потврде покрените `xcrun stapler validate ThreeBody-0.4.1-macos-arm64.pkg` за пакет или исту команду за сваки пакет распакован из ZIP архиве.
 
-## Potpisivanje i notarizacija
+## Потписивање и нотаризација
 
-Ograničite GitHub okruženje `release` na oznake `v*`. Zahtevajte odobrenje vlasnika repozitorijuma i zabranite administratorima da zaobiđu zaštitu. Dozvolite vlasniku da odobri sopstvenu oznaku. To je ručna odluka jedne osobe, bez nezavisne provere druge osobe. Zaštitite nalog vlasnika i pažljivo pregledajte izmene tokova rada i skripti.
+Ограничите GitHub окружење `release` на ознаке `v*`. Захтевајте одобрење власника репозиторијума и забраните администраторима да заобиђу заштиту. Дозволите власнику да одобри сопствену ознаку. То је ручна одлука једне особе, без независне провере друге особе. Заштитите налог власника и пажљиво прегледајте измене токова рада и скрипти.
 
-Sledeće vrednosti čuvajte kao **tajne okruženja** `release`. Ne unosite ih u promenljive repozitorijuma, izvorne datoteke ili dnevnike.
+Следеће вредности чувајте као **тајне окружења** `release`. Не уносите их у променљиве репозиторијума, изворне датотеке или дневнике.
 
-- `APPLE_CERTIFICATE_P12` sadrži šifrovani izvoz PKCS#12 u formatu base64 sa sertifikatima Developer ID Application i Developer ID Installer, privatnim ključevima i posredničkim sertifikatom.
-- `APPLE_CERTIFICATE_PASSWORD` otključava taj izvoz.
-- `APPLE_TEAM_ID` označava tim kome pripadaju oba sertifikata.
-- `APPLE_ID` i `APPLE_APP_SPECIFIC_PASSWORD` služe za prijavu na Appleov servis za notarizaciju.
+- `APPLE_CERTIFICATE_P12` садржи шифровани извоз PKCS#12 у формату base64 са сертификатима Developer ID Application и Developer ID Installer, приватним кључевима и посредничким сертификатом.
+- `APPLE_CERTIFICATE_PASSWORD` откључава тај извоз.
+- `APPLE_TEAM_ID` означава тим коме припадају оба сертификата.
+- `APPLE_ID` и `APPLE_APP_SPECIFIC_PASSWORD` служе за пријаву на сервис компаније Apple за нотаризацију.
 
-Skripta uvozi ključeve i sertifikate u privremeni privezak za ključeve, uključuje hardened runtime, dodaje bezbedne vremenske žigove, potpisuje instalacioni paket i uklanja privezak. Zatim šalje PKG, čeka status Accepted, prilaže potvrde uz PKG i oba paketa i ponovo pravi ZIP i kontrolne sume. Sadržaj instalera je upakovan pre prilaganja potvrda pa proverite sam PKG i oba paketa iz ZIP arhive. Potvrde se proveravaju posle raspakivanja, a Gatekeeper ocenjuje instalacioni paket. Ako Apple odbije zahtev, koristite identifikator zahteva iz izvršenog posla, `xcrun notarytool log` i lokalne pristupne podatke.
+Скрипта увози кључеве и сертификате у привремени привезак за кључеве, укључује hardened runtime, додаје безбедне временске жигове, потписује инсталациони пакет и уклања привезак. Затим шаље PKG, чека статус Accepted, прилаже потврде уз PKG и оба пакета и поново прави ZIP и контролне суме. Садржај инсталера је упакован пре прилагања потврда па проверите сам PKG и оба пакета из ZIP архиве. Потврде се проверавају после распакивања, а Gatekeeper оцењује инсталациони пакет. Ако Apple одбије захтев, користите идентификатор захтева из извршеног посла, `xcrun notarytool log` и локалне приступне податке.
 
-Razvojne verzije i prvobitne datoteke 0.4.0 imaju ad hoc potpise paketa i nepotpisan instalacioni program. Novo potpisano izdanje proverite na čistom Macu i potvrdite da instalirani čuvar ekrana radi u sistemskom procesu. Ostavite Gatekeeper uključen.
+Развојне верзије и првобитне датотеке 0.4.0 имају ad hoc потписе пакета и непотписан инсталациони програм. Ново потписано издање проверите на чистом Mac рачунару и потврдите да инсталирани чувар екрана ради у системском процесу. Оставите Gatekeeper укључен.
 
-## Prelazak sa instalacije za jednog korisnika
+## Прелазак са инсталације за једног корисника
 
-Proces `legacyScreenSaver` može zadržati stari modul i njegov prvobitni URL i posle zatvaranja sistemskih podešavanja. Ako premestite `~/Library/Screen Savers/ThreeBody.saver` dok je modul učitan, on može izgubiti pristup resursima i prikazati crn ekran. Instalacija za sve korisnike ne uklanja staru biblioteku iz memorije.
+Процес `legacyScreenSaver` може задржати стари модул и његов првобитни URL и после затварања системских подешавања. Ако преместите `~/Library/Screen Savers/ThreeBody.saver` док је модул учитан, он може изгубити приступ ресурсима и приказати црн екран. Инсталација за све кориснике не уклања стару библиотеку из меморије.
 
-Tokom prelaska sačuvajte pristup preko stare putanje. Na razvojnom Macu, posle izrade rezervne kopije starog modula, simbolička veza sa `~/Library/Screen Savers/ThreeBody.saver` na `/Library/Screen Savers/ThreeBody.saver` vratila je pristup resursima aktivnom procesu. Dve putanje vode do jednog primerka. Pre izmene proverite da li tu već postoji paket ili druga simbolička veza.
+Током преласка сачувајте приступ преко старе путање. На развојном Mac рачунару, после израде резервне копије старог модула, симболичка веза са `~/Library/Screen Savers/ThreeBody.saver` на `/Library/Screen Savers/ThreeBody.saver` вратила је приступ ресурсима активном процесу. Две путање воде до једног примерка. Пре измене проверите да ли ту већ постоји пакет или друга симболичка веза.
 
-Posle instalacije za sve korisnike sačuvajte rad, odjavite se i ponovo se prijavite. Kada se stari proces završi, uklonite samo privremenu vezu i po potrebi izaberite sistemski ThreeBody. Instalacioni program ne sme prekidati sistemski proces ni menjati zaključavanje ili bezbednosna podešavanja. Ponovo otvorite sistemska podešavanja da osvežite keširanu sličicu.
+После инсталације за све кориснике сачувајте рад, одјавите се и поново се пријавите. Када се стари процес заврши, уклоните само привремену везу и по потреби изаберите системски ThreeBody. Инсталациони програм не сме прекидати системски процес ни мењати закључавање или безбедносна подешавања. Поново отворите системска подешавања да освежите кеширану сличицу.
 
-Posle prelaska proverite kretanje u sistemskim podešavanjima i u stvarnoj sesiji ScreenSaverEngine preko celog ekrana. Provera paketa, potpisa i samostalnog pregleda nije dovoljna.
+После преласка проверите кретање у системским подешавањима и у стварној сесији ScreenSaverEngine преко целог екрана. Провера пакета, потписа и самосталног прегледа није довољна.

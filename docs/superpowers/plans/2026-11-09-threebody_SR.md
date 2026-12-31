@@ -1,27 +1,27 @@
-# Plan realizacije projekta ThreeBody
+# План реализације пројекта ThreeBody
 
-[English](2026-11-09-threebody.md) · [Русский](2026-11-09-threebody_RU.md) · [Srpski](2026-11-09-threebody_SR.md)
+[English](2026-11-09-threebody.md) · [Русский](2026-11-09-threebody_RU.md) · [Српски](2026-11-09-threebody_SR.md)
 
-**Cilj** je izvorni filmski čuvar ekrana sa tri tela i prateća aplikacija prema SPECIFICATION_SR.md.
-**Arhitektura** obuhvata zajedničku dinamiku u čistom Swiftu i ograničeno stanje scene. Zajednički Metal renderer koristi HDR međurezultat, sjaj u pola rezolucije i SDR kompoziciju. Tanke AppKit i ScreenSaver komponente imaju izričit korak.
-**Tehnologije** su Swift, Metal, AppKit, ScreenSaver, macOS 14+, arm64. Bez spoljnih zavisnosti.
-**Specifikacija** — [SPECIFICATION_SR.md](../../../SPECIFICATION_SR.md)
+**Циљ** је изворни филмски чувар екрана са три тела и пратећа апликација према SPECIFICATION_SR.md.
+**Архитектура** обухвата заједничку динамику на чистом језику Swift и ограничено стање сцене. Заједнички Metal рендерер користи HDR међурезултат, сјај у пола резолуције и SDR композицију. Танке AppKit и ScreenSaver компоненте имају изричит корак.
+**Технологије** су Swift, Metal, AppKit, ScreenSaver, macOS 14+, arm64. Без спољних зависности.
+**Спецификација** — [SPECIFICATION_SR.md](../../../SPECIFICATION_SR.md)
 
-## Ograničenja i odluke
-- G=1, brzinski Verlet sa Double, fiksni korak nezavisan od kadrova. Ublažavanje samo za nereferentne scene.
-- Osam odabranih scena, deterministička rotacija prema semenu, epizode 120–180 s, pri 1× prolazi 0,18 jedinica simulacije po sekundi prikaza.
-- Zaseban renderer po prikazu. Bez automatske instalacije ili menjanja zaštite sistema.
-- Izgradnja instaliranim SDK-om i swiftc, testovi jezgra preko SwiftPM-a. Za lokalni razvoj samo ad hoc potpis.
-- Početni prikaz ima gravitacionu mrežu, mirnu kameru, tirkiznu, ružičastu i zlatnu zvezdu. Bez teksta u čuvaru ekrana.
+## Ограничења и одлуке
+- G=1, брзински Верле са Double, фиксни корак независан од кадрова. Ублажавање само за нереферентне сцене.
+- Осам одабраних сцена, детерминистичка ротација према семену, епизоде 120–180 s, при 1× пролази 0,18 јединица симулације по секунди приказа.
+- Засебан рендерер по приказу. Без аутоматске инсталације или мењања заштите система.
+- Изградња инсталираним SDK-ом и swiftc, тестови језгра преко SwiftPM-а. За локални развој само ad hoc потпис.
+- Почетни приказ има гравитациону мрежу, мирну камеру, тиркизну, ружичасту и златну звезду. Без текста у чувару екрана.
 
-## Zadaci
-- [x] Fizika u Core/Physics.swift i Presets.swift. Proveriti sile u paru, impuls, dva tela tokom 100 perioda, osmicu tokom 20 perioda i povratak, determinističko stanje.
-- [x] Scena u Core/Scene.swift i Settings.swift. Proveriti fiksni korak, ograničene tragove, prelaze, spavanje i pune intervale scena pri 0,5/1/2×.
-- [x] Renderer u Rendering/Renderer.swift i Shaders.metal. Osnovni testovi, stvarni snimci van ekrana i pregled mreže, bliskog prolaska, Cinematic režima i videa prelaza.
-- [x] Integracija u Preview/main.swift, Saver/ThreeBodyView.swift i Rendering/SettingsPanel.swift. Izvorne komande, uvoz i izvoz, test životnog ciklusa i izgradnja oba paketa.
-- [x] Isporuka uključuje ponovljive skripte izgradnje, pokretanja i testiranja, merenja, arhivu, README i izveštaj o prihvatanju. Odvojiti realizovano, provereno i preskočene hardverske i sistemske provere.
+## Задаци
+- [x] Физика у Core/Physics.swift и Presets.swift. Проверити силе у пару, импулс, два тела током 100 периода, осмицу током 20 периода и повратак, детерминистичко стање.
+- [x] Сцена у Core/Scene.swift и Settings.swift. Проверити фиксни корак, ограничене трагове, прелазе, спавање и пуне интервале сцена при 0,5/1/2×.
+- [x] Рендерер у Rendering/Renderer.swift и Shaders.metal. Основни тестови, стварни снимци ван екрана и преглед мреже, блиског проласка, Cinematic режима и видеа прелаза.
+- [x] Интеграција у Preview/main.swift, Saver/ThreeBodyView.swift и Rendering/SettingsPanel.swift. Изворне команде, увоз и извоз, тест животног циклуса и изградња оба пакета.
+- [x] Испорука укључује поновљиве скрипте изградње, покретања и тестирања, мерења, архиву, README и извештај о прихватању. Одвојити реализовано, проверено и прескочене хардверске и системске провере.
 
-## Šta proveriti pri pregledu
-Bezbedno ograničiti pogrešne uvezene vrednosti. Ne nadoknađivati vreme spavanja. Zakasneli pozivi ne pomeraju zaustavljen čuvar ekrana. Bez drawable objekta ili pri nultim dimenzijama preskočiti GPU rad. Putanje koje odlaze uz konačne koordinate treba da izblede pre gubitka kompozicije.
+## Шта проверити при прегледу
+Безбедно ограничити погрешне увезене вредности. Не надокнађивати време спавања. Закаснели позиви не померају заустављен чувар екрана. Без drawable објекта или при нултим димензијама прескочити GPU рад. Путање које одлазе уз коначне координате треба да избледе пре губитка композиције.
 
-Na razvojnom Macu provereni su instalacija, tri uzastopna pokretanja preko celog ekrana, nasumični počeci i pet minuta rada instaliranog modula. Nisu provereni 20 sistemskih ciklusa, 60 minuta rada, spavanje i buđenje ni dodatni hardver. Pogledajte [izveštaj](../../ACCEPTANCE_SR.md). Izgradnja ne instalira modul automatski.
+На развојном Mac рачунару проверени су инсталација, три узастопна покретања преко целог екрана, насумични почеци и пет минута рада инсталираног модула. Нису проверени 20 системских циклуса, 60 минута рада, спавање и буђење ни додатни хардвер. Погледајте [извештај](../../ACCEPTANCE_SR.md). Изградња не инсталира модул аутоматски.

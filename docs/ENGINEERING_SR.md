@@ -1,52 +1,52 @@
-# Zašto je ekran ostao crn
+# Зашто је екран остао црн
 
-[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Srpski](ENGINEERING_SR.md)
+[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Српски](ENGINEERING_SR.md)
 
-Na snimljenim kadrovima videle su se sve tri zvezde. U istom trenutku, na istom Macu, čuvar preko celog ekrana prikazivao je crnilo.
+На снимљеним кадровима виделе су се све три звезде. У истом тренутку, на истом Mac рачунару, чувар преко целог екрана приказивао је црнило.
 
-ThreeBody radi u dva okruženja. Aplikacija za pregled ima sopstveni prozor. Instalirani modul radi u procesu macOS-a koji može zadržati prikaz i posle povratka na radnu površinu. Snimak iz renderera pokazuje šta je Metal nacrtao. Tek drugo pokretanje u istom procesu otkriva šta je ostalo od prvog.
+ThreeBody ради у два окружења. Апликација за преглед има сопствени прозор. Инсталирани модул ради у процесу macOS-а који може задржати приказ и после повратка на радну површину. Снимак из рендерера показује шта је Metal нацртао. Тек друго покретање у истом процесу открива шта је остало од првог.
 
-## Put kadra do ekrana
+## Пут кадра до екрана
 
-Slika se prvo zamrzla. Direktan poziv renderera zaobilazio je `MTKView.draw()` i stalno vraćao isti drawable. Kada smo sistemski poziv animacije usmerili preko delegata za iscrtavanje prikaza, kretanje se vratilo. Regresioni test sada beleži identifikatore drawable objekata za pet kadrova i zahteva bar dve različite vrednosti.
+Слика се прво замрзла. Директан позив рендерера заобилазио је `MTKView.draw()` и стално враћао исти drawable. Када смо системски позив анимације усмерили преко делегата за исцртавање приказа, кретање се вратило. Регресиони тест сада бележи идентификаторе drawable објеката за пет кадрова и захтева бар две различите вредности.
 
-Kasnije je ekran pocrneo posle promene formata tekstura za sjaj i HDR. Vraćanje prethodnog formata nije pomoglo. Ugrađeni Flurry je radio, a dijagnostička verzija programa ThreeBody snimala je ispravne kadrove iz ciljnih tekstura. Preostalo je da pratimo kako kadrovi stižu na ekran.
+Касније је екран поцрнео после промене формата текстура за сјај и HDR. Враћање претходног формата није помогло. Уграђени Flurry је радио, а дијагностичка верзија програма ThreeBody снимала је исправне кадрове из циљних текстура. Преостало је да пратимо како кадрови стижу на екран.
 
-Čuvar ekrana uključuje `presentsWithTransaction`. U tom režimu [Metal renderer](../Sources/Rendering/Renderer.swift) predaje bafer komandi, čeka da ga Metal rasporedi za izvršavanje i poziva `drawable.present()` na niti kojoj pripada transakcija Core Animation. Prvo pokretanje preko celog ekrana je uspelo.
+Чувар екрана укључује `presentsWithTransaction`. У том режиму [Metal рендерер](../Sources/Rendering/Renderer.swift) предаје бафер команди, чека да га Metal распореди за извршавање и позива `drawable.present()` на нити којој припада трансакција Core Animation. Прво покретање преко целог екрана је успело.
 
-Pri drugom pokretanju ekran je opet bio crn.
+При другом покретању екран је опет био црн.
 
-## Šta se dešava posle izlaska
+## Шта се дешава после изласка
 
-Čuvar ekrana je nestao, ali je sistemski proces nastavio da crta. Potrošnja memorije je tada porasla sa oko 249 na 441 MB. Pomoglo je oslobađanje renderera i Metal prikaza pri zaustavljanju i odvajanju. Dnevnici naredna dva uspešna pokretanja otkrili su još jedan problem. Sistem je uz novi prikaz ponovo pokrenuo i stari.
+Чувар екрана је нестао, али је системски процес наставио да црта. Потрошња меморије је тада порасла са око 249 на 441 MB. Помогло је ослобађање рендерера и Metal приказа при заустављању и одвајању. Дневници наредна два успешна покретања открили су још један проблем. Систем је уз нови приказ поново покренуо и стари.
 
-[Prikaz čuvara ekrana](../Sources/Saver/ThreeBodyView.swift) pamti završenu sesiju. Zakasneli poziv iz te sesije ne može ponovo da napravi renderer. Pri gašenju prikaz prestaje da šalje kadrove, čeka da GPU završi posao i oslobađa resurse Metala.
+[Приказ чувара екрана](../Sources/Saver/ThreeBodyView.swift) памти завршену сесију. Закаснели позив из те сесије не може поново да направи рендерер. При гашењу приказ престаје да шаље кадрове, чека да GPU заврши посао и ослобађа ресурсе система Metal.
 
-Posle tri izlaska proces je zauzimao 81,8 MB, od čega 43,9 MB za bafere Core Animation. Čak je i jednobojna pozadina imala cenu. Prelaskom na `updateLayer()` i čišćenjem sadržaja sopstvenih slojeva uklonjena je potreba za rasterskom podlogom.
+После три изласка процес је заузимао 81,8 MB, од чега 43,9 MB за бафере Core Animation. Чак је и једнобојна позадина имала цену. Преласком на `updateLayer()` и чишћењем садржаја сопствених слојева уклоњена је потреба за растерском подлогом.
 
-| Interna verzija | Posle tri izlaska | Posle odloženog čišćenja |
+| Интерна верзија | После три изласка | После одложеног чишћења |
 | --- | ---: | ---: |
-| 1.0.8 | 81,8 MB | Nije mereno |
+| 1.0.8 | 81,8 MB | Није мерено |
 | 1.0.9 | 25,0 MB | 17,6 MB |
 
-Na hipu su ostala dva mala prikaza čuvara ekrana. Renderera ThreeBody, scene i Metal prikaza više nije bilo. Odatle potiče [test životnog ciklusa](../Sources/Preview/main.swift). On namerno zadržava zaustavljene prikaze tokom 20 ciklusa i proverava da li se resursi za iscrtavanje ipak oslobađaju.
+На хипу су остала два мала приказа чувара екрана. Рендерера ThreeBody, сцене и Metal приказа више није било. Одатле потиче [тест животног циклуса](../Sources/Preview/main.swift). Он намерно задржава заустављене приказе током 20 циклуса и проверава да ли се ресурси за исцртавање ипак ослобађају.
 
-## Pregled može trajati duže od sesije preko celog ekrana
+## Преглед може трајати дуже од сесије преко целог екрана
 
-Kasnije je po izlasku iz režima celog ekrana pocrneo mali pregled u sistemskim podešavanjima. Pregled je mogao da prijavi `isPreview == false` i veže se za kasnije pokrenut proces. Kada se taj proces završio, stao je i pregled.
+Касније је по изласку из режима целог екрана поцрнео мали преглед у системским подешавањима. Преглед је могао да пријави `isPreview == false` и веже се за касније покренут процес. Када се тај процес завршио, стао је и преглед.
 
-Identitet procesa sada beležimo samo pri pokretanju prikaza. Prikaz pokrenut bez tog procesa ostaje nezavisan. U instaliranoj verziji 0.1.3 pregled je nastavio da se kreće posle dve sesije preko celog ekrana. Poređenjem uzastopnih kadrova potvrdili smo da animacija i dalje radi.
+Идентитет процеса сада бележимо само при покретању приказа. Приказ покренут без тог процеса остаје независан. У инсталираној верзији 0.1.3 преглед је наставио да се креће после две сесије преко целог екрана. Поређењем узастопних кадрова потврдили смо да анимација и даље ради.
 
-## Drugi kvar u verziji 0.3.1
+## Други квар у верзији 0.3.1
 
-Na macOS-u 27.2.1 u izgradnji 20 mali pregled je pocrneo posle drugog izlaska iz režima celog ekrana. Pomoglo je ponovno otvaranje sistemskih podešavanja. Zaseban test je ponovio gubitak pregleda pri premeštanju prikaza između prozora. Izgradnja 21 prolazi taj test i oslobađa resurse pri odvajanju. Ipak, instalirani pregled je pocrneo posle oba naredna izlaska. Tokom druge sesije samo je prikaz preko celog ekrana imao referencu na proces. Po izlasku je pregled izgubio renderer.
+На macOS-у 27.2.1 у изградњи 20 мали преглед је поцрнео после другог изласка из режима целог екрана. Помогло је поновно отварање системских подешавања. Засебан тест је поновио губитак прегледа при премештању приказа између прозора. Изградња 21 пролази тај тест и ослобађа ресурсе при одвајању. Ипак, инсталирани преглед је поцрнео после оба наредна изласка. Током друге сесије само је приказ преко целог екрана имао референцу на процес. По изласку је преглед изгубио рендерер.
 
-U izgradnji 22 beležili smo povratne pozive. Aktivni pregled je na početku prikaza preko celog ekrana dobio još jedan poziv za start. Pri izlasku se prikaz preko celog ekrana odvojio. Posle 11 ms sistem je zaustavio i pregled. Prozor je ostao vidljiv, ali se tokom posmatranja animacija nije nastavila. Ponovno otvaranje panela menjalo je samo vidljivost prozora.
+У изградњи 22 бележили смо повратне позиве. Активни преглед је на почетку приказа преко целог екрана добио још један позив за старт. При изласку се приказ преко целог екрана одвојио. После 11 ms систем је зауставио и преглед. Прозор је остао видљив, али се током посматрања анимација није наставила. Поновно отварање панела мењало је само видљивост прозора.
 
-Izgradnja 23 oslobađa oba renderera. Pre ponovnog pokretanja nezavisnog pregleda proverava da li je zaustavljen drugi prikaz iz iste sesije preko celog ekrana. Ponovno zaustavljanje ili promena prozora otkazuje oporavak. [Izveštaj za 0.3.1](validation/0.3.1_SR.md) sadrži hronologiju i ograničenja testa.
+Изградња 23 ослобађа оба рендерера. Пре поновног покретања независног прегледа проверава да ли је заустављен други приказ из исте сесије преко целог екрана. Поновно заустављање или промена прозора отказује опоравак. [Извештај за 0.3.1](validation/0.3.1_SR.md) садржи хронологију и ограничења теста.
 
-## Podaci i ograničenja
+## Подаци и ограничења
 
-Merenja 1.0.x su sa računara MacBook Air M4 sa macOS-om 26.7.2. To su stare interne oznake. [Prva istraga](ACCEPTANCE_SR.md#istraga-životnog-ciklusa-i-istorija-verzija) i [regresioni test instalirane verzije 0.1.3](validation/black-preview-0.1.3_SR.md) odnose se na različite izgradnje. Ne potvrđuju dugoročnu stabilnost aktuelnog izdanja.
+Мерења 1.0.x су са рачунара MacBook Air M4 са macOS-ом 26.7.2. То су старе интерне ознаке. [Прва истрага](ACCEPTANCE_SR.md#истрага-животног-циклуса-и-историја-верзија) и [регресиони тест инсталиране верзије 0.1.3](validation/black-preview-0.1.3_SR.md) односе се на различите изградње. Не потврђују дугорочну стабилност актуелног издања.
 
-Za lokalne provere pokrenite `./script/verify.sh` u grafičkoj sesiji. Za instalirani modul proverite koju je verziju sistem učitao, pratite kretanje preko celog ekrana, izađite, proverite da li se mali pregled kreće i ponovite. Zabeležite memoriju odmah po izlasku i posle čišćenja. Zaseban test ne može videti šta prikazuje sistemski proces.
+За локалне провере покрените `./script/verify.sh` у графичкој сесији. За инсталирани модул проверите коју је верзију систем учитао, пратите кретање преко целог екрана, изађите, проверите да ли се мали преглед креће и поновите. Забележите меморију одмах по изласку и после чишћења. Засебан тест не може видети шта приказује системски процес.

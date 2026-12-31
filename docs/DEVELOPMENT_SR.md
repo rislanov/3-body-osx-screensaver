@@ -1,16 +1,16 @@
-# Vodič za razvoj
+# Водич за развој
 
-[English](DEVELOPMENT.md) · [Русский](DEVELOPMENT_RU.md) · [Srpski](DEVELOPMENT_SR.md)
+[English](DEVELOPMENT.md) · [Русский](DEVELOPMENT_RU.md) · [Српски](DEVELOPMENT_SR.md)
 
-Preduslovi i komande za izgradnju su u [README dokumentu](../README_SR.md), a pakovanje u [vodiču za izdanja](RELEASING_SR.md).
+Предуслови и команде за изградњу су у [README документу](../README_SR.md), а паковање у [водичу за издања](RELEASING_SR.md).
 
-## Lokalna izgradnja
+## Локална изградња
 
-Komanda Run u Codexu poziva `script/build_and_run.sh`. Za izgradnju bez pokretanja koristite `./script/build.sh`. Uz dodatni Metal kompajler dobija se prevedena biblioteka metallib. Inače paket sadrži izvorni kod šejdera za lokalno prevođenje pri pokretanju. Za rad aplikacije nisu potrebni spoljni paketi.
+Команда Run у програму Codex позива `script/build_and_run.sh`. За изградњу без покретања користите `./script/build.sh`. Уз додатни Metal компајлер добија се преведена библиотека metallib. Иначе пакет садржи изворни код шејдера за локално превођење при покретању. За рад апликације нису потребни спољни пакети.
 
-Za proveru životnog ciklusa interfejsa i slika pokrenite `./script/verify.sh`. Pogledajte [specifikaciju](../SPECIFICATION_SR.md), [raniji izveštaj o prihvatanju](ACCEPTANCE_SR.md) i [regresioni test crnog pregleda](validation/black-preview-0.1.3_SR.md).
+За проверу животног циклуса интерфејса и слика покрените `./script/verify.sh`. Погледајте [спецификацију](../SPECIFICATION_SR.md), [ранији извештај о прихватању](ACCEPTANCE_SR.md) и [регресиони тест црног прегледа](validation/black-preview-0.1.3_SR.md).
 
-## Reprodukcija i snimanje
+## Репродукција и снимање
 
 ```sh
 open -n dist/ThreeBodyPreview.app --args --preset eight --seed 42 --size 1440x900
@@ -24,90 +24,90 @@ open -n dist/ThreeBodyPreview.app --args --lifecycle-test --log "$PWD/artifacts/
 open -n dist/ThreeBodyPreview.app --args --benchmark 60 --pixels 3840x2160 --log "$PWD/artifacts/benchmark.json"
 ```
 
-`--capture` snima tri PNG slike iz produkcijskog renderera i 40 sekundi videa H.264 (1280×800, 30 kadrova/s). `--no-video` preskače video. Prelazi se traže na 18 s i 28 s, a na 29,5 s u mraku se uključuje Cinematic. Snimanje van realnog vremena **ne meri FPS**. Za sliku bliskog prolaska pretražuje se postojeća deterministička putanja. Pri običnom pokretanju scene nema te pretrage.
+`--capture` снима три PNG слике из продукцијског рендерера и 40 секунди видеа H.264 (1280×800, 30 кадрова/s). `--no-video` прескаче видео. Прелази се траже на 18 s и 28 s, а на 29,5 s у мраку се укључује Cinematic. Снимање ван реалног времена **не мери FPS**. За слику блиског проласка претражује се постојећа детерминистичка путања. При обичном покретању сцене нема те претраге.
 
-Za merenja `--pixels` određuje veličinu površine Metala nezavisno od veličine prozora u tačkama. Test crta u produkcijsku teksturu van ekrana i kada je prozor prekriven. Običan pregled se pauzira kada je skriven. Mere se učestalost slanja kadrova i trajanje GPU komandi. Stvarni prikaz na monitoru nije garantovan. Zagrevanje traje tri sekunde. Detalji i ograničenja su u [izveštaju o prihvatanju](ACCEPTANCE_SR.md).
+За мерења `--pixels` одређује величину површине система Metal независно од величине прозора у тачкама. Тест црта у продукцијску текстуру ван екрана и када је прозор прекривен. Обичан преглед се паузира када је скривен. Мере се учесталост слања кадрова и трајање GPU команди. Стварни приказ на монитору није гарантован. Загревање траје три секунде. Детаљи и ограничења су у [извештају о прихватању](ACCEPTANCE_SR.md).
 
-## Arhitektura
+## Архитектура
 
-- `Sources/Core` obuhvata dinamiku dvostruke preciznosti, scene, ograničenu istoriju tragova, podešavanja, kameru i stanje epizode. Koristi Foundation i CryptoKit bez zavisnosti od interfejsa i Metala.
-- `Sources/Rendering` sadrži zajednički Metal renderer, šejdere i izvorni panel podešavanja. Koristi linearni HDR međurezultat RGBA16Float, aditivno mešanje zvezda i tragova, analitičko izglađivanje linija, razdvojiv filter sjaja niže rezolucije, tonsko preslikavanje u SDR i sRGB izlaz sa statičkim diteringom.
-- `Sources/Saver` sadrži malu potklasu `ScreenSaverView`, jedan sistemski povratni poziv animacije, izričito crtanje u pauzirani `MTKView` i posebno stanje za svaki prikaz.
-- `Sources/Preview` obuhvata aplikaciju AppKit, komande, snimanje iz produkcijskog renderera, merenja i samostalni test životnog ciklusa modula.
+- `Sources/Core` обухвата динамику двоструке прецизности, сцене, ограничену историју трагова, подешавања, камеру и стање епизоде. Користи Foundation и CryptoKit без зависности од интерфејса и система Metal.
+- `Sources/Rendering` садржи заједнички Metal рендерер, шејдере и изворни панел подешавања. Користи линеарни HDR међурезултат RGBA16Float, адитивно мешање звезда и трагова, аналитичко изглађивање линија, раздвојив филтер сјаја ниже резолуције, тонско пресликавање у SDR и sRGB излаз са статичким дитерингом.
+- `Sources/Saver` садржи малу поткласу `ScreenSaverView`, један системски повратни позив анимације, изричито цртање у паузирани `MTKView` и посебно стање за сваки приказ.
+- `Sources/Preview` обухвата апликацију AppKit, команде, снимање из продукцијског рендерера, мерења и самостални тест животног циклуса модула.
 
-Istovremeno su u obradi do tri GPU komande. Baferi temena se ponovo koriste. Tri zvezde dele do 1.600 uzoraka tragova. Zamena odredišta čeka pražnjenje reda. Pri zaustavljanju modul ignoriše zakasnele pozive, resetuje sat, čeka završetak poslatih komandi i oslobađa renderer i Metal prikaz. Zasebna provera na 0,5 s prati povezani proces bez pokretanja iscrtavanja. Završene sesije ne mogu ponovo pokrenuti zadržane prikaze. Nezavisni pregled pri odvajanju oslobađa renderer i može se nastaviti pri ponovnom povezivanju. Izričito zaustavljanje u međuvremenu otkazuje nastavak. Jednobojna pozadina koristi updateLayer() bez rasterske podloge. Kadrovi nulte veličine, bez prozora ili drawable objekta se preskaču. Svaki ekran ima svoju scenu.
+Истовремено су у обради до три GPU команде. Бафери темена се поново користе. Три звезде деле до 1.600 узорака трагова. Замена одредишта чека пражњење реда. При заустављању модул игнорише закаснеле позиве, ресетује сат, чека завршетак послатих команди и ослобађа рендерер и Metal приказ. Засебна провера на 0,5 s прати повезани процес без покретања исцртавања. Завршене сесије не могу поново покренути задржане приказе. Независни преглед при одвајању ослобађа рендерер и може се наставити при поновном повезивању. Изричито заустављање у међувремену отказује наставак. Једнобојна позадина користи updateLayer() без растерске подлоге. Кадрови нулте величине, без прозора или drawable објекта се прескачу. Сваки екран има своју сцену.
 
-Na macOS-u 27.2.1 pokretanje preko celog ekrana može poslati dodatni start aktivnom pregledu u podešavanjima. Pregled pamti taj proces odvojeno od svoje sesije. Posle zaustavljanja na svakih 250 ms do jedne sekunde proverava da li je odgovarajući prikaz preko celog ekrana zaustavljen u istom procesu i da li pogon miruje. Za nastavak isti prozor mora biti vidljiv. Prekriven prozor čeka obaveštenje o vidljivosti. Novi start, zaustavljanje ili promena prozora otkazuju proveru. Samo redovni tajmer ScreenSaverView pokreće kadrove. Pogledajte [zapis instalirane verzije](validation/0.3.1_SR.md#dijagnostika-instalirane-izgradnje-22).
+На macOS-у 27.2.1 покретање преко целог екрана може послати додатни старт активном прегледу у подешавањима. Преглед памти тај процес одвојено од своје сесије. После заустављања на сваких 250 ms до једне секунде проверава да ли је одговарајући приказ преко целог екрана заустављен у истом процесу и да ли погон мирује. За наставак исти прозор мора бити видљив. Прекривен прозор чека обавештење о видљивости. Нови старт, заустављање или промена прозора отказују проверу. Само редовни тајмер ScreenSaverView покреће кадрове. Погледајте [запис инсталиране верзије](validation/0.3.1_SR.md#дијагностика-инсталиране-изградње-22).
 
-Auto traži 30 FPS na bateriji, u režimu štednje energije ili iznad 8,4 miliona piksela, inače 60 FPS. Low koristi 30 FPS i četvrtinu dimenzija za sjaj, High traži 60 FPS. Auto i High obično koriste polovinu dimenzija za sjaj. Kvalitet ne menja jednačine ni fiksni korak simulacije.
+Auto тражи 30 FPS на батерији, у режиму штедње енергије или изнад 8,4 милиона пиксела, иначе 60 FPS. Low користи 30 FPS и четвртину димензија за сјај, High тражи 60 FPS. Auto и High обично користе половину димензија за сјај. Квалитет не мења једначине ни фиксни корак симулације.
 
-## Reprodukcija koreografija
+## Репродукција кореографија
 
-U `script/orbits.csv` je 150 punih koreografija iz tomova 01–09 i 11 [kataloga problema tri tela](https://github.com/suvakov/three-body-catalogue/tree/f1b85b8883e3b884a1753710277eda0fcc652ab0/data). ThreeBody im daje nazive i rotira uske oblike za četvrt kruga. To su numerička rešenja. Integracija sa fiksnim korakom u realnom vremenu može odstupiti pre prvog povratka.
+У `script/orbits.csv` је 150 пуних кореографија из томова 01–09 и 11 [каталога проблема три тела](https://github.com/suvakov/three-body-catalogue/tree/f1b85b8883e3b884a1753710277eda0fcc652ab0/data). ThreeBody им даје називе и ротира уске облике за четврт круга. То су нумеричка решења. Интеграција са фиксним кораком у реалном времену може одступити пре првог повратка.
 
-Za lokalno obnavljanje resursa iz Gita pokrenite `python3 script/make_orbits.py`. Tejlorov rešavač proverava zatvaranje, fazne pomake i interpolaciju na sredinama intervala. Orbits.bin prati redosled manifesta. Svaka orbita zauzima 96 KiB sa 12.288 ravnomerno vremenski raspoređenih parova koordinata Float32 u formatu little-endian. Orbits.json navodi period, ID iz kataloga i SHA-256 za svaki zapis. Oba paketa sadrže [podatke o autorima i izvorima](../Resources/Orbits.txt).
+За локално обнављање ресурса из система Git покрените `python3 script/make_orbits.py`. Тејлоров решавач проверава затварање, фазне помаке и интерполацију на срединама интервала. Orbits.bin прати редослед манифеста. Свака орбита заузима 96 KiB са 12.288 равномерно временски распоређених парова координата Float32 у формату little-endian. Orbits.json наводи период, ID из каталога и SHA-256 за сваки запис. Оба пакета садрже [податке о ауторима и изворима](../Resources/Orbits.txt).
 
-Katalog čuva manifest i datoteku otvorenu samo za čitanje. Pri izboru orbite čita se jedan zapis od 96 KiB sa njegovog pomeraja, proverava se heš i samo ta kriva se pretvara u Double. Oštećen zapis se preskače pre čuvanja izbora. Ako nijedan preostali zapis ni ceo naredni krug ne uspeju, pokreće se Figure Eight u realnom vremenu.
+Каталог чува манифест и датотеку отворену само за читање. При избору орбите чита се један запис од 96 KiB са његовог помераја, проверава се хеш и само та крива се претвара у Double. Оштећен запис се прескаче пре чувања избора. Ако ниједан преостали запис ни цео наредни круг не успеју, покреће се Figure Eight у реалном времену.
 
-Za nasumični izbor koristite `--preset choreography`, a za određenu orbitu navedite ID iz manifesta, recimo `dragonfly` ili `star-knot`. Epizoda traje jedan period pri izabranoj brzini. Bira se među preostalim oznakama. Pri prvom izboru novog kruga izostavlja se poslednja prikazana orbita. Aplikacija i čuvar ekrana pamte redove zasebno u svojim podešavanjima. Pri prelasku sa 0.2.0 svakom redu se dodaje 100 novih oznaka. Zbog migracije zadržite prvih 50 oznaka na početku manifesta. Sistemski pregled, snimanje, merenja i fiksno seme koriste redove u memoriji. JSON za ponavljanje čuva seme, tekući ID i preostale izbore.
+За насумични избор користите `--preset choreography`, а за одређену орбиту наведите ID из манифеста, рецимо `dragonfly` или `star-knot`. Епизода траје један период при изабраној брзини. Бира се међу преосталим ознакама. При првом избору новог круга изоставља се последња приказана орбита. Апликација и чувар екрана памте редове засебно у својим подешавањима. При преласку са 0.2.0 сваком реду се додаје 100 нових ознака. Због миграције задржите првих 50 ознака на почетку манифеста. Системски преглед, снимање, мерења и фиксно семе користе редове у меморији. JSON за понављање чува семе, текући ID и преостале изборе.
 
-Periodična interpolacija Catmull–Rom izračunava tačke iste krive sa pomacima 0, T/3 i 2T/3. Tragovi počinju na položajima koje određuje seme i uzorkuju se na 0,005 jedinica. Metal crta samo pređene segmente od početka scene. Kontura se zatvara posle T/3. Kamera ostavlja mesta za pomeranje i zum od ±2% tokom 60 aktivnih sekundi. Seme za ponavljanje bira jednu od pet paleta po epizodi bez pomeranja generatora orbita. Šejder koristi iste boje za zvezde, tragove i mrežu. Najbliža zvezda zasebno utiče na svaki oreol. Bafer konture se menja u mraku na sredini prelaza. Neispravne krive se preskaču. Ako katalog nije dostupan, pokreće se simulacija Figure Eight.
+Периодична интерполација Catmull–Rom израчунава тачке исте криве са помацима 0, T/3 и 2T/3. Трагови почињу на положајима које одређује семе и узоркују се на 0,005 јединица. Metal црта само пређене сегменте од почетка сцене. Контура се затвара после T/3. Камера оставља места за померање и зум од ±2% током 60 активних секунди. Семе за понављање бира једну од пет палета по епизоди без померања генератора орбита. Шејдер користи исте боје за звезде, трагове и мрежу. Најближа звезда засебно утиче на сваки ореол. Бафер контуре се мења у мраку на средини прелаза. Неисправне криве се прескачу. Ако каталог није доступан, покреће се симулација Figure Eight.
 
-## Fizika u realnom vremenu i scene
+## Физика у реалном времену и сцене
 
-Bezdimenzioni ravanski problem sa G = 1 i masama 1. Brzinski Verletov algoritam, korak **1/2400**, na CPU-u Double, a Float tek pri predaji rendereru. Jedna aktivna sekunda prikaza odgovara **0,18 jedinica vremena simulacije × brzina**. Akumulator je ograničen na 0,09 jedinica odnosno 216 koraka po pozivu. Pauze duže od 250 ms se ne nadoknađuju. Kadar se interpolira između prethodnog i trenutnog stanja. Nema veštačkih sila, zidova ni korekcija energije ili brzine.
+Бездимензиони равански проблем са G = 1 и масама 1. Брзински Верлеов алгоритам, корак **1/2400**, на CPU-у Double, а Float тек при предаји рендереру. Једна активна секунда приказа одговара **0,18 јединица времена симулације × брзина**. Акумулатор је ограничен на 0,09 јединица односно 216 корака по позиву. Паузе дуже од 250 ms се не надокнађују. Кадар се интерполира између претходног и тренутног стања. Нема вештачких сила, зидова ни корекција енергије или брзине.
 
-Referentna `eight` koristi zakon obrnutih kvadrata bez ublažavanja. Zaokružene početne uslove autora Simó objavio je [Richard Montgomery sa UCSC-a](https://people.ucsc.edu/~rmont/Nbdy/NbdyB.html). Period **6.32591398** je sa slike 1 u [radu Chenciner i Montgomery, Annals of Mathematics 152 (2000), 881–901](https://arxiv.org/pdf/math/0011268). Konfiguracija sa UCSC-a rotirana je za π u odnosu na rad. Zbog zaokruživanja i fiksnog koraka tolerancija povratka iznosi 0,001 svetske jedinice. Test ne dokazuje tačnu periodičnost na beskonačnom intervalu.
+Референтна `eight` користи закон обрнутих квадрата без ублажавања. Заокружене почетне услове аутора Simó објавио је [Richard Montgomery са UCSC-а](https://people.ucsc.edu/~rmont/Nbdy/NbdyB.html). Период **6.32591398** је са слике 1 у [раду Chenciner и Montgomery, Annals of Mathematics 152 (2000), 881–901](https://arxiv.org/pdf/math/0011268). Конфигурација са UCSC-а ротирана је за π у односу на рад. Због заокруживања и фиксног корака толеранција повратка износи 0,001 светске јединице. Тест не доказује тачну периодичност на бесконачном интервалу.
 
-Prvobitne konfiguracije
+Првобитне конфигурације
 
-| ID | Vrsta kretanja | Najviše aktivnih sekundi |
+| ID | Врста кретања | Највише активних секунди |
 |---|---|---:|
-| `eight` | Referentna osmica bez ublažavanja | 150 |
-| `ribbon` | Mali poremećaj brzina osmice | 120 |
-| `tide` | Razmena sa poremećajem | 135 |
-| `ember` | Jača asimetrična razmena | 150 |
-| `drift` | Haotični poremećaj | 165 |
-| `binary` | Interakcija bliskog para i pratioca | 180 |
-| `satellite` | Udaljeniji pratilac | 180 |
-| `exchange` | Ekscentrična hijerarhijska trojka | 180 |
+| `eight` | Референтна осмица без ублажавања | 150 |
+| `ribbon` | Мали поремећај брзина осмице | 120 |
+| `tide` | Размена са поремећајем | 135 |
+| `ember` | Јача асиметрична размена | 150 |
+| `drift` | Хаотични поремећај | 165 |
+| `binary` | Интеракција блиског пара и пратиоца | 180 |
+| `satellite` | Удаљенији пратилац | 180 |
+| `exchange` | Ексцентрична хијерархијска тројка | 180 |
 
-Sve scene osim `eight` koriste Plamerovo ublažavanje ε = **0,055** za ubrzanje i potencijalnu energiju. Sedam autorskih scena osmišljeno je za prikaz bez tvrdnje da su objavljene periodične orbite. Seme određuje orijentaciju i ponovljiv redosled, bez garancije matematičke jedinstvenosti. Auto izbegava uzastopna ponavljanja. Figure Eight se ponovo pokreće u konačnim epizodama. Determinističko zagrevanje od 1,8 jedinica daje početnu istoriju za deset sekundi prikaza.
+Све сцене осим `eight` користе Пламерово ублажавање ε = **0,055** за убрзање и потенцијалну енергију. Седам ауторских сцена осмишљено је за приказ без тврдње да су објављене периодичне орбите. Семе одређује оријентацију и поновљив редослед, без гаранције математичке јединствености. Auto избегава узастопна понављања. Figure Eight се поново покреће у коначним епизодама. Детерминистичко загревање од 1,8 јединица даје почетну историју за десет секунди приказа.
 
-Tačke traga se čuvaju u svetskim koordinatama na svakih 12 koraka (0,005 jedinica simulacije). Pri 1× trag bledi za 8–25 aktivnih sekundi. Pri 0,5× traje dvostruko duže, a pri 2× upola kraće. Gustina i trajanje su isti pri 30 i 60 FPS.
+Тачке трага се чувају у светским координатама на сваких 12 корака (0,005 јединица симулације). При 1× траг бледи за 8–25 активних секунди. При 0,5× траје двоструко дуже, а при 2× упола краће. Густина и трајање су исти при 30 и 60 FPS.
 
-Epizoda bledi 1,5 s, u mraku se menja celo stanje i nova scena se pojavljuje za 1,5 s. Vide se samo tri tela. Kraj nastupa po isteku vremena, pri rastojanju ispod 0,025, poluprečniku iznad 5,5, izlasku zvezde iz 87% projektovanog kadra, nekonačnoj vrednosti ili normalizovanoj grešci energije iznad 0,002. Binarne i haotične scene ponekad ranije dosegnu granicu, naročito pri 2×. Testovi beleže taj namerni bezbedni izlaz. Kamera se ne udaljava beskonačno da bi pratila telo koje odlazi.
+Епизода бледи 1,5 s, у мраку се мења цело стање и нова сцена се појављује за 1,5 s. Виде се само три тела. Крај наступа по истеку времена, при растојању испод 0,025, полупречнику изнад 5,5, изласку звезде из 87% пројектованог кадра, неконачној вредности или нормализованој грешци енергије изнад 0,002. Бинарне и хаотичне сцене понекад раније досегну границу, нарочито при 2×. Тестови бележе тај намерни безбедни излаз. Камера се не удаљава бесконачно да би пратила тело које одлази.
 
-Kamera polako prati centar mase. Korekcija razmere ima ograničenu brzinu i histerezu od 8% ka spolja i 22% ka unutra. Gravity Fabric prikazuje zbirni potencijal kao površinu sa zasebnim izglađivanjem i ograničenom dubinom. Ilustracija ne modeluje opštu relativnost i ne utiče na dinamiku.
+Камера полако прати центар масе. Корекција размере има ограничену брзину и хистерезу од 8% ка споља и 22% ка унутра. Gravity Fabric приказује збирни потенцијал као површину са засебним изглађивањем и ограниченом дубином. Илустрација не моделује општу релативност и не утиче на динамику.
 
 
-## Sličica čuvara ekrana u galeriji
+## Сличица чувара екрана у галерији
 
-Za galeriju podešavanja koriste se `Resources/thumbnail.png` (480×312) i `thumbnail@2x.png` (960×624). Modul navodi `ScreenSaverThumbnail` odvojeno od ikone aplikacije i animiranog pregleda. Za ponovno crtanje osmice sa tri tela pokrenite `swift script/make_thumbnail.swift Resources`. Provera paketa obuhvata metapodatke i dimenzije obe PNG slike.
+За галерију подешавања користе се `Resources/thumbnail.png` (480×312) и `thumbnail@2x.png` (960×624). Модул наводи `ScreenSaverThumbnail` одвојено од иконе апликације и анимираног прегледа. За поновно цртање осмице са три тела покрените `swift script/make_thumbnail.swift Resources`. Провера пакета обухвата метаподатке и димензије обе PNG слике.
 
-## Demo u pregledaču
+## Демо у прегледачу
 
-Iz korena repozitorijuma pokrenite statički plejer lokalno pomoću Pythona 3.
+Из корена репозиторијума покрените статички плејер локално помоћу језика Python 3.
 
 ```sh
 python3 script/build_web.py
 python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
-Otvorite [localhost:8000](http://localhost:8000/). Menjajte orbite strelicama ili prevlačenjem. Razmaknica pauzira, a F uključuje prikaz preko celog ekrana gde je podržan. Fragment URL-a bira orbitu, recimo [Blue Morpho](https://rislanov.github.io/3-body-osx-screensaver/#blue-morpho). Uz Reduce Motion plejer počinje pauziran sa celom konturom. Uključivanje te opcije tokom reprodukcije pauzira scenu u trenutnoj fazi. Pritisnite Play za nastavak.
+Отворите [localhost:8000](http://localhost:8000/). Мењајте орбите стрелицама или превлачењем. Размакница паузира, а F укључује приказ преко целог екрана где је подржан. Фрагмент URL-а бира орбиту, рецимо [Blue Morpho](https://rislanov.github.io/3-body-osx-screensaver/#blue-morpho). Уз Reduce Motion плејер почиње паузиран са целом контуром. Укључивање те опције током репродукције паузира сцену у тренутној фази. Притисните Play за наставак.
 
-Izvoz čita osam oznaka iz `FEATURED`, proverava SHA-256 i kopira izvornih 12.288 parova float vrednosti u formatu little-endian po orbiti. Plejer koristi istu periodičnu interpolaciju Catmull–Rom i pomake za trećinu perioda kao čuvar ekrana. Pri običnom pokretanju zvezde počinju bez tragova i otkrivaju samo pređene segmente. Zajedno završe konturu za trećinu perioda. Paleta odgovara aplikaciji sa semenom 42.
+Извоз чита осам ознака из `FEATURED`, проверава SHA-256 и копира изворних 12.288 парова float вредности у формату little-endian по орбити. Плејер користи исту периодичну интерполацију Catmull–Rom и помаке за трећину периода као чувар екрана. При обичном покретању звезде почињу без трагова и откривају само пређене сегменте. Заједно заврше контуру за трећину периода. Палета одговара апликацији са семеном 42.
 
-Kao u čuvaru ekrana brzina množi 0,18 jedinica simulacije po aktivnoj sekundi. Dostupne su brzine 1×, 2×, 5× i 10×. Galerija počinje pri 5×. Ručni izbor ostaje pri promeni scene. Period traje `period / (0.18 * speed)` sekundi. Pri automatskoj promeni kretanje staje tokom 1,5 s nestajanja i 1,5 s pojavljivanja, kao u čuvaru ekrana. Ručni izbor i Reduce Motion preskaču prelaze.
+Као у чувару екрана брзина множи 0,18 јединица симулације по активној секунди. Доступне су брзине 1×, 2×, 5× и 10×. Галерија почиње при 5×. Ручни избор остаје при промени сцене. Период траје `period / (0.18 * speed)` секунди. При аутоматској промени кретање стаје током 1,5 s нестајања и 1,5 s појављивања, као у чувару екрана. Ручни избор и Reduce Motion прескачу прелазе.
 
-Za ponovno generisanje resursa New Year instalirajte NumPy, SciPy i Pillow i pokrenite `python3 script/make_new_year.py`.
+За поновно генерисање ресурса New Year инсталирајте NumPy, SciPy и Pillow и покрените `python3 script/make_new_year.py`.
 
-Izaberite [New Year](https://rislanov.github.io/3-body-osx-screensaver/#new-year) za ponavljanje jelke pri standardnoj brzini aplikacije 2× izvan ciklusa osam orbita. Pri prvom izboru učitavaju se izvorna maska sjaja i 24.000 naizmenično raspoređenih uzoraka tri nezavisne putanje. Preko spoja se koristi linearna interpolacija uz neprekidno pomeranje kamere. Prolaz WebGL2 odgovara funkciji `newYearFragment` i direktno daje ekranski RGB.
+Изаберите [New Year](https://rislanov.github.io/3-body-osx-screensaver/#new-year) за понављање јелке при стандардној брзини апликације 2× изван циклуса осам орбита. При првом избору учитавају се изворна маска сјаја и 24.000 наизменично распоређених узорака три независне путање. Преко споја се користи линеарна интерполација уз непрекидно померање камере. Пролаз WebGL2 одговара функцији `newYearFragment` и директно даје екрански RGB.
 
-U WebGL2 su preneti prolazi Cinematic iz `Sources/Rendering/Shaders.metal`, sa istim pomeranjem kamere, perspektivom, slabljenjem tragova i sjajem zavisnim od blizine. Svetlo se sabira u linearnoj teksturi RGBA16F, zatim slede sjaj u pola rezolucije, tonsko preslikavanje i sRGB kodiranje. Platno je ograničeno na oko četiri megapiksela. Bez WebGL2 ili odredišta sa pokretnim zarezom Canvas 2D približno prikazuje osvetljenje.
+У WebGL2 су пренети пролази Cinematic из `Sources/Rendering/Shaders.metal`, са истим померањем камере, перспективом, слабљењем трагова и сјајем зависним од близине. Светло се сабира у линеарној текстури RGBA16F, затим следе сјај у пола резолуције, тонско пресликавање и sRGB кодирање. Платно је ограничено на око четири мегапиксела. Без WebGL2 или одредишта са покретним зарезом Canvas 2D приближно приказује осветљење.
 
-Za vizuelno poređenje snimite pregled aplikacije sa `--preset dragonfly --mode cinematic --seed 42 --quality high --time 48 --size 960x600` pri početnim podešavanjima (2×, tragovi 18 s, sjaj 1). Uporedite sa `webgl(canvas)(scene(orbit, 0.5682303266525804, 48 * 0.36, 48, 960, 600))` na platnu 960×600 uz prvi zapis iz `loadOrbits()`. Za delimičnu konturu zamenite 48 sa 12 u komandi aplikacije i u oba vremenska argumenta.
+За визуелно поређење снимите преглед апликације са `--preset dragonfly --mode cinematic --seed 42 --quality high --time 48 --size 960x600` при почетним подешавањима (2×, трагови 18 s, сјај 1). Упоредите са `webgl(canvas)(scene(orbit, 0.5682303266525804, 48 * 0.36, 48, 960, 600))` на платну 960×600 уз први запис из `loadOrbits()`. За делимичну контуру замените 48 са 12 у команди апликације и у оба временска аргумента.
 
-Posle izvoza pokrenite `node --test Tests/Web/orbits.mjs` uz Node.js 22 ili noviji. Testovi proveravaju da li učitavanje u pregledaču čuva izvorne tačke i centar mase, kao i kadar kamere i tragove.
+После извоза покрените `node --test Tests/Web/orbits.mjs` уз Node.js 22 или новији. Тестови проверавају да ли учитавање у прегледачу чува изворне тачке и центар масе, као и кадар камере и трагове.
 
-Orbit demo pokreće veb-testove za PR. Na GitHub Pages objavljuje samo `build/site` posle relevantnih izmena na grani `main`. Za proveru otvorite direktnu vezu u novoj kartici, promenite orbitu, pauzirajte, nastavite i probajte mobilni prikaz. Izdanje za macOS ima zaseban postupak.
+Orbit demo покреће веб-тестове за PR. На GitHub Pages објављује само `build/site` после релевантних измена на грани `main`. За проверу отворите директну везу у новој картици, промените орбиту, паузирајте, наставите и пробајте мобилни приказ. Издање за macOS има засебан поступак.

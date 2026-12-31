@@ -1,180 +1,180 @@
-# ThreeBody · Specifikacija filmskog čuvara ekrana za macOS
+# ThreeBody · Спецификација филмског чувара екрана за macOS
 
-[English](SPECIFICATION.md) · [Русский](SPECIFICATION_RU.md) · [Srpski](SPECIFICATION_SR.md)
+[English](SPECIFICATION.md) · [Русский](SPECIFICATION_RU.md) · [Српски](SPECIFICATION_SR.md)
 
-Prevod prvobitnog projektnog zadatka. Zahtevi opisuju zamišljeni proizvod. Rezultati i preostale provere su u [izveštaju o prihvatanju](docs/ACCEPTANCE_SR.md).
+Превод првобитног пројектног задатка. Захтеви описују замишљени производ. Резултати и преостале провере су у [извештају о прихватању](docs/ACCEPTANCE_SR.md).
 
-## 1. Cilj i prioriteti
+## 1. Циљ и приоритети
 
-Napraviti potpun izvorni čuvar ekrana za macOS sa simulacijom tri tela u realnom vremenu. Potrebni su uglađeno kretanje, izražajni tragovi, meko svetlo i mirna kompozicija. Nastavni primer, prototip ili video u petlji nisu dovoljni.
+Направити потпун изворни чувар екрана за macOS са симулацијом три тела у реалном времену. Потребни су углађено кретање, изражајни трагови, меко светло и мирна композиција. Наставни пример, прототип или видео у петљи нису довољни.
 
-Prioriteti redom su kvalitet slike i kretanja, pouzdanost, energetska efikasnost i dodatna podešavanja. Ispravna fizika i instalacija same ne znače da je proizvod spreman.
+Приоритети редом су квалитет слике и кретања, поузданост, енергетска ефикасност и додатна подешавања. Исправна физика и инсталација саме не значе да је производ спреман.
 
-Na gotovo crnoj plavoj pozadini svetle tri zvezde u tirkiznoj, ružičastoj i zlatnoj boji. Za njima blede tanki tragovi. Ispod je perspektivna mreža sa gravitacionim udubljenjima. Ovaj opis određuje stil bez referentne slike.
+На готово црној плавој позадини светле три звезде у тиркизној, ружичастој и златној боји. За њима бледе танки трагови. Испод је перспективна мрежа са гравитационим удубљењима. Овај опис одређује стил без референтне слике.
 
-Polazne odluke su Swift i Metal, Apple Silicon, dva režima i rad bez zvuka. Sitne nedoumice rešiti samostalno i zabeležiti u README dokumentu. Izbegavati nepotrebno širenje obima.
+Полазне одлуке су Swift и Metal, Apple Silicon, два режима и рад без звука. Ситне недоумице решити самостално и забележити у README документу. Избегавати непотребно ширење обима.
 
-## 2. Platforma i sadržaj isporuke
+## 2. Платформа и садржај испоруке
 
-- Glavna platforma je Apple Silicon, a osnovni ciljni računar MacBook Pro M1 Pro.
-- Minimalna verzija je macOS 14.0. Svaku noviju verziju proveriti zasebno. Ciljna verzija izgradnje ne potvrđuje kompatibilnost.
-- Isporučiti `ThreeBody.saver` i `ThreeBodyPreview.app` sa zajedničkom fizikom, iscrtavanjem, vizuelnim podešavanjima i logikom scena.
-- Za integraciju koristiti ScreenSaver.framework i AppKit, za iscrtavanje Metal/MetalKit. SwiftUI je prihvatljiv za podešavanja i prozor pregleda, ali ne za svaki kadar.
-- Jezgro fizike u Swiftu je nezavisno od interfejsa i Metala. Intel, App Store i žive pozadine nisu deo prvog izdanja.
-- Potpuno lokalni rad bez WebView-a, Electrona, Python okruženja, udaljenih resursa, analitike, naloga i pozadinskih servisa.
+- Главна платформа је Apple Silicon, а основни циљни рачунар MacBook Pro M1 Pro.
+- Минимална верзија је macOS 14.0. Сваку новију верзију проверити засебно. Циљна верзија изградње не потврђује компатибилност.
+- Испоручити `ThreeBody.saver` и `ThreeBodyPreview.app` са заједничком физиком, исцртавањем, визуелним подешавањима и логиком сцена.
+- За интеграцију користити ScreenSaver.framework и AppKit, за исцртавање Metal/MetalKit. SwiftUI је прихватљив за подешавања и прозор прегледа, али не за сваки кадар.
+- Језгро физике на језику Swift је независно од интерфејса и система Metal. Intel, App Store и живе позадине нису део првог издања.
+- Потпуно локални рад без WebView-а, окружења Electron, Python окружења, удаљених ресурса, аналитике, налога и позадинских сервиса.
 
-Veb-okvir olakšava izradu prototipa, a video garantuje zadatu sliku. Izabrana je izvorna simulacija u realnom vremenu radi kontrole kvaliteta, potrošnje resursa i ponašanja čuvara ekrana.
+Веб-оквир олакшава израду прототипа, а видео гарантује задату слику. Изабрана је изворна симулација у реалном времену ради контроле квалитета, потрошње ресурса и понашања чувара екрана.
 
-## 3. Vizuelni stil
+## 3. Визуелни стил
 
-Svedena naučna vizuelizacija za veliki ekran. Puno tamnog prostora, mali svetli objekti i bez suvišnih detalja.
+Сведена научна визуелизација за велики екран. Пуно тамног простора, мали светли објекти и без сувишних детаља.
 
-| Element | Početna paleta |
+| Елемент | Почетна палета |
 |---|---|
-| Pozadina | Gotovo crna sa tamnoplavom nijansom, oko `#03050D` |
-| Zvezda A | Hladna tirkizna, `#64DFFF` |
-| Zvezda B | Prigušena ružičasta, `#FF7FA8` |
-| Zvezda C | Topla zlatna, `#FFD58A` |
-| Polje | Veoma tamna plavoljubičasta, znatno slabija od zvezda |
+| Позадина | Готово црна са тамноплавом нијансом, око `#03050D` |
+| Звезда A | Хладна тиркизна, `#64DFFF` |
+| Звезда B | Пригушена ружичаста, `#FF7FA8` |
+| Звезда C | Топла златна, `#FFD58A` |
+| Поље | Веома тамна плавољубичаста, знатно слабија од звезда |
 
-**Zvezde.** Sitna svetla jezgra, obojene korone i široki bledi oreoli. Moguće su suptilne proceduralne promene površine. Zvezde treba da deluju kao izvori svetla. Preklopljeni sjaj treba da zadrži boju bez belih mrlja.
+**Звезде.** Ситна светла језгра, обојене короне и широки бледи ореоли. Могуће су суптилне процедуралне промене површине. Звезде треба да делују као извори светла. Преклопљени сјај треба да задржи боју без белих мрља.
 
-**Tragovi.** Tanki i svetli uz zvezdu, postepeno se sužavaju i blede. Početi sa istorijom od 12–25 s pri 1× uz podesivu dužinu i jačinu. Čuvati tačke u svetskim koordinatama u ograničenom kružnom baferu da prate kameru. Gustina uzorkovanja i slabljenje ne zavise od FPS-a. Izbeći stepenice, prekide, oštre prelome i imitiranje tragova zamućenjem prethodnog kadra.
+**Трагови.** Танки и светли уз звезду, постепено се сужавају и бледе. Почети са историјом од 12–25 s при 1× уз подесиву дужину и јачину. Чувати тачке у светским координатама у ограниченом кружном баферу да прате камеру. Густина узорковања и слабљење не зависе од FPS-а. Избећи степенице, прекиде, оштре преломе и имитирање трагова замућењем претходног кадра.
 
-**Pozadina.** Blag taman gradijent, po želji nekoliko bledih udaljenih zvezda. Bez svetlih maglina, leteće prašine, stalnog treperenja ili efekta hipersvemira.
+**Позадина.** Благ таман градијент, по жељи неколико бледих удаљених звезда. Без светлих маглина, летеће прашине, сталног треперења или ефекта хиперсвемира.
 
-**Kompozicija.** Jasna izdaleka, sa marginama i naglaskom na interakcijama. Podržati 16:10, 16:9, 21:9 i male sistemske preglede bez rastezanja.
+**Композиција.** Јасна издалека, са маргинама и нагласком на интеракцијама. Подржати 16:10, 16:9, 21:9 и мале системске прегледе без растезања.
 
-Podrazumevano sakriti tekst, logotipe, satove, jednačine, legende, FPS i komande.
+Подразумевано сакрити текст, логотипе, сатове, једначине, легенде, FPS и команде.
 
-## 4. Dva potpuna režima prikaza
+## 4. Два потпуна режима приказа
 
 ### Gravity Fabric
 
-Zvezde i tragovi su iznad tanke perspektivne mreže sa udubljenjima koja se glatko menjaju. Kretanje i polje čine jedinstvenu scenu.
+Звезде и трагови су изнад танке перспективне мреже са удубљењима која се глатко мењају. Кретање и поље чине јединствену сцену.
 
-- Blago nagnuti kameru iznad ravni kretanja. Visina zvezda iznad mreže je ukrasna.
-- Izvori polja i zvezde imaju iste koordinate u ravni.
-- Visina mreže prati zbir gravitacionih potencijala. Normalizovati i ograničiti dubinu samo pri prikazu.
-- Blago obojiti oblast polja bojom odgovarajuće zvezde.
-- Zvezde i tragovi imaju prednost. Mreža bledi u daljini i uz ivice.
-- Izgladiti linije i suzbiti moare. Izbeći treperenje i gustu svetlu rešetku pri kretanju.
+- Благо нагнути камеру изнад равни кретања. Висина звезда изнад мреже је украсна.
+- Извори поља и звезде имају исте координате у равни.
+- Висина мреже прати збир гравитационих потенцијала. Нормализовати и ограничити дубину само при приказу.
+- Благо обојити област поља бојом одговарајуће звезде.
+- Звезде и трагови имају предност. Мрежа бледи у даљини и уз ивице.
+- Изгладити линије и сузбити моаре. Избећи треперење и густу светлу решетку при кретању.
 
-Ovo je umetnički prikaz Njutnovog potencijala. Opšta relativnost se ne modeluje. Deformacija mreže ne menja fiziku. Ne dodavati izmišljene gravitacione talase.
+Ово је уметнички приказ Њутновог потенцијала. Општа релативност се не моделује. Деформација мреже не мења физику. Не додавати измишљене гравитационе таласе.
 
 ### Cinematic
 
-Pri prvom pokretanju i resetovanju izabrati Cinematic, Choreography i 2×. Sačuvati podešavanja pri ažuriranju.
+При првом покретању и ресетовању изабрати Cinematic, Choreography и 2×. Сачувати подешавања при ажурирању.
 
-Iste zvezde i fizika bez mreže. Dovršena kompozicija sa čistim tamnim prostorom, izražajnim tragovima i svetlom. Ovo je pun režim za korisnike.
+Исте звезде и физика без мреже. Довршена композиција са чистим тамним простором, изражајним траговима и светлом. Ово је пун режим за кориснике.
 
-Oba režima su obavezna. Složenost nije razlog za izostavljanje režima Gravity Fabric.
+Оба режима су обавезна. Сложеност није разлог за изостављање режима Gravity Fabric.
 
-## 5. Kretanje, kamera i prelazi
+## 5. Кретање, камера и прелази
 
-- Gotovo mirna kamera nežno prati centar mase uz ograničenu promenu razmere. Bez trzaja, stalnog okretanja, podrhtavanja i naglog zuma.
-- Histerezom i ograničenjem brzine zuma sprečiti vidljivo pulsiranje pri bliskim prolascima.
-- Za dve sekunde prikazati jasnu kompoziciju. Po potrebi unapred izračunati ograničeno početno stanje i kratku istoriju tragova. Izbeći skupu pretragu pri pokretanju.
-- Pripremiti bar osam proverenih konfiguracija sa izražajnim haotičnim epizodama, parovima koji deluju sa trećom zvezdom i zasebnom periodičnom osmicom.
-- Auto menja konfiguracije bez uzastopnih ponavljanja. Cilj je 90–240 aktivnih sekundi po epizodi. Definisati pretvaranje vremena prikaza u jedinice simulacije i proveriti ceo maksimalni interval uključujući 2×.
-- I Figure Eight koristi konačne epizode i blag ponovni početak. Zaokruženi početni uslovi ne garantuju beskonačnu tačnu periodičnost.
-- Omogućiti ponavljanje prema sceni, semenu i parametrima. Ne obećavati matematičku jedinstvenost svakog pokretanja.
-- Završiti epizodu kada se telo trajno udaljava, kompozicija se naruši ili se dostignu numeričke granice. Ne udaljavati kameru beskonačno za telom.
-- Postepeno ugasiti zvezde, tragove i polje, zameniti stanje u mraku i postepeno prikazati novu scenu. Ukupno 2,5–4 sekunde. Tamna pozadina je neprekidna, dve trojke se nikad ne preklapaju.
-- Bez nevidljivih zidova, povratnih opruga, veštačkog privlačenja centru, vidljive teleportacije i menjanja brzine radi izgleda.
+- Готово мирна камера нежно прати центар масе уз ограничену промену размере. Без трзаја, сталног окретања, подрхтавања и наглог зума.
+- Хистерезом и ограничењем брзине зума спречити видљиво пулсирање при блиским проласцима.
+- За две секунде приказати јасну композицију. По потреби унапред израчунати ограничено почетно стање и кратку историју трагова. Избећи скупу претрагу при покретању.
+- Припремити бар осам проверених конфигурација са изражајним хаотичним епизодама, паровима који делују са трећом звездом и засебном периодичном осмицом.
+- Auto мења конфигурације без узастопних понављања. Циљ је 90–240 активних секунди по епизоди. Дефинисати претварање времена приказа у јединице симулације и проверити цео максимални интервал укључујући 2×.
+- И Figure Eight користи коначне епизоде и благ поновни почетак. Заокружени почетни услови не гарантују бесконачну тачну периодичност.
+- Омогућити понављање према сцени, семену и параметрима. Не обећавати математичку јединственост сваког покретања.
+- Завршити епизоду када се тело трајно удаљава, композиција се наруши или се достигну нумеричке границе. Не удаљавати камеру бесконачно за телом.
+- Постепено угасити звезде, трагове и поље, заменити стање у мраку и постепено приказати нову сцену. Укупно 2,5–4 секунде. Тамна позадина је непрекидна, две тројке се никад не преклапају.
+- Без невидљивих зидова, повратних опруга, вештачког привлачења центру, видљиве телепортације и мењања брзине ради изгледа.
 
-Posle završetka glavnih režima moguće je dodati generisanje slučajnih sistema. Ograničiti vreme i broj pokušaja, pretragu izvesti van kritičnog puta i obezbediti proverenu rezervnu scenu.
+После завршетка главних режима могуће је додати генерисање случајних система. Ограничити време и број покушаја, претрагу извести ван критичног пута и обезбедити проверену резервну сцену.
 
-Naknadni zahtev uvodi nasumičan početak po pravilu. Dozvoljena je nasumična rotacija proverene putanje. Sačuvati ponavljanje sa fiksnim semenom.
+Накнадни захтев уводи насумичан почетак по правилу. Дозвољена је насумична ротација проверене путање. Сачувати понављање са фиксним семеном.
 
-## 6. Fizika i numerička stabilnost
+## 6. Физика и нумеричка стабилност
 
-- Tačno tri mase koje se međusobno gravitaciono privlače. Dovoljna je ravanska Njutnova dinamika sa 3D prikazom.
-- Bezdimenzione jedinice uz `G = 1`. Na CPU-u koristiti `Double`, prelaz na `Float` tek pri predaji rendereru. Bez fizičkih jedinica vremena ili brzine dok se ne definiše razmera.
-- Početi brzinskim Verletovim algoritmom ili metodom leapfrog sa fiksnim korakom. Korak odrediti testovima nezavisno od FPS-a. Drugi metod obrazložiti i jednako proveriti.
-- Odvojiti simulaciju od iscrtavanja ograničenim akumulatorom vremena i interpolacijom. Kvalitet i 30/60 FPS ne menjaju jednačine ni parametre scena.
-- Pod opterećenjem ograničiti nadoknađivanje vremena. Bezbednije je usporiti prikaz nego napraviti veliki nestabilan korak. Preskočiti vreme mirovanja računara.
-- Za haotične scene dozvoljeno je malo ublažavanje. Navesti i dokumentovati vrednost koja je ista za ubrzanje i potencijalnu energiju i stalna tokom epizode.
-- Referentnu osmicu proveriti objavljenim početnim uslovima i izvornim zakonom sile bez ublažavanja. Ublaženu verziju ne nazivati tačno periodičnom. Izglađivanje mreže je nezavisno od ublažavanja sile.
-- Ista scena, seme, korak i vreme moraju dati isti rezultat u granicama tolerancije. Podudarnost svakog bita među platformama nije potrebna.
-- Proveravati konačnost položaja, brzina, ubrzanja i energije. Sprečiti NaN, beskonačnost i neograničenu memoriju. Ne prikrivati greške korekcijama energije ili brzine.
+- Тачно три масе које се међусобно гравитационо привлаче. Довољна је раванска Њутнова динамика са 3D приказом.
+- Бездимензионе јединице уз `G = 1`. На CPU-у користити `Double`, прелаз на `Float` тек при предаји рендереру. Без физичких јединица времена или брзине док се не дефинише размера.
+- Почети брзинским Верлеовим алгоритмом или методом leapfrog са фиксним кораком. Корак одредити тестовима независно од FPS-а. Други метод образложити и једнако проверити.
+- Одвојити симулацију од исцртавања ограниченим акумулатором времена и интерполацијом. Квалитет и 30/60 FPS не мењају једначине ни параметре сцена.
+- Под оптерећењем ограничити надокнађивање времена. Безбедније је успорити приказ него направити велики нестабилан корак. Прескочити време мировања рачунара.
+- За хаотичне сцене дозвољено је мало ублажавање. Навести и документовати вредност која је иста за убрзање и потенцијалну енергију и стална током епизоде.
+- Референтну осмицу проверити објављеним почетним условима и изворним законом силе без ублажавања. Ублажену верзију не називати тачно периодичном. Изглађивање мреже је независно од ублажавања силе.
+- Иста сцена, семе, корак и време морају дати исти резултат у границама толеранције. Подударност сваког бита међу платформама није потребна.
+- Проверавати коначност положаја, брзина, убрзања и енергије. Спречити NaN, бесконачност и неограничену меморију. Не прикривати грешке корекцијама енергије или брзине.
 
-## 7. Iscrtavanje i performanse
+## 7. Исцртавање и перформансе
 
-- Linearno mešanje boja, kontrolisan sjaj i završno tonsko preslikavanje u SDR. Obavezna je dobra slika na običnom SDR ekranu. HDR/EDR nije uslov za prvo izdanje.
-- Smanjiti rezoluciju sjaja uz očuvanje detalja jezgara, tragova i mreže. Proveriti trake na tamnim gradijentima, oreole, preseke tragova i tanke linije.
-- Za tri objekta izbeći zahtevno praćenje zraka i glomazan 3D pogon.
-- Ponuditi Auto, High i Low. Na bateriji Auto daje prednost režimu 30 FPS i lakšoj naknadnoj obradi uz očuvanje brzine simulacije kada je moguće.
-- Ciljevi za M1 Pro sa jednim aktivnim ekranom na mrežnom napajanju su Auto 60 FPS do uključivo 4K i stabilnih 30 FPS na 5K, poželjno 60 FPS. Rezultate potvrditi merenjem.
-- Objaviti izmereni FPS, p95 trajanja kadra, potrošnju memorije, hardver, OS, rezoluciju, režim, podešavanja i napajanje. Ako ciljevi nisu dostignuti, prvo optimizovati sjaj, mrežu i bafere pa navesti ograničenja.
-- Ograničiti tačke tragova, resurse GPU-a i istovremene komande. Posle zagrevanja potrošnja memorije ne sme rasti s vremenom.
-- Posle zaustavljanja ne slati kadrove ni nastavljati simulaciju. Ispravno završiti poslate GPU komande. Ponovni start ne dodaje petlje iscrtavanja.
+- Линеарно мешање боја, контролисан сјај и завршно тонско пресликавање у SDR. Обавезна је добра слика на обичном SDR екрану. HDR/EDR није услов за прво издање.
+- Смањити резолуцију сјаја уз очување детаља језгара, трагова и мреже. Проверити траке на тамним градијентима, ореоле, пресеке трагова и танке линије.
+- За три објекта избећи захтевно праћење зрака и гломазан 3D погон.
+- Понудити Auto, High и Low. На батерији Auto даје предност режиму 30 FPS и лакшој накнадној обради уз очување брзине симулације када је могуће.
+- Циљеви за M1 Pro са једним активним екраном на мрежном напајању су Auto 60 FPS до укључиво 4K и стабилних 30 FPS на 5K, пожељно 60 FPS. Резултате потврдити мерењем.
+- Објавити измерени FPS, p95 трајања кадра, потрошњу меморије, хардвер, OS, резолуцију, режим, подешавања и напајање. Ако циљеви нису достигнути, прво оптимизовати сјај, мрежу и бафере па навести ограничења.
+- Ограничити тачке трагова, ресурсе GPU-а и истовремене команде. После загревања потрошња меморије не сме расти с временом.
+- После заустављања не слати кадрове ни настављати симулацију. Исправно завршити послате GPU команде. Поновни старт не додаје петље исцртавања.
 
-## 8. Integracija sa macOS-om
+## 8. Интеграција са macOS-ом
 
-- Realizovati pun `ScreenSaverView` sa inicijalizacijom, `startAnimation()`, `animateOneFrame()`, `stopAnimation()` i sistemskim podešavanjima. Obraditi ponovljena pokretanja i zaustavljanja i zakasnele pozive.
-- Čuvar ekrana ima jedan izvor kadrova. Sistemski poziv izričito crta u pauzirani `MTKView`. Pregled može imati sopstvenu petlju. Dva izvora ne smeju raditi zajedno.
-- Podešavanja čuvara čuvati pod posebnim identifikatorom `ScreenSaverDefaults`. Pregled ima istu šemu i početne vrednosti. Zajedničko skladište je opciono. Za ponavljanje podržati uvoz i izvoz.
-- Šejdere i resurse učitavati iz sopstvenog paketa bez pretpostavki o `Bundle.main`. Oba proizvoda moraju raditi bez izvornog koda i određene radne fascikle.
-- Svaki prikaz ima zasebno stanje simulacije i renderera. U prvom izdanju svaki ekran prikazuje svoju scenu bez rastezanja.
-- Obraditi Retina razmeru, promenu veličine, male preglede, nedostupne drawable objekte, promene ekrana, spavanje i buđenje. Proveriti veličinu i vidljivost nezavisno od `isPreview`. Preskočiti nulte dimenzije.
-- Ne presretati lozinke, zaključavanje ni globalne tastere. Izlaskom upravlja macOS. Ne tražiti Accessibility, Screen Recording niti druge nepotrebne dozvole.
-- Bez privatnih API-ja, izmena zaštite, sudo komandi, demona ili globalnih zakrpa. Ne popravljati životni ciklus pozivom `exit(0)` ili prekidanjem sistemskog procesa. Preostale probleme po verzijama sistema navesti kao ograničenja podrške.
+- Реализовати пун `ScreenSaverView` са иницијализацијом, `startAnimation()`, `animateOneFrame()`, `stopAnimation()` и системским подешавањима. Обрадити поновљена покретања и заустављања и закаснеле позиве.
+- Чувар екрана има један извор кадрова. Системски позив изричито црта у паузирани `MTKView`. Преглед може имати сопствену петљу. Два извора не смеју радити заједно.
+- Подешавања чувара чувати под посебним идентификатором `ScreenSaverDefaults`. Преглед има исту шему и почетне вредности. Заједничко складиште је опционо. За понављање подржати увоз и извоз.
+- Шејдере и ресурсе учитавати из сопственог пакета без претпоставки о `Bundle.main`. Оба производа морају радити без изворног кода и одређене радне фасцикле.
+- Сваки приказ има засебно стање симулације и рендерера. У првом издању сваки екран приказује своју сцену без растезања.
+- Обрадити Retina размеру, промену величине, мале прегледе, недоступне drawable објекте, промене екрана, спавање и буђење. Проверити величину и видљивост независно од `isPreview`. Прескочити нулте димензије.
+- Не пресретати лозинке, закључавање ни глобалне тастере. Изласком управља macOS. Не тражити Accessibility, Screen Recording нити друге непотребне дозволе.
+- Без приватних API-ја, измена заштите, sudo команди, демона или глобалних закрпа. Не поправљати животни циклус позивом `exit(0)` или прекидањем системског процеса. Преостале проблеме по верзијама система навести као ограничења подршке.
 
-## 9. Podešavanja i aplikacija za pregled
+## 9. Подешавања и апликација за преглед
 
-Jednostavna podešavanja sa dobrim početnim vrednostima
+Једноставна подешавања са добрим почетним вредностима
 
 - Gravity Fabric / Cinematic.
 - Auto / Chaotic / Figure Eight.
-- Brzina 0,5× / 1× / 2×.
-- Dužina tragova, jačina sjaja i osvetljenost mreže.
-- Kvalitet Auto / High / Low.
-- Vraćanje početnih vrednosti.
+- Брзина 0,5× / 1× / 2×.
+- Дужина трагова, јачина сјаја и осветљеност мреже.
+- Квалитет Auto / High / Low.
+- Враћање почетних вредности.
 
-Pregled dodatno nudi ceo ekran, pauzu, ponovno pokretanje, sledeću scenu, fiksno seme i podrazumevano skrivenu dijagnostiku. Za testove i snimanje omogućiti ponovljivo pokretanje uz zadatu scenu, seme i veličinu kadra. Prečice važe samo u aplikaciji za pregled.
+Преглед додатно нуди цео екран, паузу, поновно покретање, следећу сцену, фиксно семе и подразумевано скривену дијагностику. За тестове и снимање омогућити поновљиво покретање уз задату сцену, семе и величину кадра. Пречице важе само у апликацији за преглед.
 
-## 10. Provera i prihvatanje
+## 10. Провера и прихватање
 
-**Fizika i logika.** Automatizovati provere simetrije sila u paru, održanja impulsa, ponovljivosti, trajanja i kapaciteta tragova, prelaza i dugih pauza. Porediti 30 i 60 FPS pri istom vremenu simulacije.
+**Физика и логика.** Аутоматизовати провере симетрије сила у пару, одржања импулса, поновљивости, трајања и капацитета трагова, прелаза и дугих пауза. Поредити 30 и 60 FPS при истом времену симулације.
 
-Za nedegenerisani problem dva tela tokom 100 perioda i referentnu osmicu tokom 20 perioda početni prag greške energije je `max |E(t) − E(0)| / (K(0) + |U(0)|) ≤ 10⁻⁴`. To je normalizacija testa na konačnom intervalu, bez poređenja haotičnih putanja do beskonačnosti. Proveriti povratak osmice posle jednog perioda uz dokumentovanu prostornu toleranciju. Uslove i period uzeti iz primarnih izvora uz uvažavanje preciznosti.
+За недегенерисани проблем два тела током 100 периода и референтну осмицу током 20 периода почетни праг грешке енергије је `max |E(t) − E(0)| / (K(0) + |U(0)|) ≤ 10⁻⁴`. То је нормализација теста на коначном интервалу, без поређења хаотичних путања до бесконачности. Проверити повратак осмице после једног периода уз документовану просторну толеранцију. Услове и период узети из примарних извора уз уважавање прецизности.
 
-Izvršiti svaku scenu, uključujući Figure Eight, tokom cele epizode pri svim brzinama. Proveriti konačnost stanja, kompoziciju i bezbedne izlaske na granicama. Test od 20 perioda nije dovoljan. Testovi bliskih prolazaka i bekstva moraju proveriti bezbedan završetak bez prikrivanja grešaka.
+Извршити сваку сцену, укључујући Figure Eight, током целе епизоде при свим брзинама. Проверити коначност стања, композицију и безбедне изласке на границама. Тест од 20 периода није довољан. Тестови блиских пролазака и бекства морају проверити безбедан завршетак без прикривања грешака.
 
-**Slika.** Priložiti bar tri stvarna kadra renderera — pregled Gravity Fabric, bliski prolazak i Cinematic. Snimiti 30–60 sekundi kretanja sa promenom epizode. Ne koristiti generisane ilustracije kao zamenu. Pregledati snimke i ispraviti vidljive nedostatke.
+**Слика.** Приложити бар три стварна кадра рендерера — преглед Gravity Fabric, блиски пролазак и Cinematic. Снимити 30–60 секунди кретања са променом епизоде. Не користити генерисане илустрације као замену. Прегледати снимке и исправити видљиве недостатке.
 
-Odbaciti tri obična kruga sa linijama, gubitak boje usled sjaja, dominantnu ili treperavu mrežu, stepenaste tragove, trzaje kamere, često odsecanje na ivicama i duge prazne scene. Lep kadar ne nadoknađuje loše kretanje.
+Одбацити три обична круга са линијама, губитак боје услед сјаја, доминантну или трепераву мрежу, степенасте трагове, трзаје камере, често одсецање на ивицама и дуге празне сцене. Леп кадар не надокнађује лоше кретање.
 
-**Sistem.** Proveriti instalirani modul u sistemskom pregledu i preko celog ekrana, izlazak, ponovno pokretanje, podešavanja, spavanje i buđenje. Obaviti bar 20 sistemskih ciklusa pokretanja i zaustavljanja i 60 minuta neprekidnog rada. Proveriti dva monitora ako su dostupna, inače to navesti.
+**Систем.** Проверити инсталирани модул у системском прегледу и преко целог екрана, излазак, поновно покретање, подешавања, спавање и буђење. Обавити бар 20 системских циклуса покретања и заустављања и 60 минута непрекидног рада. Проверити два монитора ако су доступна, иначе то навести.
 
-## 11. Redosled realizacije
+## 11. Редослед реализације
 
-1. Proveriti dostupnost macOS-a i Xcode-a i učitavanje minimalnog Metal čuvara ekrana. Odmah utvrditi prepreke platforme.
-2. Napraviti zajednički renderer i pregled. Prvo dovršiti zvezdu, trag, pravilno kretanje tri tela, svetlo pa mrežu. Složen meni podešavanja ostaviti za kasnije.
-3. Uključiti proverenu fiziku, biblioteku scena i glatke prelaze. Privremenu animaciju za podešavanje svetla potpuno zameniti pravom simulacijom.
-4. Doterati oba režima, kameru, izglađivanje i tamne tonove. Snimiti i pregledati video.
-5. Završiti integraciju, podešavanja, upravljanje resursima, optimizaciju, provere prihvatanja, ispravke i pakovanje.
+1. Проверити доступност macOS-а и Xcode-а и учитавање минималног Metal чувара екрана. Одмах утврдити препреке платформе.
+2. Направити заједнички рендерер и преглед. Прво довршити звезду, траг, правилно кретање три тела, светло па мрежу. Сложен мени подешавања оставити за касније.
+3. Укључити проверену физику, библиотеку сцена и глатке прелазе. Привремену анимацију за подешавање светла потпуно заменити правом симулацијом.
+4. Дотерати оба режима, камеру, изглађивање и тамне тонове. Снимити и прегледати видео.
+5. Завршити интеграцију, подешавања, управљање ресурсима, оптимизацију, провере прихватања, исправке и паковање.
 
-Posle prvog uspešnog prevođenja prototipa obavezna je vizuelna dorada.
+После првог успешног превођења прототипа обавезна је визуелна дорада.
 
-## 12. Isporuka
+## 12. Испорука
 
-- Izvorni kod i ponovljiv projekat sa komandama za izgradnju i testiranje.
-- Ako je dostupan Mac, arhiva sa proverenim čuvarom ekrana i aplikacijom.
-- README sa izgradnjom, instalacijom i uklanjanjem samo ovog modula, podešavanjima, arhitekturom, fizičkim pretpostavkama, izvorima scena, proverenim verzijama sistema i ograničenjima.
-- Izveštaji o testovima, performansama i vizuelnoj proveri sa slikama i videom.
-- Jasno razlikovati razvojne verzije i potpisana notarizovana izdanja. Ne pretpostavljati dostupnost Developer ID podataka niti izjednačavati ad hoc potpis sa notarizacijom. Ne isključivati Gatekeeper. Automatska instalacija i uključivanje zahtevaju zasebnu dozvolu korisnika.
+- Изворни код и поновљив пројекат са командама за изградњу и тестирање.
+- Ако је доступан Mac, архива са провереним чуваром екрана и апликацијом.
+- README са изградњом, инсталацијом и уклањањем само овог модула, подешавањима, архитектуром, физичким претпоставкама, изворима сцена, провереним верзијама система и ограничењима.
+- Извештаји о тестовима, перформансама и визуелној провери са сликама и видеом.
+- Јасно разликовати развојне верзије и потписана нотаризована издања. Не претпостављати доступност Developer ID података нити изједначавати ad hoc потпис са нотаризацијом. Не искључивати Gatekeeper. Аутоматска инсталација и укључивање захтевају засебну дозволу корисника.
 
-Bez macOS-a ili izvršnog okruženja na Macu pripremiti kod i dostupne testove bez tvrdnji o izgradnji, instalaciji ili proveri paketa. Navesti preostale provere na Macu. Odvojiti realizovano, provereno i neprovereno.
+Без macOS-а или извршног окружења на Mac рачунару припремити код и доступне тестове без тврдњи о изградњи, инсталацији или провери пакета. Навести преостале провере на Mac рачунару. Одвојити реализовано, проверено и непроверено.
 
-Glavni kriterijum je želja da čuvar ekrana ostane uključen zbog kretanja, svetla i kompozicije. Sama tehnička ispravnost nije dovoljna.
+Главни критеријум је жеља да чувар екрана остане укључен због кретања, светла и композиције. Сама техничка исправност није довољна.
 
-## Glavni tehnički izvori
+## Главни технички извори
 
 - [Apple Screen Saver](https://developer.apple.com/documentation/screensaver)
 - [Apple ScreenSaverView](https://developer.apple.com/documentation/screensaver/screensaverview)
 - [Apple MTKView](https://developer.apple.com/documentation/metalkit/mtkview)
-- [Richard Montgomery, UCSC — početni uslovi osmice i materijali o orbiti](https://people.ucsc.edu/~rmont/Nbdy/NbdyB.html)
+- [Richard Montgomery, UCSC — почетни услови осмице и материјали о орбити](https://people.ucsc.edu/~rmont/Nbdy/NbdyB.html)
 
-Pre realizacije proveriti dostupnost API-ja i zahteve za potpisivanje u instaliranom SDK-u i Appleovoj dokumentaciji. Možete proučiti druge projekte. Pre kopiranja koda ili resursa proverite licence.
+Пре реализације проверити доступност API-ја и захтеве за потписивање у инсталираном SDK-у и документацији компаније Apple. Можете проучити друге пројекте. Пре копирања кода или ресурса проверите лиценце.

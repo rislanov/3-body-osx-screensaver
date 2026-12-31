@@ -1,6 +1,6 @@
 # Проверка регрессии с чёрным предпросмотром установленной заставки
 
-[English](black-preview-0.1.3.md) · [Русский](black-preview-0.1.3_RU.md) · [Srpski](black-preview-0.1.3_SR.md)
+[English](black-preview-0.1.3.md) · [Русский](black-preview-0.1.3_RU.md) · [Српски](black-preview-0.1.3_SR.md)
 
 10 ноября 2026 года. Локальная версия 0.1.3 / сборка 14, MacBook Air M4, macOS 26.7.2. Проверка вне CI на неопубликованной сборке.
 

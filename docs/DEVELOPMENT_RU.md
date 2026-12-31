@@ -1,6 +1,6 @@
 # Руководство разработчика
 
-[English](DEVELOPMENT.md) · [Русский](DEVELOPMENT_RU.md) · [Srpski](DEVELOPMENT_SR.md)
+[English](DEVELOPMENT.md) · [Русский](DEVELOPMENT_RU.md) · [Српски](DEVELOPMENT_SR.md)
 
 Требования и команды сборки приведены в [README](../README_RU.md), упаковка описана в [руководстве по выпуску](RELEASING_RU.md).
 

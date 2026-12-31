@@ -1,6 +1,6 @@
 # План автоматизации выпуска
 
-[English](2026-11-10-release-pipeline.md) · [Русский](2026-11-10-release-pipeline_RU.md) · [Srpski](2026-11-10-release-pipeline_SR.md)
+[English](2026-11-10-release-pipeline.md) · [Русский](2026-11-10-release-pipeline_RU.md) · [Српски](2026-11-10-release-pipeline_SR.md)
 
 **Цель** — создавать версионные пакеты PKG и ZIP и публиковать выпуски на GitHub по тегу начиная с 0.1.0.
 

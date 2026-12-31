@@ -1,6 +1,6 @@
 # Historical development acceptance report
 
-[English](ACCEPTANCE.md) · [Русский](ACCEPTANCE_RU.md) · [Srpski](ACCEPTANCE_SR.md)
+[English](ACCEPTANCE.md) · [Русский](ACCEPTANCE_RU.md) · [Српски](ACCEPTANCE_SR.md)
 
 This report records the pre-release development build labeled **1.0.9 / build 10**. Public versioning now begins at **0.1.0 / build 11**. Historical measurements and filenames below retain their original labels; they are not a new acceptance run for 0.1.0.
 

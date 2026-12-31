@@ -1,52 +1,52 @@
-# Arhivski izveštaj o prihvatanju razvojne verzije
+# Архивски извештај о прихватању развојне верзије
 
-[English](ACCEPTANCE.md) · [Русский](ACCEPTANCE_RU.md) · [Srpski](ACCEPTANCE_SR.md)
+[English](ACCEPTANCE.md) · [Русский](ACCEPTANCE_RU.md) · [Српски](ACCEPTANCE_SR.md)
 
-Izveštaj se odnosi na probnu verziju **1.0.9 / izgradnja 10**. Javne verzije počinju sa **0.1.0 / izgradnja 11**. Merenja i imena datoteka zadržavaju stare oznake. Provere nisu ponovljene za 0.1.0.
+Извештај се односи на пробну верзију **1.0.9 / изградња 10**. Јавне верзије почињу са **0.1.0 / изградња 11**. Мерења и имена датотека задржавају старе ознаке. Провере нису поновљене за 0.1.0.
 
-Ažurirano 10. novembra 2026. **1.0.9, izgradnja 10**. Instalirani modul prošao je tri uzastopna pokretanja preko celog ekrana i pet minuta posmatranja. Korisnik je potvrdio kretanje, različite početne kompozicije i odsustvo crnog ekrana. **Prihvatanje prema prvobitnom zadatku nije završeno.** Nisu provereni rad od jednog sata, 20 sistemskih ciklusa, spavanje i buđenje i više ekrana.
+Ажурирано 10. новембра 2026. **1.0.9, изградња 10**. Инсталирани модул прошао је три узастопна покретања преко целог екрана и пет минута посматрања. Корисник је потврдио кретање, различите почетне композиције и одсуство црног екрана. **Прихватање према првобитном задатку није завршено.** Нису проверени рад од једног сата, 20 системских циклуса, спавање и буђење и више екрана.
 
-## Uslovi provere
+## Услови провере
 
-MacBook Air M4, 10 CPU / 10 GPU jezgara, 24 GB RAM-a, ugrađeni ekran 2880×1864, macOS 26.7.2 (25G332), Xcode 26.5, baterija. Skaliranje je dalo prikaz od 1710×1107 tačaka i **drawable od 3420×2214 piksela**. Dimenzije se razlikuju od rezolucije panela.
+MacBook Air M4, 10 CPU / 10 GPU језгара, 24 GB RAM-а, уграђени екран 2880×1864, macOS 26.7.2 (25G332), Xcode 26.5, батерија. Скалирање је дало приказ од 1710×1107 тачака и **drawable од 3420×2214 пиксела**. Димензије се разликују од резолуције панела.
 
-Cilj je macOS 14.0, arm64. Nisu provereni M1 Pro, Intel, druge verzije macOS-a, spoljni ekrani 4K/5K ni više monitora. Lokalni potpis je ad hoc, bez Developer ID i notarizacije.
+Циљ је macOS 14.0, arm64. Нису проверени M1 Pro, Intel, друге верзије macOS-а, спољни екрани 4K/5K ни више монитора. Локални потпис је ad hoc, без Developer ID и нотаризације.
 
-Instalirana dijagnostička verzija ima opcionu sondu koju redovno izdanje nema. Iscrtavanje i životni ciklus su isti. Dodatni Metal kompajler za Xcode nije bio dostupan pa su oba paketa pri inicijalizaciji lokalno prevodila priloženi kod šejdera preko Metala. Delimično preuzimanje alata je prekinuto. Za rad nisu potrebni.
+Инсталирана дијагностичка верзија има опциону сонду коју редовно издање нема. Исцртавање и животни циклус су исти. Додатни Metal компајлер за Xcode није био доступан па су оба пакета при иницијализацији локално преводила приложени код шејдера преко система Metal. Делимично преузимање алата је прекинуто. За рад нису потребни.
 
-## Realizovano ponašanje
+## Реализовано понашање
 
-Oba paketa dele fiziku, kameru, stanje scene, podešavanja i Metal renderer. Gravity Fabric i Cinematic imaju osam proverenih scena, konačne epizode, bezbedne izlaske i blage prelaze bez preklapanja dve trojke. Koriste se linearni HDR baferi, sjaj smanjene rezolucije, tonsko preslikavanje u SDR, analitičko izglađivanje linija i ditering tamnih gradijenata.
+Оба пакета деле физику, камеру, стање сцене, подешавања и Metal рендерер. Gravity Fabric и Cinematic имају осам проверених сцена, коначне епизоде, безбедне изласке и благе прелазе без преклапања две тројке. Користе се линеарни HDR бафери, сјај смањене резолуције, тонско пресликавање у SDR, аналитичко изглађивање линија и дитеринг тамних градијената.
 
-Jedan sistemski poziv animacije upravlja pauziranim MTKView prikazom. U obradi su do tri GPU komande. Tragovi i baferi temena su ograničeni. Resursi se učitavaju iz sopstvenog paketa.
+Један системски позив анимације управља паузираним MTKView приказом. У обради су до три GPU команде. Трагови и бафери темена су ограничени. Ресурси се учитавају из сопственог пакета.
 
-Podešavanja podržavaju uvoz i izvoz JSON-a. Novo seme podrazumevano nasumično rotira proverenu putanju bez promene energije ili dodatnih sila. Fiksno seme i izvezena epizoda daju determinističko ponavljanje. Pregled nudi pauzu, ceo ekran, sledeću scenu, ponovni start, dijagnostiku i snimanje slika i videa produkcijskim rendererom.
+Подешавања подржавају увоз и извоз JSON-а. Ново семе подразумевано насумично ротира проверену путању без промене енергије или додатних сила. Фиксно семе и извезена епизода дају детерминистичко понављање. Преглед нуди паузу, цео екран, следећу сцену, поновни старт, дијагностику и снимање слика и видеа продукцијским рендерером.
 
-## Automatske provere
+## Аутоматске провере
 
-**Svih 15 testova jezgra prošlo je bez grešaka.** [Izlaz testova](validation/core-tests-1.0.9.log).
+**Свих 15 тестова језгра прошло је без грешака.** [Излаз тестова](validation/core-tests-1.0.9.log).
 
-Obim provera
+Обим провера
 
-- Simetrija sila u paru, održanje impulsa i determinističko stanje.
-- Ekscentrična orbita dva tela (`e = 0.4`), 100 perioda. Najveća normalizovana greška energije **7,10×10⁻⁸** ispod je praga `10⁻⁴`.
-- Referentna osmica bez ublažavanja tokom 20 perioda daje **3,55×10⁻⁸**, ispod istog praga. Tolerancija povratka posle perioda je 0,001 svetske jedinice zbog zaokruživanja i fiksnog koraka.
-- Isti fizički rezultati pri 30/60 FPS. Pauza od sata ne pokreće nadoknadu.
-- Ograničena istorija i trajanje tragova, prelazi, bezbedni bliski prolasci i bekstva.
-- Konačnost stanja tokom maksimalnog intervala svih osam scena uz zagrevanje i brzinu 2×.
-- Provera pri 0,5×/1×/2× do redovnog ili dokumentovanog bezbednosnog završetka.
-- Kompozicija sa semenom 17 za osam scena × tri brzine × dva režima × tri formata. Do prelaza centri zvezda ostaju unutar 95% NDC.
-- Odsecanje u Cinematic, ponavljanje kasnijih epizoda, nasumična početna orijentacija, očuvanje energije pri rotaciji, fiksno seme i migracija starog JSON-a podešavanja.
+- Симетрија сила у пару, одржање импулса и детерминистичко стање.
+- Ексцентрична орбита два тела (`e = 0.4`), 100 периода. Највећа нормализована грешка енергије **7,10×10⁻⁸** испод је прага `10⁻⁴`.
+- Референтна осмица без ублажавања током 20 периода даје **3,55×10⁻⁸**, испод истог прага. Толеранција повратка после периода је 0,001 светске јединице због заокруживања и фиксног корака.
+- Исти физички резултати при 30/60 FPS. Пауза од сата не покреће надокнаду.
+- Ограничена историја и трајање трагова, прелази, безбедни блиски проласци и бекства.
+- Коначност стања током максималног интервала свих осам сцена уз загревање и брзину 2×.
+- Провера при 0,5×/1×/2× до редовног или документованог безбедносног завршетка.
+- Композиција са семеном 17 за осам сцена × три брзине × два режима × три формата. До прелаза центри звезда остају унутар 95% NDC.
+- Одсецање у Cinematic, понављање каснијих епизода, насумична почетна оријентација, очување енергије при ротацији, фиксно семе и миграција старог JSON-а подешавања.
 
-Test paketa prošao je **20 ciklusa** uz zadržavanje zaustavljenih instanci ScreenSaverView. Provereni su ponovni start, smena drawable oznaka, zaustavljanje, zakasneli pozivi, nastavak, nulte dimenzije, podešavanja, poništavanje slabih referenci na renderer i MTKView i uklanjanje sopstvenih rasterskih podataka i zahteva za podlogom. [Izlaz testa](validation/lifecycle-1.0.9.log).
+Тест пакета прошао је **20 циклуса** уз задржавање заустављених инстанци ScreenSaverView. Проверени су поновни старт, смена drawable ознака, заустављање, закаснели позиви, наставак, нулте димензије, подешавања, поништавање слабих референци на рендерер и MTKView и уклањање сопствених растерских података и захтева за подлогом. [Излаз теста](validation/lifecycle-1.0.9.log).
 
-Završni test memorije nije prošao na 1.0.8, a prošao je na 1.0.9. Ispravljen je uslov da se svaki CALayer oslobodi jer predak sa slojem može zadržati implicitni podređeni sloj. Sada se proveravaju oslobađanje sopstvenih resursa i odsustvo rasterskog sadržaja. **Ovo ne potvrđuje 20 ciklusa u sistemskom procesu.**
+Завршни тест меморије није прошао на 1.0.8, а прошао је на 1.0.9. Исправљен је услов да се сваки CALayer ослободи јер предак са слојем може задржати имплицитни подређени слој. Сада се проверавају ослобађање сопствених ресурса и одсуство растерског садржаја. **Ово не потврђује 20 циклуса у системском процесу.**
 
-## Pet minuta rada instaliranog modula i memorija
+## Пет минута рада инсталираног модула и меморија
 
-Korisnik je odobrio instalaciju za svoj nalog. Posle nove prijave 1.0.9 je radila u procesu PID 74792. Posmatrač je samo čitao stanje istog pogona i procesa na pet sekundi tokom **300,025 s**, ukupno 61 uzorak. Korisnik je potvrdio neprekidno kretanje, odsustvo crnog ekrana i promenjenu početnu kompoziciju. Modul je radio do ručnog izlaska. Ispod je samo posmatrani interval.
+Корисник је одобрио инсталацију за свој налог. После нове пријаве 1.0.9 је радила у процесу PID 74792. Посматрач је само читао стање истог погона и процеса на пет секунди током **300,025 s**, укупно 61 узорак. Корисник је потврдио непрекидно кретање, одсуство црног екрана и промењену почетну композицију. Модул је радио до ручног изласка. Испод је само посматрани интервал.
 
-| Proteklo vreme | Fizička memorija |
+| Протекло време | Физичка меморија |
 |---:|---:|
 | 0 s | 238,2 MB |
 | 60 s | 238,9 MB |
@@ -55,87 +55,87 @@ Korisnik je odobrio instalaciju za svoj nalog. Posle nove prijave 1.0.9 je radil
 | 240 s | 238,9 MB |
 | 300 s | 238,9 MB |
 
-Prosečno opterećenje CPU-a bilo je **5,06% jednog jezgra**, najviše 6,1%. Praćeni su memorija i životni ciklus bez novog merenja snage. [Sažetak u JSON-u](validation/soak-1.0.9.json).
+Просечно оптерећење CPU-а било је **5,06% једног језгра**, највише 6,1%. Праћени су меморија и животни циклус без новог мерења снаге. [Сажетак у JSON-у](validation/soak-1.0.9.json).
 
-Još dva kratka pokretanja preko celog ekrana pokazala su kretanje i različite početne položaje. To potvrđuju korisnik i tri različita semena. Stare instance su beležile `ignored-ended-session` bez ponovnog stvaranja renderera. Posle svakog izlaska zabeleženi su završetak pogona, zaustavljanje i oslobađanje resursa. CPU se vratio na 0,0% pri prikazanoj preciznosti.
+Још два кратка покретања преко целог екрана показала су кретање и различите почетне положаје. То потврђују корисник и три различита семена. Старе инстанце су бележиле `ignored-ended-session` без поновног стварања рендерера. После сваког изласка забележени су завршетак погона, заустављање и ослобађање ресурса. CPU се вратио на 0,0% при приказаној прецизности.
 
-Odmah posle izlazaka zauzeće je bilo **17,5 → 24,7 → 25,0 MB**. Posle odloženog sistemskog čišćenja palo je na **17,6 MB**, blizu prvog izlaska. Verzija 1.0.8 je posle tri izlaska zadržala 81,8 MB, uključujući 43,9 MB bafera CoreAnimation.
+Одмах после излазака заузеће је било **17,5 → 24,7 → 25,0 MB**. После одложеног системског чишћења пало је на **17,6 MB**, близу првог изласка. Верзија 1.0.8 је после три изласка задржала 81,8 MB, укључујући 43,9 MB бафера CoreAnimation.
 
-Posle trećeg izlaska na hipu su ostala dva mala kontejnera ThreeBodyView bez instanci Renderer, Scene ili MTKView. Alat `leaks` prijavio je **0 curenja / 0 izgubljenih bajtova**. Reference dva objekta NSViewBackingLayerContents vode kroz sistemske slojeve ScreenSaverView i LegacyViewController/LegacyExtensionManager. Posle odloženog čišćenja ostao je jedan bafer od 7488 KB. Imena klasa potiču iz čitanja grafa memorije. Program ne koristi privatne API-je.
+После трећег изласка на хипу су остала два мала контејнера ThreeBodyView без инстанци Renderer, Scene или MTKView. Алат `leaks` пријавио је **0 цурења / 0 изгубљених бајтова**. Референце два објекта NSViewBackingLayerContents воде кроз системске слојеве ScreenSaverView и LegacyViewController/LegacyExtensionManager. После одложеног чишћења остао је један бафер од 7488 KB. Имена класа потичу из читања графа меморије. Програм не користи приватне API-је.
 
-U posmatranom intervalu uklonjeno je uočeno zadržavanje sopstvenih resursa i memorija je stabilna. Curenje na drugim sistemima, u drugim konfiguracijama ili pri dužem radu nije isključeno.
+У посматраном интервалу уклоњено је уочено задржавање сопствених ресурса и меморија је стабилна. Цурење на другим системима, у другим конфигурацијама или при дужем раду није искључено.
 
-## Ranije merenje snage u 1.0.8
+## Раније мерење снаге у 1.0.8
 
-Merenje prethodi promenama memorije u 1.0.9. Ne pripisujte ga verziji 1.0.9.
+Мерење претходи променама меморије у 1.0.9. Не приписујте га верзији 1.0.9.
 
-Korisnik je ručno pokrenuo `powermetrics` uz posebno odobren sudo izuzetak za dijagnostiku. Proizvod nema te privilegije. Treće vidljivo pokretanje ručno je završeno posle oko 47 s. Početak, dijagnostički snimak i izlazak su izostavljeni. Stabilan interval 9. novembra 2026. od 22:50:35 do 22:51:00 UTC dao je 24 uzorka od oko sekunde. Baterija, drawable 3420×2214, oko 30 FPS.
+Корисник је ручно покренуо `powermetrics` уз посебно одобрен sudo изузетак за дијагностику. Производ нема те привилегије. Треће видљиво покретање ручно је завршено после око 47 s. Почетак, дијагностички снимак и излазак су изостављени. Стабилан интервал 9. новембра 2026. од 22:50:35 до 22:51:00 UTC дао је 24 узорка од око секунде. Батерија, drawable 3420×2214, око 30 FPS.
 
-| Mera | Stabilan interval |
+| Мера | Стабилан интервал |
 |---|---:|
-| CPU procesa čuvara ekrana | 5,19% jednog jezgra, p95 5,74% |
-| Snaga CPU-a na celom čipu | 0,406 W |
-| Snaga GPU-a na celom čipu | 0,458 W |
-| Udeo vremena aktivnosti GPU-a | 61,35% |
+| CPU процеса чувара екрана | 5,19% једног језгра, p95 5,74% |
+| Снага CPU-а на целом чипу | 0,406 W |
+| Снага GPU-а на целом чипу | 0,458 W |
+| Удео времена активности GPU-а | 61,35% |
 
-Pre pokretanja 18 uzoraka radne površine dalo je CPU 0,308 W i GPU 0,116 W. Ukupna razlika od oko 0,44 W samo je orijentir pri promenljivom pozadinskom opterećenju. Ne izdvaja snagu aplikacije. Aktivnost GPU-a meri udeo vremena rada, a ne iskorišćenost računskog kapaciteta. Vreme GPU-a po procesu na ovom Macu nije dovoljno za takvu procenu. Energy Impact se ne izražava u vatima.
+Пре покретања 18 узорака радне површине дало је CPU 0,308 W и GPU 0,116 W. Укупна разлика од око 0,44 W само је оријентир при променљивом позадинском оптерећењу. Не издваја снагу апликације. Активност GPU-а мери удео времена рада, а не искоришћеност рачунског капацитета. Време GPU-а по процесу на овом Mac рачунару није довољно за такву процену. Energy Impact се не изражава у ватима.
 
-## Ranija merenja van ekrana
+## Ранија мерења ван екрана
 
-Stara merenja zajedničkog renderera ne mere aktuelni prikaz preko celog ekrana. Svaki test na M4 na bateriji imao je 3 s zagrevanja i 30 s merenja sa stvarnom teksturom Metala van ekrana bez povratnog čitanja.
+Стара мерења заједничког рендерера не мере актуелни приказ преко целог екрана. Сваки тест на M4 на батерији имао је 3 s загревања и 30 s мерења са стварном текстуром система Metal ван екрана без повратног читања.
 
-| Rezolucija teksture | Kvalitet | Poslati FPS | Interval p95 | GPU p95 | Memorija posle zagrevanja |
+| Резолуција текстуре | Квалитет | Послати FPS | Интервал p95 | GPU p95 | Меморија после загревања |
 |---|---|---:|---:|---:|---:|
 | 3840×2160 | Auto | 30,00 | 33,36 ms | 12,55 ms | 189,7–190,9 MiB |
 | 3840×2160 | High | 60,00 | 17,43 ms | 12,87 ms | 215,3–217,7 MiB |
 | 5120×2880 | Auto | 30,03 | 34,12 ms | 19,63 ms | 277,6–277,8 MiB |
 
-Interval p95 opisuje ritam slanja sa CPU-a, a GPU p95 razliku završnog i početnog vremena izvršavanja bafera komandi na GPU-u. Ne mere kašnjenje prikaza na ekranu. Memorija obuhvata proces i pripisane GPU resurse. Kratka merenja posle zagrevanja ne zamenjuju dug test. Prvo merenje sa prekrivenim prozorom je izostavljeno.
+Интервал p95 описује ритам слања са CPU-а, а GPU p95 разлику завршног и почетног времена извршавања бафера команди на GPU-у. Не мере кашњење приказа на екрану. Меморија обухвата процес и приписане GPU ресурсе. Кратка мерења после загревања не замењују дуг тест. Прво мерење са прекривеним прозором је изостављено.
 
-## Vizuelni materijali
+## Визуелни материјали
 
-Slike su dobijene direktno iz produkcijskog renderera.
+Слике су добијене директно из продукцијског рендерера.
 
-- [Pregled režima Gravity Fabric](media/gravity-fabric.png).
-- [Bliski prolazak](media/close-approach.png).
+- [Преглед режима Gravity Fabric](media/gravity-fabric.png).
+- [Блиски пролазак](media/close-approach.png).
 - [Cinematic](media/cinematic.png).
-- [Niz kadrova kretanja](media/motion-contact-sheet.jpg).
-- [Niz kadrova prelaza](media/transition-contact-sheet.jpg).
+- [Низ кадрова кретања](media/motion-contact-sheet.jpg).
+- [Низ кадрова прелаза](media/transition-contact-sheet.jpg).
 
-Raniji snimak van realnog vremena traje 40 s, 1280×800, 30 FPS. Prelazi su zatraženi na 18 i 28 s, a Cinematic je izabran u mraku na 29,5 s. Fizika i šejderi su isti. Stvarna učestalost prikaza nije merena. Za ponavljanje koristite komandu za snimanje iz [vodiča za razvoj](DEVELOPMENT_SR.md#reprodukcija-i-snimanje). Video ostaje lokalno.
+Ранији снимак ван реалног времена траје 40 s, 1280×800, 30 FPS. Прелази су затражени на 18 и 28 s, а Cinematic је изабран у мраку на 29,5 s. Физика и шејдери су исти. Стварна учесталост приказа није мерена. За понављање користите команду за снимање из [водича за развој](DEVELOPMENT_SR.md#репродукција-и-снимање). Видео остаје локално.
 
-Ispravljeni su previše vidljiva mreža pri vrhu, obrnuta perspektiva, presvetli tragovi i odsecanje u Cinematic. Nizovi kadrova pokazuju jednu trojku, neprekidnu pozadinu i zamenu scene u mraku. Slike su iz ranijeg snimanja bez novog merenja za 1.0.9. Konačnu vizuelnu ocenu daje vlasnik.
+Исправљени су превише видљива мрежа при врху, обрнута перспектива, пресветли трагови и одсецање у Cinematic. Низови кадрова показују једну тројку, непрекидну позадину и замену сцене у мраку. Слике су из ранијег снимања без новог мерења за 1.0.9. Коначну визуелну оцену даје власник.
 
-## Istraga životnog ciklusa i istorija verzija
+## Истрага животног циклуса и историја верзија
 
-| Verzija | Zapažanja i izmene |
+| Верзија | Запажања и измене |
 |---|---|
-| 1.0.1 | Zaobilaženje MTKView.draw() koristilo je keširani drawable i zamrzavalo sliku. Delegat sada menja drawable objekte. Regresioni test je pao pre ispravke i prošao posle. Korisnik je potvrdio kretanje preko celog ekrana. |
-| 1.0.2 | Obe kompozicije su spuštene za 12% visine ekrana zbog sistemskog sata, u prikazu i proverama granica. Test od jednog sata prekinut je posle oko dva minuta i nije uračunat. |
-| 1.0.3 | Isprobani su RG11B10Float za HDR i sjaj i keširanje izvora napajanja na sekundu. Na 2880×1864 memorija van ekrana pala je sa 153,8–157,1 na 130,8–131,4 MiB, a GPU p95 sa 10,87 na 5,85 ms. Sledeći prikaz preko celog ekrana bio je crn. |
-| 1.0.4 | Dodata je opciona dijagnostika. Uz crn ekran snimci scene bili su ispravni, što potvrđuje samo iscrtavanje van ekrana. |
-| 1.0.5 | Vraćen je RGBA16Float. Ekran je ostao crn, pa format nije bio jedini uzrok. Kontrolni Flurry je radio. |
-| 1.0.6 | Prikaz kroz transakciju pomogao je pri prvom pokretanju, drugo je dalo crn ekran. Proces je nastavio da crta posle izlaska. Memorija je porasla sa oko 249 na 441 MB, CPU sa 3,2% na 7,7% jezgra. Merenja snage pri kvaru su isključena. |
-| 1.0.7 | Renderer i MTKView se oslobađaju pri zaustavljanju i odvajanju. Kraj konkretnog pogona prati se javnim stanjem NSRunningApplication. Dva uspešna pokretanja, ali dnevnici pokazuju da je sistem uz novi prikaz ponovo pokrenuo stari i udvostručio renderere. |
-| 1.0.8 | Zapamćen je identitet završenog pogona i sprečen povratak sesije. Tri uspešna pokretanja bez dvostrukih renderera. Preostala memorija porasla je na 81,8 MB pa je istraga nastavljena. |
-| 1.0.9 | Dodati su nasumičan start i fiksna semena za ponavljanje. Za jednobojnu pozadinu updateLayer() zamenjuje nasleđeno rastersko crtanje. Sadržaj sopstvenih slojeva se čisti pri zaustavljanju. Oslobađanje je provereno zadržavanjem prikaza i analizom sistemske memorije. Rezultati su iznad. |
+| 1.0.1 | Заобилажење MTKView.draw() користило је кеширани drawable и замрзавало слику. Делегат сада мења drawable објекте. Регресиони тест је пао пре исправке и прошао после. Корисник је потврдио кретање преко целог екрана. |
+| 1.0.2 | Обе композиције су спуштене за 12% висине екрана због системског сата, у приказу и проверама граница. Тест од једног сата прекинут је после око два минута и није урачунат. |
+| 1.0.3 | Испробани су RG11B10Float за HDR и сјај и кеширање извора напајања на секунду. На 2880×1864 меморија ван екрана пала је са 153,8–157,1 на 130,8–131,4 MiB, а GPU p95 са 10,87 на 5,85 ms. Следећи приказ преко целог екрана био је црн. |
+| 1.0.4 | Додата је опциона дијагностика. Уз црн екран снимци сцене били су исправни, што потврђује само исцртавање ван екрана. |
+| 1.0.5 | Враћен је RGBA16Float. Екран је остао црн, па формат није био једини узрок. Контролни Flurry је радио. |
+| 1.0.6 | Приказ кроз трансакцију помогао је при првом покретању, друго је дало црн екран. Процес је наставио да црта после изласка. Меморија је порасла са око 249 на 441 MB, CPU са 3,2% на 7,7% језгра. Мерења снаге при квару су искључена. |
+| 1.0.7 | Рендерер и MTKView се ослобађају при заустављању и одвајању. Крај конкретног погона прати се јавним стањем NSRunningApplication. Два успешна покретања, али дневници показују да је систем уз нови приказ поново покренуо стари и удвостручио рендерере. |
+| 1.0.8 | Запамћен је идентитет завршеног погона и спречен повратак сесије. Три успешна покретања без двоструких рендерера. Преостала меморија порасла је на 81,8 MB па је истрага настављена. |
+| 1.0.9 | Додати су насумичан старт и фиксна семена за понављање. За једнобојну позадину updateLayer() замењује наслеђено растерско цртање. Садржај сопствених слојева се чисти при заустављању. Ослобађање је проверено задржавањем приказа и анализом системске меморије. Резултати су изнад. |
 
-Sistem može zadržati stari modul posle zamene datoteke. Za ažuriranje je bila potrebna ručna odjava i prijava. Proveren je identitet izvršnih datoteka. Sistemski procesi nisu prinudno prekinuti. Zaključavanjem je upravljao macOS, korisnik je ručno unosio lozinke.
+Систем може задржати стари модул после замене датотеке. За ажурирање је била потребна ручна одјава и пријава. Проверен је идентитет извршних датотека. Системски процеси нису принудно прекинути. Закључавањем је управљао macOS, корисник је ручно уносио лозинке.
 
-## Dijagnostika i čuvanje rezultata
+## Дијагностика и чување резултата
 
-`THREEBODY_DIAGNOSTICS=1 ./script/build.sh` uključuje lokalne dnevnike životnog ciklusa i do šest snimaka sopstvene scene po procesu u njegovom kešu. Ne snima ekran ni unos i ništa ne šalje mrežom. Obična verzija nema oznaku. Dijagnostički `presentation-mode.txt` bira transakcioni ili asinhroni prikaz bez izmene potpisanog paketa. Uobičajen je transakcioni prikaz.
+`THREEBODY_DIAGNOSTICS=1 ./script/build.sh` укључује локалне дневнике животног циклуса и до шест снимака сопствене сцене по процесу у његовом кешу. Не снима екран ни унос и ништа не шаље мрежом. Обична верзија нема ознаку. Дијагностички `presentation-mode.txt` бира трансакциони или асинхрони приказ без измене потписаног пакета. Уобичајен је трансакциони приказ.
 
-U Gitu su sažetak i dnevnici testova u [odeljku za provere](validation/README_SR.md) i izabrane slike. Sirovi podaci ostaju lokalno u zanemarenoj fascikli `artifacts/` — raniji uzorci procesa, `power-1.0.8` i `memory-1.0.9`, uključujući 61 uzorak, snimke vmmap, graf hipa, lance vlasništva, dnevnike životnog ciklusa i tri početne slike. Čista kopija nema ispise memorije ni administratorske dnevnike napajanja.
+У систему Git су сажетак и дневници тестова у [одељку за провере](validation/README_SR.md) и изабране слике. Сирови подаци остају локално у занемареној фасцикли `artifacts/` — ранији узорци процеса, `power-1.0.8` и `memory-1.0.9`, укључујући 61 узорак, снимке vmmap, граф хипа, ланце власништва, дневнике животног циклуса и три почетне слике. Чиста копија нема исписе меморије ни администраторске дневнике напајања.
 
-Svi privremeni posmatrači i procesi caffeinate zaustavljeni su ili završeni redovno.
+Сви привремени посматрачи и процеси caffeinate заустављени су или завршени редовно.
 
-## Preostale provere prihvatanja
+## Преостале провере прихватања
 
-- 20 punih ciklusa pokretanja i zaustavljanja u stvarnom sistemskom procesu odvojeno od 20 ciklusa testa.
-- Neprekidan rad instaliranog modula 60 minuta. Provereno je pet minuta.
-- Stvarno spavanje i buđenje, promene priključenih ekrana i dva monitora.
-- M1 Pro na mrežnom napajanju sa fizičkim ekranima 4K/5K i druge podržane verzije macOS-a.
-- Potpis Developer ID, notarizacija i provera preuzete arhive na čistom Macu za javnu distribuciju.
+- 20 пуних циклуса покретања и заустављања у стварном системском процесу одвојено од 20 циклуса теста.
+- Непрекидан рад инсталираног модула 60 минута. Проверено је пет минута.
+- Стварно спавање и буђење, промене прикључених екрана и два монитора.
+- M1 Pro на мрежном напајању са физичким екранима 4K/5K и друге подржане верзије macOS-а.
+- Потпис Developer ID, нотаризација и провера преузете архиве на чистом Mac рачунару за јавну дистрибуцију.
 
-Proizvod ne koristi mrežne resurse, globalnu obradu tastature, demone, privatne API-je ni privilegovane operacije tokom rada. Gatekeeper i sistemska zaštita nisu oslabljeni.
+Производ не користи мрежне ресурсе, глобалну обраду тастатуре, демоне, приватне API-је ни привилеговане операције током рада. Gatekeeper и системска заштита нису ослабљени.

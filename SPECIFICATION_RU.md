@@ -1,6 +1,6 @@
 # ThreeBody · Спецификация кинематографичной заставки для macOS
 
-[English](SPECIFICATION.md) · [Русский](SPECIFICATION_RU.md) · [Srpski](SPECIFICATION_SR.md)
+[English](SPECIFICATION.md) · [Русский](SPECIFICATION_RU.md) · [Српски](SPECIFICATION_SR.md)
 
 Перевод исходного технического задания. Здесь описаны требования к продукту. Фактические результаты и незавершённые проверки приведены в [отчёте о приёмке](docs/ACCEPTANCE_RU.md).
 

@@ -1,29 +1,29 @@
-# Regresioni test crnog pregleda instaliranog čuvara ekrana
+# Регресиони тест црног прегледа инсталираног чувара екрана
 
-[English](black-preview-0.1.3.md) · [Русский](black-preview-0.1.3_RU.md) · [Srpski](black-preview-0.1.3_SR.md)
+[English](black-preview-0.1.3.md) · [Русский](black-preview-0.1.3_RU.md) · [Српски](black-preview-0.1.3_SR.md)
 
-Provereno 10. novembra 2026. Lokalna verzija 0.1.3 / izgradnja 14, MacBook Air M4, macOS 26.7.2. Provera van CI-ja na neobjavljenoj izgradnji.
+Проверено 10. новембра 2026. Локална верзија 0.1.3 / изградња 14, MacBook Air M4, macOS 26.7.2. Провера ван CI-ја на необјављеној изградњи.
 
-## Potvrđeni uzroci
+## Потврђени узроци
 
-Stari sistemski proces zadržao je korisnički modul posle premeštanja paketa. Prvobitna putanja resursa više nije bila dostupna. Privremena simbolička veza na toj putanji vratila je sliku. Instalacija drugog paketa nije uklonila staru biblioteku iz memorije.
+Стари системски процес задржао је кориснички модул после премештања пакета. Првобитна путања ресурса више није била доступна. Привремена симболичка веза на тој путањи вратила је слику. Инсталација другог пакета није уклонила стару библиотеку из меморије.
 
-Ostao je zaseban problem životnog ciklusa. Pregled je mogao da prijavi `isPreview == false`, otkrije kasnije pokrenuti ScreenSaverEngine za ceo ekran i zaustavi se kada se taj nezavisni proces završi. U staroj verziji pregled je pocrneo posle prve provere celog ekrana. Dijagnostika je zabeležila kasno vezivanje, završetak procesa i oslobađanje resursa.
+Остао је засебан проблем животног циклуса. Преглед је могао да пријави `isPreview == false`, открије касније покренути ScreenSaverEngine за цео екран и заустави се када се тај независни процес заврши. У старој верзији преглед је поцрнео после прве провере целог екрана. Дијагностика је забележила касно везивање, завршетак процеса и ослобађање ресурса.
 
-## Ispravka i provera posle instalacije
+## Исправка и провера после инсталације
 
-Identitet pogona beleži se samo pri pokretanju prikaza. Prikaz pokrenut bez pogona ne vezuje se za kasniju sesiju. Zaštita završenih sesija i čišćenje sopstvenih resursa su sačuvani. Ime glavne klase sada uključuje ime modula umesto ranijeg globalnog imena Objective-C.
+Идентитет погона бележи се само при покретању приказа. Приказ покренут без погона не везује се за каснију сесију. Заштита завршених сесија и чишћење сопствених ресурса су сачувани. Име главне класе сада укључује име модула уместо ранијег глобалног имена Objective-C.
 
-- Verzija 0.1.3 je izgrađena, upakovana, proverena i instalirana sistemskim programom macOS-a.
-- Modul je učitan u samostalnom testu. Glavna klasa je prepoznata kao `ThreeBodySaver.ThreeBodyView`, a na početku je napravljen MTKView. To nije dovoljno za vizuelno prihvatanje.
-- Po zatvaranju podešavanja i potvrdi da ScreenSaverEngine ne radi, redovno je zaustavljen samo identifikovani sopstveni neaktivni legacy proces. To je bila ručna dijagnostika van instalera i proizvoda. Na novim procesima pomoću `lsof` potvrđeno je da inode učitane biblioteke odgovara instaliranoj izvršnoj datoteci 0.1.3.
-- Privremena veza je uklonjena, a dijagnostički modul premešten iz instalacione fascikle. Sistemska produkcijska verzija je ostala instalirana.
-- Potvrđena je animacija u sistemskim podešavanjima.
-- Sistemski ScreenSaverEngine pokrenut je dvaput. Mac se normalno zaključao. Korisnik je potvrdio animaciju u obe sesije i ručno otključao Mac.
-- Posle oba izlaska mali pregled je nastavio da radi. Posle drugog su uzastopni snimci pokazali promene položaja zvezda i potvrdili kretanje.
+- Верзија 0.1.3 је изграђена, упакована, проверена и инсталирана системским програмом macOS-а.
+- Модул је учитан у самосталном тесту. Главна класа је препозната као `ThreeBodySaver.ThreeBodyView`, а на почетку је направљен MTKView. То није довољно за визуелно прихватање.
+- По затварању подешавања и потврди да ScreenSaverEngine не ради, редовно је заустављен само идентификовани сопствени неактивни legacy процес. То је била ручна дијагностика ван инсталера и производа. На новим процесима помоћу `lsof` потврђено је да inode учитане библиотеке одговара инсталираној извршној датотеци 0.1.3.
+- Привремена веза је уклоњена, а дијагностички модул премештен из инсталационе фасцикле. Системска продукцијска верзија је остала инсталирана.
+- Потврђена је анимација у системским подешавањима.
+- Системски ScreenSaverEngine покренут је двапут. Mac се нормално закључао. Корисник је потврдио анимацију у обе сесије и ручно откључао Mac.
+- После оба изласка мали преглед је наставио да ради. После другог су узастопни снимци показали промене положаја звезда и потврдили кретање.
 
-Zaštita i zaključavanje nisu oslabljeni. Nije dodat automatski izbor čuvara ekrana za druge naloge.
+Заштита и закључавање нису ослабљени. Није додат аутоматски избор чувара екрана за друге налоге.
 
-## Ograničenja
+## Ограничења
 
-Automatizacija ne vidi zaključani ekran pa je korisnik potvrdio prikaz preko celog ekrana. Dva kratka sistemska ciklusa ne potvrđuju dugoročnu stabilnost, rad posle buđenja, sa više ekrana ili na drugim verzijama macOS-a. Ranija merenja su u zasebnom izveštaju i ovde nisu ponavljana.
+Аутоматизација не види закључани екран па је корисник потврдио приказ преко целог екрана. Два кратка системска циклуса не потврђују дугорочну стабилност, рад после буђења, са више екрана или на другим верзијама macOS-а. Ранија мерења су у засебном извештају и овде нису понављана.

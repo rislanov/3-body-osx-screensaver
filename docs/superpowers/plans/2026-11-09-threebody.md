@@ -1,6 +1,6 @@
 # ThreeBody Implementation Plan
 
-[English](2026-11-09-threebody.md) · [Русский](2026-11-09-threebody_RU.md) · [Srpski](2026-11-09-threebody_SR.md)
+[English](2026-11-09-threebody.md) · [Русский](2026-11-09-threebody_RU.md) · [Српски](2026-11-09-threebody_SR.md)
 
 **Goal:** Native cinematic three-body screensaver and companion preview, following SPECIFICATION.md.
 **Architecture:** Shared pure Swift dynamics and bounded scene state. Shared Metal renderer with HDR intermediate, half-resolution bloom and SDR composite. Thin AppKit and ScreenSaver hosts with explicit ticking.

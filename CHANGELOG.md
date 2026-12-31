@@ -1,6 +1,6 @@
 # Changelog
 
-[English](https://github.com/rislanov/3-body-osx-screensaver/blob/main/CHANGELOG.md) · [Русский](https://github.com/rislanov/3-body-osx-screensaver/blob/main/CHANGELOG_RU.md) · [Srpski](https://github.com/rislanov/3-body-osx-screensaver/blob/main/CHANGELOG_SR.md)
+[English](https://github.com/rislanov/3-body-osx-screensaver/blob/main/CHANGELOG.md) · [Русский](https://github.com/rislanov/3-body-osx-screensaver/blob/main/CHANGELOG_RU.md) · [Српски](https://github.com/rislanov/3-body-osx-screensaver/blob/main/CHANGELOG_SR.md)
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 

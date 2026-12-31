@@ -1,65 +1,65 @@
-# Istorija izmena
+# Историја измена
 
-[English](CHANGELOG.md) · [Русский](CHANGELOG_RU.md) · [Srpski](CHANGELOG_SR.md)
+[English](CHANGELOG.md) · [Русский](CHANGELOG_RU.md) · [Српски](CHANGELOG_SR.md)
 
-Javne verzije prate obrazac MAJOR.MINOR.PATCH od 0.1.0. Stari izveštaji zadržavaju interne brojeve 1.0.x.
+Јавне верзије прате образац MAJOR.MINOR.PATCH од 0.1.0. Стари извештаји задржавају интерне бројеве 1.0.x.
 
 ## [0.4.1] - 2026-12-31
 
-- Aplikacija, čuvar ekrana i instalacioni paket potpisani su sertifikatima Developer ID. Pre objave PKG i ZIP datoteka obavezne su Appleova notarizacija i provera priloženih potvrda.
-- [Scena New Year dodata je u veb-demo](https://rislanov.github.io/3-body-osx-screensaver/#new-year). Scene i podešavanja za macOS ostali su kao u 0.4.0.
+- Апликација, чувар екрана и инсталациони пакет потписани су сертификатима Developer ID. Пре објаве PKG и ZIP датотека обавезне су нотаризација код компаније Apple и провера приложених потврда.
+- [Сцена New Year додата је у веб-демо](https://rislanov.github.io/3-body-osx-screensaver/#new-year). Сцене и подешавања за macOS остали су као у 0.4.0.
 
 ## [0.4.0] - 2026-12-31
 
-- U čuvar ekrana i aplikaciju za macOS dodata je scena **Scenes → New Year**. Tri zlatne zvezde prate zasebne putanje orbite 21.542p1-D1-36-1 na pozadini svetleće jelke.
-- Jelka ostaje osvetljena iz ciklusa u ciklus. Scena ima sopstveni kadar i sjaj. Redosled 150 orbita je nepromenjen.
-- Dodati su `--preset new-year`, unapred izračunate tačke putanja, maske osvetljenja i GIF sa kadrovima iz Metala.
-- Oba paketa sadrže nove resurse. Proverava se njihovo prisustvo u instalacionom paketu.
+- У чувар екрана и апликацију за macOS додата је сцена **Scenes → New Year**. Три златне звезде прате засебне путање орбите 21.542p1-D1-36-1 на позадини светлеће јелке.
+- Јелка остаје осветљена из циклуса у циклус. Сцена има сопствени кадар и сјај. Редослед 150 орбита је непромењен.
+- Додати су `--preset new-year`, унапред израчунате тачке путања, маске осветљења и GIF са кадровима из система Metal.
+- Оба пакета садрже нове ресурсе. Проверава се њихово присуство у инсталационом пакету.
 
 ## [0.3.1] - 2026-12-31
 
-- Koreografija se menja posle celog perioda pri izabranoj brzini. Sačuvani su putanje, nasumični redosled po ciklusima i JSON format za ponavljanje.
-- Aktivna orbita se dekodira i proverava po potrebi. Zajednička temena tragova se ponovo koriste, a tačke se čitaju direktno iz kružnog bafera.
-- Pregled u podešavanjima se obnavlja ako sistem pri izlasku iz prikaza preko celog ekrana zaustavi oba prikaza.
-- Aktivan pregled se nastavlja posle ponovnog povezivanja sa prozorom, osim ako ga je sistem izričito zaustavio.
-- Galerije ostaju na internetu, a ZIP sadrži samostalno uputstvo za instalaciju.
-- README poredi oba režima. Dokumentovana je istraga problema sa celim ekranom i pregledom.
+- Кореографија се мења после целог периода при изабраној брзини. Сачувани су путање, насумични редослед по циклусима и JSON формат за понављање.
+- Активна орбита се декодира и проверава по потреби. Заједничка темена трагова се поново користе, а тачке се читају директно из кружног бафера.
+- Преглед у подешавањима се обнавља ако систем при изласку из приказа преко целог екрана заустави оба приказа.
+- Активан преглед се наставља после поновног повезивања са прозором, осим ако га је систем изричито зауставио.
+- Галерије остају на интернету, а ZIP садржи самостално упутство за инсталацију.
+- README пореди оба режима. Документована је истрага проблема са целим екраном и прегледом.
 
 ## [0.3.0] - 2026-12-31
 
-- Dodato je 100 koreografija u tekući ciklus bez ponavljanja prikazanih orbita. Za isto seme generatora redosled je ponovljiv u ovoj verziji, ali može odstupati od 0.2.0.
-- Pri prvom pokretanju i posle komande Reset uključuju se Cinematic i Choreography pri brzini 2×. Ažuriranje čuva podešavanja.
-- Obojeni tragovi su blaži. Zvezde i kontura koja se postepeno iscrtava zadržale su sjaj.
+- Додато је 100 кореографија у текући циклус без понављања приказаних орбита. За исто семе генератора редослед је поновљив у овој верзији, али може одступати од 0.2.0.
+- При првом покретању и после команде Reset укључују се Cinematic и Choreography при брзини 2×. Ажурирање чува подешавања.
+- Обојени трагови су блажи. Звезде и контура која се постепено исцртава задржале су сјај.
 
 ## [0.2.0] - 2026-12-30
 
-- Cinematic i Choreography su početni izbor pri prvom pokretanju i resetovanju. Dodato je pet ponovljivih paleta, svetlije konture, blago osvetljenje pri bliskim prolascima i sporo približavanje kamere.
-- Choreography donosi 50 unapred izračunatih orbita, postepeno iscrtavanje i nasumični izbor koji pamti preostale orbite.
-- Seme određuje početnu fazu. Dodati su ponavljanje iz JSON-a i `--preset dragonfly`. Redosled simulacija u realnom vremenu je sačuvan.
-- Orbite i podaci o autorstvu uključeni su u oba paketa i proveravaju se pri pakovanju.
+- Cinematic и Choreography су почетни избор при првом покретању и ресетовању. Додато је пет поновљивих палета, светлије контуре, благо осветљење при блиским проласцима и споро приближавање камере.
+- Choreography доноси 50 унапред израчунатих орбита, постепено исцртавање и насумични избор који памти преостале орбите.
+- Семе одређује почетну фазу. Додати су понављање из JSON-а и `--preset dragonfly`. Редослед симулација у реалном времену је сачуван.
+- Орбите и подаци о ауторству укључени су у оба пакета и проверавају се при паковању.
 
 ## [0.1.3] - 2026-11-10
 
-- Pregled u podešavanjima se više ne zaustavlja po završetku kasnije pokrenutog procesa ScreenSaverEngine preko celog ekrana. Prikaz se vezuje samo za proces aktivan na početku.
-- Ime glavne klase čuvara ekrana sada sadrži ime modula umesto stare globalne oznake za Objective-C.
-- Opisan je bezbedan prelazak sa instalacije za jednog korisnika. Instalirani modul proveren je u podešavanjima i u dve sesije preko celog ekrana.
+- Преглед у подешавањима се више не зауставља по завршетку касније покренутог процеса ScreenSaverEngine преко целог екрана. Приказ се везује само за процес активан на почетку.
+- Име главне класе чувара екрана сада садржи име модула уместо старе глобалне ознаке за Objective-C.
+- Описан је безбедан прелазак са инсталације за једног корисника. Инсталирани модул проверен је у подешавањима и у две сесије преко целог екрана.
 
 ## [0.1.2] - 2026-11-10
 
-- Podrazumevanu sličicu u galeriji zamenila je osmica sa tri obojena tela, uz verziju za Retina ekrane.
+- Подразумевану сличицу у галерији заменила је осмица са три обојена тела, уз верзију за Retina екране.
 
 ## [0.1.1] - 2026-11-10
 
-- U aplikaciju su dodati dugme Open Screen Saver Settings, stavka menija i kratko uputstvo na engleskom.
-- Na macOS-u 26 otvara se Screen Saver u odeljku Wallpaper. Za macOS 14–15 sačuvano je ranije odredište.
-- Korisnik sam bira čuvar ekrana i podešavanja.
+- У апликацију су додати дугме Open Screen Saver Settings, ставка менија и кратко упутство на енглеском.
+- На macOS-у 26 отвара се Screen Saver у одељку Wallpaper. За macOS 14–15 сачувано је раније одредиште.
+- Корисник сам бира чувар екрана и подешавања.
 
 ## [0.1.0] - 2026-11-10
 
-- Javna verzija je u `VERSION`, a nezavisan rastući broj izgradnje u `BUILD_NUMBER` (11).
-- Dodati su testovi u GitHub Actions, izgradnja za Apple Silicon, provera paketa i objava na GitHub Releases po oznaci.
-- Dostupni su instalacioni PKG za macOS, prenosivi ZIP i kontrolne sume SHA-256.
-- Opisani su instalacija, razvoj, objavljivanje i obim prethodnih provera.
-- Uključeni su simulacija tri tela u realnom vremenu, dva režima prikaza, osam scena, nasumični početak, determinističko ponavljanje i ispravke životnog ciklusa.
+- Јавна верзија је у `VERSION`, а независан растући број изградње у `BUILD_NUMBER` (11).
+- Додати су тестови у GitHub Actions, изградња за Apple Silicon, провера пакета и објава на GitHub Releases по ознаци.
+- Доступни су инсталациони PKG за macOS, преносиви ZIP и контролне суме SHA-256.
+- Описани су инсталација, развој, објављивање и обим претходних провера.
+- Укључени су симулација три тела у реалном времену, два режима приказа, осам сцена, насумични почетак, детерминистичко понављање и исправке животног циклуса.
 
-U ovom izdanju instalacioni programi su nepotpisani, a paketi imaju ad hoc potpise. Notarizacija nije obavljena.
+У овом издању инсталациони програми су непотписани, а пакети имају ad hoc потписе. Нотаризација није обављена.

@@ -1,6 +1,6 @@
 # Why the screensaver went black
 
-[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Srpski](ENGINEERING_SR.md)
+[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Српски](ENGINEERING_SR.md)
 
 The captured frames showed all three stars. On the same Mac, at the same time, the fullscreen screensaver was black.
 

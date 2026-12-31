@@ -1,31 +1,31 @@
-# ThreeBody 0.4.1 · Potpis i notarizacija za macOS
+# ThreeBody 0.4.1 · Потпис и нотаризација за macOS
 
-[English](RELEASE-NOTES.md) · [Русский](RELEASE-NOTES_RU.md) · [Srpski](RELEASE-NOTES_SR.md)
+[English](RELEASE-NOTES.md) · [Русский](RELEASE-NOTES_RU.md) · [Српски](RELEASE-NOTES_SR.md)
 
-Ovo je prvo izdanje programa ThreeBody sa potpisom Developer ID i Appleovom notarizacijom. Instalacioni paket sadrži potvrdu za ceo paket. U ZIP arhivi aplikacija za pregled i čuvar ekrana imaju zasebne potvrde. Scene, komande i sačuvana podešavanja ostali su isti kao u verziji 0.4.0.
+Ово је прво издање програма ThreeBody са потписом Developer ID и нотаризацијом код компаније Apple. Инсталациони пакет садржи потврду за цео пакет. У ZIP архиви апликација за преглед и чувар екрана имају засебне потврде. Сцене, команде и сачувана подешавања остали су исти као у верзији 0.4.0.
 
-[Otvorite New Year u pregledaču](https://rislanov.github.io/3-body-osx-screensaver/#new-year) ili instalirajte ThreeBody da vidite jelku na Macu.
+[Отворите New Year у прегледачу](https://rislanov.github.io/3-body-osx-screensaver/#new-year) или инсталирајте ThreeBody да видите јелку на Mac рачунару.
 
-![Tri zlatne zvezde kreću se duž svetlećih grana jelke](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.4.1/docs/media/new-year.gif)
+![Три златне звезде крећу се дуж светлећих грана јелке](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.4.1/docs/media/new-year.gif)
 
-*Prvih 12 sekundi pri podrazumevanoj brzini 2×, snimljeno direktno iz Metala.*
+*Првих 12 секунди при подразумеваној брзини 2×, снимљено директно из система Metal.*
 
-## Kako uključiti New Year
+## Како укључити New Year
 
-- **Čuvar ekrana** — izaberite ThreeBody u System Settings → Screen Saver. Otvorite **Options** i izaberite **Scenes → New Year**.
-- **Pregled** — otvorite ThreeBodyPreview.app, pritisnite **⌘,** i izaberite **Scenes → New Year**. Taster **R** vraća zvezde u početni položaj.
+- **Чувар екрана** — изаберите ThreeBody у System Settings → Screen Saver. Отворите **Options** и изаберите **Scenes → New Year**.
+- **Преглед** — отворите ThreeBodyPreview.app, притисните **⌘,** и изаберите **Scenes → New Year**. Тастер **R** враћа звезде у почетни положај.
 
-Aplikacija i čuvar ekrana odvojeno čuvaju podešavanja. Možete menjati brzinu (Speed), sjaj (Glow) i kvalitet (Quality). Jelka se prikazuje dok ne izaberete drugu scenu. Ažuriranje čuva podešavanja i nasumični redosled 150 orbita.
+Апликација и чувар екрана одвојено чувају подешавања. Можете мењати брзину (Speed), сјај (Glow) и квалитет (Quality). Јелка се приказује док не изаберете другу сцену. Ажурирање чува подешавања и насумични редослед 150 орбита.
 
-## Instalacija
+## Инсталација
 
-Za izgradnju 26 potrebni su Apple Silicon i macOS 14 ili noviji. Pre ažuriranja zaustavite čuvar ekrana. Ako i dalje vidite staru verziju, odjavite se sa sistema i ponovo se prijavite da se modul ponovo učita.
+За изградњу 26 потребни су Apple Silicon и macOS 14 или новији. Пре ажурирања зауставите чувар екрана. Ако и даље видите стару верзију, одјавите се са система и поново се пријавите да се модул поново учита.
 
-- **ZIP** — za pregled otvorite ThreeBodyPreview.app. Za sistemski dijalog za instalaciju otvorite ThreeBody.saver.
-- **PKG** — uz odobrenje administratora paket instalira ThreeBodyPreview.app u `/Applications`, a ThreeBody.saver u `/Library/Screen Savers`.
+- **ZIP** — за преглед отворите ThreeBodyPreview.app. За системски дијалог за инсталацију отворите ThreeBody.saver.
+- **PKG** — уз одобрење администратора пакет инсталира ThreeBodyPreview.app у `/Applications`, а ThreeBody.saver у `/Library/Screen Savers`.
 
-Za deinstalaciju izaberite drugi čuvar ekrana i uklonite samo instalirane pakete ThreeBody.saver i ThreeBodyPreview.app.
+За деинсталацију изаберите други чувар екрана и уклоните само инсталиране пакете ThreeBody.saver и ThreeBodyPreview.app.
 
-Potpisane datoteke preuzmite [sa stranice izdanja na GitHubu](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.1). Lokalne i razvojne verzije koriste ad hoc potpise.
+Потписане датотеке преузмите [са странице издања на платформи GitHub](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.1). Локалне и развојне верзије користе ad hoc потписе.
 
-Putanje su zasnovane na [katalogu Milovana Šuvakova](https://suvakov.github.io/three-body-catalogue/). Integrisali smo jednačine kretanja, rotirali krive i ponovo ih uzorkovali pod licencom [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Rad i izvori su navedeni u [odeljku o naučnoj osnovi](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.1/README.md#scientific-background--credits).
+Путање су засноване на [каталогу Милована Шувакова](https://suvakov.github.io/three-body-catalogue/). Интегрисали смо једначине кретања, ротирали криве и поново их узорковали под лиценцом [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Рад и извори су наведени у [одељку о научној основи](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.1/README.md#scientific-background--credits).

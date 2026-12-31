@@ -1,6 +1,6 @@
 # ThreeBody 0.4.1 · Подпись и нотарификация для macOS
 
-[English](RELEASE-NOTES.md) · [Русский](RELEASE-NOTES_RU.md) · [Srpski](RELEASE-NOTES_SR.md)
+[English](RELEASE-NOTES.md) · [Русский](RELEASE-NOTES_RU.md) · [Српски](RELEASE-NOTES_SR.md)
 
 Это первый выпуск ThreeBody с подписью Developer ID и нотарификацией Apple. Установщик содержит билет нотарификации пакета. В ZIP у приложения для просмотра и заставки свои билеты. Сцены, управление и сохранённые настройки остались такими же, как в 0.4.0.
 

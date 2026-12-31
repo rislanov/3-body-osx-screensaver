@@ -1,6 +1,6 @@
 # Почему заставка показывала чёрный экран
 
-[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Srpski](ENGINEERING_SR.md)
+[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Српски](ENGINEERING_SR.md)
 
 На сохранённых кадрах видны все три звезды. В тот же момент на том же Mac в полноэкранном режиме — чёрный экран.
 

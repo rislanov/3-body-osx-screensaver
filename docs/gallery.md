@@ -1,6 +1,6 @@
 # Orbit gallery · Cinematic
 
-[English](gallery.md) · [Русский](gallery_RU.md) · [Srpski](gallery_SR.md)
+[English](gallery.md) · [Русский](gallery_RU.md) · [Српски](gallery_SR.md)
 
 [← ThreeBody](../README.md) · **Cinematic** · [Gravity Fabric](gallery-fabric.md)
 

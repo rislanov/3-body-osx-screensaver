@@ -1,15 +1,15 @@
-# Kako doprineti projektu ThreeBody
+# Како допринети пројекту ThreeBody
 
-[English](CONTRIBUTING.md) · [Русский](CONTRIBUTING_RU.md) · [Srpski](CONTRIBUTING_SR.md)
+[English](CONTRIBUTING.md) · [Русский](CONTRIBUTING_RU.md) · [Српски](CONTRIBUTING_SR.md)
 
-Otvorite zahtev za spajanje (PR) iz zasebne grane u `main`. Opišite izmene, rezultate provera i provere koje ste preskočili. Pogledajte [vodič za razvoj](docs/DEVELOPMENT_SR.md) i [provere na hardveru](docs/ACCEPTANCE_SR.md).
+Отворите захтев за спајање (PR) из засебне гране у `main`. Опишите измене, резултате провера и провере које сте прескочили. Погледајте [водич за развој](docs/DEVELOPMENT_SR.md) и [провере на хардверу](docs/ACCEPTANCE_SR.md).
 
-## Dokumentacija na tri jezika
+## Документација на три језика
 
-U istom PR-u ažurirajte englesku, rusku i srpsku verziju (latinicom) svakog README dokumenta ili vodiča koji menjate. Za novi dokument u istoj fascikli napravite `Guide.md`, `Guide_RU.md` i `Guide_SR.md`. Ispod naslova povežite sve tri verzije. Veze ka drugim vodičima treba da vode do verzije na jeziku čitaoca. Ako vam treba pomoć oko prevoda, navedite jezik i datoteku u PR-u.
+У истом PR-у ажурирајте енглеску, руску и српску верзију (ћирилицом) сваког README документа или водича који мењате. За нови документ у истој фасцикли направите `Guide.md`, `Guide_RU.md` и `Guide_SR.md`. Испод наслова повежите све три верзије. Везе ка другим водичима треба да воде до верзије на језику читаоца. Ако вам треба помоћ око превода, наведите језик и датотеку у PR-у.
 
-## Privatnost
+## Приватност
 
-U Git nikada ne dodajte privatne podatke, lozinke, tokene, privatne ključeve, sertifikate sa ključevima za potpisivanje ni lokalne datoteke okruženja. Neobrađene dnevnike, ispise memorije pri padu i tragove izvršavanja čuvajte lokalno. Pre objavljivanja dijagnostike u PR-u ili prijavi greške, zamenite lične podatke, korisnička imena, nazive i identifikatore računara i lokalne putanje generičkim oznakama. Proverite snimke ekrana i njihove metapodatke. Navedite samo podatke o hardveru potrebne za reprodukciju problema.
+У Git никада не додајте приватне податке, лозинке, токене, приватне кључеве, сертификате са кључевима за потписивање ни локалне датотеке окружења. Необрађене дневнике, исписе меморије при паду и трагове извршавања чувајте локално. Пре објављивања дијагностике у PR-у или пријави грешке, замените личне податке, корисничка имена, називе и идентификаторе рачунара и локалне путање генеричким ознакама. Проверите снимке екрана и њихове метаподатке. Наведите само податке о хардверу потребне за репродукцију проблема.
 
-Pre komita proverite da li izlaz komandi `git status --short` i `git diff --cached` sadrži poverljive podatke. Posebno pregledajte slike i druge binarne datoteke pripremljene za komit.
+Пре комита проверите да ли излаз команди `git status --short` и `git diff --cached` садржи поверљиве податке. Посебно прегледајте слике и друге бинарне датотеке припремљене за комит.
