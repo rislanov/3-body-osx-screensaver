@@ -348,5 +348,705 @@
     "source": "20.2209p1-D1c-36",
     "period": 71.04008802184981,
     "digest": "1bcd8888f2e067b14266457526358c6d3770ec2db6ee6000be47db6e7104d524"
+  },
+  {
+    "id": "glasswing",
+    "title": "Glasswing",
+    "source": "20.3934p1-D1c-30",
+    "period": 44.53573095282938,
+    "digest": "ab72c29c7013d1dbbba6defabe6566879f4b1580dbd0ad9a295aa23158c3f688"
+  },
+  {
+    "id": "pulsar",
+    "title": "Pulsar",
+    "source": "24.914p1-C2c-36-1",
+    "period": 53.260117830463074,
+    "digest": "c844476b89d82fe2d17e0e7c67c5940036fb10cef1aad6ae69e5db7ee97c73b9"
+  },
+  {
+    "id": "damselfly",
+    "title": "Damselfly",
+    "source": "16.1415p1-D1c-36-1",
+    "period": 71.05957196711348,
+    "digest": "587e165417d2acb56de25558f3c590fc2e04f2880aa7d3f6a0ff80a69e6b84a3"
+  },
+  {
+    "id": "snowdrop",
+    "title": "Snowdrop",
+    "source": "0p1-D1c-24-11",
+    "period": 59.703442794442935,
+    "digest": "ae5e35661931023da103d1dbbc3b82c2dd42a3cf8fb15b2778a26c827f6a4a35"
+  },
+  {
+    "id": "meridian",
+    "title": "Meridian",
+    "source": "4.4p1-D1c-24-10",
+    "period": 64.7073386139436,
+    "digest": "70af43eb55a26c55d8fa9378c8de9fef595527364a74651a82da7600bd8069e6"
+  },
+  {
+    "id": "sunbird",
+    "title": "Sunbird",
+    "source": "24.188p1-D1c-36-2",
+    "period": 66.90249803091456,
+    "digest": "794fb15ab6968f42404db7d3b807d098366c5d82aec9d70454087cda33be971b"
+  },
+  {
+    "id": "bighorn",
+    "title": "Bighorn",
+    "source": "4.4p2-C1c-24",
+    "period": 63.58149205819997,
+    "digest": "c78d4056f891a51bb838eb58bb1aeffffec0f3a2cf3f2c086d485d1401e3e523"
+  },
+  {
+    "id": "peony",
+    "title": "Peony",
+    "source": "0p1-D1c-18-4",
+    "period": 50.136409228348704,
+    "digest": "1bb3f6be1736d8523c30761dcde546cba76b64dd1085066dc9e3a9036b71a13d"
+  },
+  {
+    "id": "swallowtail",
+    "title": "Swallowtail",
+    "source": "12.641p2-D1c-36",
+    "period": 60.23620999584546,
+    "digest": "f719aa7883c43a80fc61874754177a753a901a0e359746c7e0d746090d49a8d3"
+  },
+  {
+    "id": "locket",
+    "title": "Locket",
+    "source": "0p1-D1c-24-9",
+    "period": 59.20573802001501,
+    "digest": "6fae88743a23b6e781d41eb5f3d67ea35a71f710ceec7477cf2662dcb8cd29de"
+  },
+  {
+    "id": "voyager",
+    "title": "Voyager",
+    "source": "4.4p1-C1c-24-15",
+    "period": 64.21992038850192,
+    "digest": "bee3a8967b44e18202a067bd7de5017f95c255a480fbdc0dc021e34158977b7a"
+  },
+  {
+    "id": "fleur-de-lis",
+    "title": "Fleur-de-Lis",
+    "source": "24.962p1-D1c-36",
+    "period": 53.57900635236382,
+    "digest": "232be31ddfbc6be49d5650aee4568132e9b4fdcb7d971b4ee3f5cc0bc240c2c3"
+  },
+  {
+    "id": "astrolabe",
+    "title": "Astrolabe",
+    "source": "4.4p1-D1c-24-21",
+    "period": 66.77856851975044,
+    "digest": "76dc48a617508acfcb23886b38fcb81424456545bc6d36b2447ef269572cc87e"
+  },
+  {
+    "id": "anchor",
+    "title": "Anchor",
+    "source": "4.4p1-D1c-18-3",
+    "period": 44.52467191738065,
+    "digest": "268ca48d5b741eb77a5035d01d42a14b54e3ed2bed9ac08222adffb0603359bf"
+  },
+  {
+    "id": "scepter",
+    "title": "Scepter",
+    "source": "32.1284p1-D1c-48-1",
+    "period": 67.48923115137062,
+    "digest": "5d2994f823a62278b38e9ce911cd521e55f16d10f26141a8b1e2381f374564d8"
+  },
+  {
+    "id": "lacewing",
+    "title": "Lacewing",
+    "source": "4.4p2-D1c-36",
+    "period": 64.3195063079169,
+    "digest": "a32e0090de7f0a12d702df7593f6d9afb87375b90f64159eb0efb16c01d8a71d"
+  },
+  {
+    "id": "hummingbird",
+    "title": "Hummingbird",
+    "source": "24.449p1-C1c-36",
+    "period": 67.87802884513908,
+    "digest": "002fb889dc50598ee845a3d6e7a7cdb9ae408c2d092f56c8179d9abed11705e2"
+  },
+  {
+    "id": "trident",
+    "title": "Trident",
+    "source": "0p1-D1c-18-17",
+    "period": 58.28464052804216,
+    "digest": "aeb6c17c8a26eaa1e2461e2d54506e977d0e340ca8a53eb255bf86acc21f4d6c"
+  },
+  {
+    "id": "nautilus",
+    "title": "Nautilus",
+    "source": "0p1-C1c-18-2",
+    "period": 51.02165822220867,
+    "digest": "ee2daacc5c4a0350eddceafe2c3ea89376e4fdf16ef200873622d13d936099cd"
+  },
+  {
+    "id": "sextant",
+    "title": "Sextant",
+    "source": "4.4p1-D1c-36-6",
+    "period": 68.80764273423667,
+    "digest": "5824bf386faa3d806f8d8587a5fddfb95861c3b8028dd65fb02fc36b3b519918"
+  },
+  {
+    "id": "ankh",
+    "title": "Ankh",
+    "source": "16.1415p1-D1c-24",
+    "period": 44.95109730540887,
+    "digest": "922feb3ee2fa0fb0f5741c890710b1cb19f976b9b70b7796beaeaf3306d889b4"
+  },
+  {
+    "id": "gemini",
+    "title": "Gemini",
+    "source": "4.4p2-D2c-24-2",
+    "period": 65.11466323187199,
+    "digest": "fb030e55f5457df7fd8f9ba53a1a64a93e7c3e23c2f925568d153e96d5e0c92e"
+  },
+  {
+    "id": "fire-opal",
+    "title": "Fire Opal",
+    "source": "8.72p1-D1c-30-1",
+    "period": 57.08829310397603,
+    "digest": "b2ff07147bf1bf846cd14a9d7b43d08c002cbfee1af433d08733a0a3f1aa0ab0"
+  },
+  {
+    "id": "magnolia",
+    "title": "Magnolia",
+    "source": "24.962p1-D1c-36-1",
+    "period": 53.59558782122192,
+    "digest": "f4ad30fe61f1a6056c1cd384a31516fe5310a28c182d630f510fad3f9303e552"
+  },
+  {
+    "id": "owl",
+    "title": "Owl",
+    "source": "4.4p1-D1c-18-10",
+    "period": 64.47443458649447,
+    "digest": "c4bd980860f6e47b6fb288ea7264318936316e20897d0c1275a15655282a898d"
+  },
+  {
+    "id": "paper-kite",
+    "title": "Paper Kite",
+    "source": "0p1-C1c-24-6",
+    "period": 57.598820975301045,
+    "digest": "d245c1f7e8c4a945629e6f31b54883cf188ad4439a6b285a8f3522ca9fe11a65"
+  },
+  {
+    "id": "camellia",
+    "title": "Camellia",
+    "source": "4.4p2-D1c-18-1",
+    "period": 63.18997354731787,
+    "digest": "a250f5d920ad47b81a70ffc5ba682aeec997b7ba234920708a7b4de8a9f1bd79"
+  },
+  {
+    "id": "aurora",
+    "title": "Aurora",
+    "source": "32.1090p1-C2c-48-1",
+    "period": 66.92370966426239,
+    "digest": "bd7c63def183c7c0cab22e954fa5d2b15c536f33e1f439939e204bf9b40f5327"
+  },
+  {
+    "id": "cameo",
+    "title": "Cameo",
+    "source": "0p1-D2c-12-1",
+    "period": 48.98488927809642,
+    "digest": "9fa7c23759066f4fd7b9eadd49b9393d13b3134548676ddeb90a7f42f39ee9c5"
+  },
+  {
+    "id": "jackrabbit",
+    "title": "Jackrabbit",
+    "source": "24.1020p1-C1c-36",
+    "period": 52.22205147568098,
+    "digest": "43a5218f2d0ecb34a23161283143d68fdc74abc5307ac045dd76045df2cac61d"
+  },
+  {
+    "id": "diadem",
+    "title": "Diadem",
+    "source": "0p1-D1c-18-9",
+    "period": 55.83188102069274,
+    "digest": "60edee05cbd197cc4ac8a20ba239294df902f2077e0cb284b2649532c85ba97d"
+  },
+  {
+    "id": "pearl",
+    "title": "Pearl",
+    "source": "4.4p1-D1c-12-1",
+    "period": 43.18455930407217,
+    "digest": "df7b2e9f91903dd783374e495b2d1584b948e2c91397bb6c9f90e8e0639928dd"
+  },
+  {
+    "id": "kestrel",
+    "title": "Kestrel",
+    "source": "4.4p1-D1c-42",
+    "period": 64.7181992638723,
+    "digest": "f673b32262f8972622cba21948c991f4fa9be4215b03d19b4223ef14bef5ece2"
+  },
+  {
+    "id": "aster",
+    "title": "Aster",
+    "source": "4.4p1-D1c-30-5",
+    "period": 64.65367505551092,
+    "digest": "1991df65f9aa9150ed7ee532edcdf159a50f5c0533fa2f619cbe0279eec17535"
+  },
+  {
+    "id": "foil",
+    "title": "Foil",
+    "source": "20.2209p1-D1c-30",
+    "period": 39.50750888835116,
+    "digest": "82cb17edca57f4e6d626272b0171e4c0a64e30ef788e937e7eacad96596e903d"
+  },
+  {
+    "id": "caldera",
+    "title": "Caldera",
+    "source": "4.4p1-D1c-24-16",
+    "period": 65.07885429212851,
+    "digest": "c141b97d7122f22286c147ed9e1c9b3c30f15edc59831d2674369173379fbe41"
+  },
+  {
+    "id": "snowman",
+    "title": "Snowman",
+    "source": "8.72p1-D1c-36-3",
+    "period": 70.82721928379105,
+    "digest": "ed0fb023c4654a98f8b25a66084b4d9406490db30afc3b63abb4fbaf9ca438ad"
+  },
+  {
+    "id": "keyhole",
+    "title": "Keyhole",
+    "source": "4.4p1-D1c-24-23",
+    "period": 67.5083054003867,
+    "digest": "30847837b75c2f32e83bba28c170a145cf34aa890a612d45586776f8470bb489"
+  },
+  {
+    "id": "pansy",
+    "title": "Pansy",
+    "source": "8.72p1-D1c-36",
+    "period": 70.11664514826879,
+    "digest": "5809839bfd54109b97d277a0732a8544cd3bac169022cb7d22b914b08b5faa6b"
+  },
+  {
+    "id": "caduceus",
+    "title": "Caduceus",
+    "source": "32.1090p1-C2c-48",
+    "period": 66.74018035515546,
+    "digest": "63af40dfb73163d756cfbb00d5c89259a79d1ea0d96334fddfc9635a534ac834"
+  },
+  {
+    "id": "rose-window",
+    "title": "Rose Window",
+    "source": "0p1-D1c-12-5",
+    "period": 51.006001046739556,
+    "digest": "280ccd951362101920d67d453b8c81c2197e61d13ec00bcbfbabe9c35b30cdc2"
+  },
+  {
+    "id": "moonrise",
+    "title": "Moonrise",
+    "source": "0p1-D1c-6-1",
+    "period": 28.664650926032504,
+    "digest": "5d2fc21ea6123ee70fbc21812558cd5fceb177db81e200f618714f84d52a744d"
+  },
+  {
+    "id": "mouse",
+    "title": "Mouse",
+    "source": "4.4p1-D1c-18-2",
+    "period": 44.43876714324924,
+    "digest": "31f4463c4b53742ecc586cde471f9a7306d10ba0a6d8918ec0ac106388505e33"
+  },
+  {
+    "id": "snowbell",
+    "title": "Snowbell",
+    "source": "0p1-D1c-24-1",
+    "period": 51.614967140847234,
+    "digest": "2e59b5f6c92975898eb49c6f976de880bc41ca88d33283b6608f5e65c2267438"
+  },
+  {
+    "id": "glider",
+    "title": "Glider",
+    "source": "28.709p1-C1c-42",
+    "period": 58.83524269337879,
+    "digest": "1234104ca539f51519a066ce339ce74faba7f373387dc0731b46028650f82ae9"
+  },
+  {
+    "id": "tidal-pool",
+    "title": "Tidal Pool",
+    "source": "4.4p1-C1c-18-5",
+    "period": 63.110916930148285,
+    "digest": "b898015289207da177945cae07f87d13b5c440cc6e89f4e6012498ea50107c06"
+  },
+  {
+    "id": "viola",
+    "title": "Viola",
+    "source": "4.4p2-D1c-24-1",
+    "period": 63.61734480161788,
+    "digest": "decb7e6d698676e66fe55ba57f0ad3abc4d1b60adf13bf913e7b9256a27614ea"
+  },
+  {
+    "id": "scarab",
+    "title": "Scarab",
+    "source": "8.72p1-D1c-24-4",
+    "period": 70.93646693792371,
+    "digest": "0a8c2433824b4000fd4fd4f828928ba1294021b47bc38e9c432b5640c1cbabe2"
+  },
+  {
+    "id": "stag",
+    "title": "Stag",
+    "source": "0p1-D1c-24-13",
+    "period": 61.830011728157416,
+    "digest": "de77ae1b9f467b8eabe78254b267bdf494663c36d4b8662afde6d15c6556afb8"
+  },
+  {
+    "id": "sunrise",
+    "title": "Sunrise",
+    "source": "4.4p2-D1c-18-5",
+    "period": 65.49957694217697,
+    "digest": "1d783b2a6dbcd61b7970be8e03127ec38aa5b183d78d7708d1b681e1b3f9467c"
+  },
+  {
+    "id": "marigold",
+    "title": "Marigold",
+    "source": "4.4p8-D8c-48",
+    "period": 73.10856913306807,
+    "digest": "95f21f2cb232fd5731501241a236cea7366141b208c27cb8ba026b1e29dcf9f2"
+  },
+  {
+    "id": "blue-morpho",
+    "title": "Blue Morpho",
+    "source": "44.10506p1-D2c-66",
+    "period": 98.9884830971031,
+    "digest": "69cc480800071bdd229e2b44942034f8762d83cd94458d428f37d0b8a2691c10"
+  },
+  {
+    "id": "solstice",
+    "title": "Solstice",
+    "source": "16.1415p2-D2c-48",
+    "period": 82.15064956438144,
+    "digest": "cade0f1679018e5833befc7c3c81ae18722956db5d207674fb193ec139a09730"
+  },
+  {
+    "id": "chrysanthemum",
+    "title": "Chrysanthemum",
+    "source": "4.4p10-D10c-60",
+    "period": 91.74886056179686,
+    "digest": "99069b712bef63fcb22e47e5c5c0d53bdfe2912c5f45e25a47480c5849b89b0c"
+  },
+  {
+    "id": "catherine-wheel",
+    "title": "Catherine Wheel",
+    "source": "48.12742p1-C2c-72",
+    "period": 106.907666774075,
+    "digest": "792189f879329a9eb323c1ebb463838ccecb8d1cb26c7f455fc81cf369bd54a6"
+  },
+  {
+    "id": "kingfisher",
+    "title": "Kingfisher",
+    "source": "36.1982p1-C1c-54",
+    "period": 78.98337749224453,
+    "digest": "2fb5f693448465e4e9d919018a30b0e411cc1af209c88bf5228772ec4c96aa81"
+  },
+  {
+    "id": "north-star",
+    "title": "North Star",
+    "source": "8.72p4-D4c-48",
+    "period": 87.85181183668394,
+    "digest": "cbff379b631f2d08193f6610d0754936229b67c0beee563efe385339c68bb5f9"
+  },
+  {
+    "id": "sundial",
+    "title": "Sundial",
+    "source": "0p1-D5c-30-4",
+    "period": 101.43551761928771,
+    "digest": "b656f0fb8a0bf4496122776e42e4c847e58261033d78729ecd3c7527dd8eefe6"
+  },
+  {
+    "id": "constellation",
+    "title": "Constellation",
+    "source": "36.2284p1-D2c-54",
+    "period": 74.05636022358638,
+    "digest": "a90dc14c3ce4266554905bffa475bf5117912e5b40ecfb98b1ef81a6c16ba761"
+  },
+  {
+    "id": "silk-road",
+    "title": "Silk Road",
+    "source": "4.4p10-C2c-60",
+    "period": 92.1196572266008,
+    "digest": "74ffd1024f7cd52017626e2a2954066f22313fae9128b20f2a6c5a2fdac3e603"
+  },
+  {
+    "id": "primrose",
+    "title": "Primrose",
+    "source": "0p1-D7c-42-1",
+    "period": 81.53771089516044,
+    "digest": "43ff60e6a6db9ee0ec9fab44eb9566728625c924273ec22c9e6de27d48592314"
+  },
+  {
+    "id": "crossroads",
+    "title": "Crossroads",
+    "source": "0p1-D4c-24-2",
+    "period": 90.75905162333174,
+    "digest": "56f53a384d84bbcf5c6d17b614aa7123035b7c5c5804cf3552117a0a97e42002"
+  },
+  {
+    "id": "tiger-moth",
+    "title": "Tiger Moth",
+    "source": "20.3814p2-D2c-60",
+    "period": 99.5336940804642,
+    "digest": "c0898c719da01e18e58071144c8d19a9bdfdd48a396428b5faacfd00ae8357f5"
+  },
+  {
+    "id": "albatross",
+    "title": "Albatross",
+    "source": "40.5506p1-C2c-60",
+    "period": 90.37538866442111,
+    "digest": "2bcdfb335f7afcf63f56b25e136281b609e6a24e33cdaaf110663ef7aea52f55"
+  },
+  {
+    "id": "periwinkle",
+    "title": "Periwinkle",
+    "source": "0p1-D5c-30-3",
+    "period": 95.91932649590508,
+    "digest": "cbb7fd77b74cfc9c94feb7fdb884e07bb70968e4b2bb747beee3e243c98cc654"
+  },
+  {
+    "id": "kinetic",
+    "title": "Kinetic",
+    "source": "40.5671p1-C2c-60-1",
+    "period": 91.11134831623744,
+    "digest": "accef0c12e9fff01fbdfdbe7a1b83ae1b751e4a04427516f5a74b271750efb37"
+  },
+  {
+    "id": "pentacle",
+    "title": "Pentacle",
+    "source": "0p1-D5c-30-1",
+    "period": 81.9090038391468,
+    "digest": "3f0137ea9a658011275aa6ba790af6ed2306197507c2bf480681984ef3b2fb13"
+  },
+  {
+    "id": "clematis",
+    "title": "Clematis",
+    "source": "20.3858p2-D2c-60",
+    "period": 90.56048273265161,
+    "digest": "0b4285dd97d55b88e89a4052b648871e0b809a89515ff0002ce6bed1340d759f"
+  },
+  {
+    "id": "pinwheel",
+    "title": "Pinwheel",
+    "source": "4.4p10-C2c-60-1",
+    "period": 92.17712846753176,
+    "digest": "274855007787edbb4b3271013a66687cd6e9ed2931fa718b8ddb6f77bcfe9300"
+  },
+  {
+    "id": "anemone",
+    "title": "Anemone",
+    "source": "0p1-D8c-48",
+    "period": 96.37301307662388,
+    "digest": "650ed026e35e56fbbede08335e62ffc7f796bd8a37db4fb9991a694300337ffb"
+  },
+  {
+    "id": "snow-crystal",
+    "title": "Snow Crystal",
+    "source": "20.3825p2-D2c-60",
+    "period": 102.34941396741662,
+    "digest": "c0a06ccc0a4883ed8b5c84608d5019708b118f2aa70ec70f98a7c90e736d0234"
+  },
+  {
+    "id": "twin-suns",
+    "title": "Twin Suns",
+    "source": "0p1-D2c-12-9",
+    "period": 92.08404708575232,
+    "digest": "b949e59f63940e821d4681738eb020fa90701ec047fc17784508e06b040c7d06"
+  },
+  {
+    "id": "arabesque",
+    "title": "Arabesque",
+    "source": "4.4p11-D2c-66",
+    "period": 100.90641956278307,
+    "digest": "b3e2cee4b84209cba90efb36c566dfd3ae88ad5aaa4a8f59b15f1424b52defdc"
+  },
+  {
+    "id": "sunflare",
+    "title": "Sunflare",
+    "source": "40.5597p1-C2c-60",
+    "period": 90.81590408450347,
+    "digest": "d76e0837e4ffb04ced5d976c7a407b98fd0cc44bb573b63cd79704ebae8eb7f4"
+  },
+  {
+    "id": "turbine",
+    "title": "Turbine",
+    "source": "0p1-D4c-24-1",
+    "period": 80.52705297149116,
+    "digest": "da2411b09b6817830b5a1f8bc623dca9e5f5efc78c4f3d7e787973758c38ef44"
+  },
+  {
+    "id": "whirligig",
+    "title": "Whirligig",
+    "source": "40.5671p1-C2c-60",
+    "period": 90.93263360443218,
+    "digest": "c518b2841ae76ebec58b50d699685a39ffb504a489f023ef7bf2508246df5692"
+  },
+  {
+    "id": "bumblebee",
+    "title": "Bumblebee",
+    "source": "32.1768p1-D1c-48",
+    "period": 77.49574196079874,
+    "digest": "f25f976d45453a73e191d01eeb5a8e8575f5fcc17aca7464c67b58dec9f5d927"
+  },
+  {
+    "id": "hibiscus",
+    "title": "Hibiscus",
+    "source": "32.1912p1-D1c-48",
+    "period": 71.49472720806978,
+    "digest": "6e1f18f651471f9d9e442309783c7f97951808b69f3b4c1565d18272035d05b6"
+  },
+  {
+    "id": "lark",
+    "title": "Lark",
+    "source": "32.1912p1-D1c-48-3",
+    "period": 71.91482461792735,
+    "digest": "985fffc413da4daaf76bc177c747173a55bba7282b14b5c3e560455f46811448"
+  },
+  {
+    "id": "night-owl",
+    "title": "Night Owl",
+    "source": "32.1797p1-D1c-48",
+    "period": 72.45585439091515,
+    "digest": "ffe3ea44cbfe719d6d8789e7347c98ad4ae4185d5ec610cf50512cf33c61ff41"
+  },
+  {
+    "id": "horizon",
+    "title": "Horizon",
+    "source": "0p1-D1c-18-31",
+    "period": 73.0072904219132,
+    "digest": "471b25be29bfbcea6d84b36304435c4bd57f0719c078032ef9e020eb0c468b0c"
+  },
+  {
+    "id": "mayfly",
+    "title": "Mayfly",
+    "source": "32.1534p1-D1c-48",
+    "period": 78.77094728575342,
+    "digest": "4c005f65df827149165301b20fece3953236a5e46ce2fff2236846d6cb897f60"
+  },
+  {
+    "id": "hare",
+    "title": "Hare",
+    "source": "36.2606p1-D1c-54",
+    "period": 78.87342278886477,
+    "digest": "2b0b9eedc38124820daf407e51a172ef425eea48fc28301458ce7754872ab9a0"
+  },
+  {
+    "id": "pineapple",
+    "title": "Pineapple",
+    "source": "32.344p1-D1c-48",
+    "period": 80.54150486912553,
+    "digest": "26194093a38b513955f7707289eca1d764d7717e69f10be974acec5895c08b8c"
+  },
+  {
+    "id": "fencer",
+    "title": "Fencer",
+    "source": "40.4207p1-D1c-60",
+    "period": 83.87226167727779,
+    "digest": "799a50265a60514767042ea701d5718e320ce84e1c041265e978389ee87b5af0"
+  },
+  {
+    "id": "skipper",
+    "title": "Skipper",
+    "source": "4.4p2-D1c-36-11",
+    "period": 86.32224620730985,
+    "digest": "2279b15da159c58ee676420872d896c0a75f5fb84b03b91ff8e1d1c45abddc19"
+  },
+  {
+    "id": "palm",
+    "title": "Palm",
+    "source": "32.107p1-D1c-48-2",
+    "period": 88.8321685671704,
+    "digest": "78cc6a645eddd4237fb4d3cc840d8cc7d0cf0a262b2ccf89cfec672983c43c53"
+  },
+  {
+    "id": "swift",
+    "title": "Swift",
+    "source": "32.284p1-D1c-48-1",
+    "period": 89.86618453850524,
+    "digest": "fb7ed37b287c8901c640b91c1802284ab8647e0ccaa737f3cb89b5ee521eb2b5"
+  },
+  {
+    "id": "hour-lily",
+    "title": "Hour Lily",
+    "source": "40.6261p1-D1c-60",
+    "period": 91.27233393251083,
+    "digest": "750c2bac45d3ade1cc836d491ba5fc544c27f37524cb1716a92f61aa5b96614b"
+  },
+  {
+    "id": "azalea",
+    "title": "Azalea",
+    "source": "4.4p10-D1c-60-4",
+    "period": 92.2236651053614,
+    "digest": "63db40bdca2557c72cff6724b9e33e64afc8a39aba370a488c118287a0b60713"
+  },
+  {
+    "id": "barn-owl",
+    "title": "Barn Owl",
+    "source": "8.72p2-D1c-36-4",
+    "period": 98.35413775129075,
+    "digest": "abd879bfedb11e121de4d2dbe7810b64fcfe9855bdec489061ebab89547104bb"
+  },
+  {
+    "id": "planetarium",
+    "title": "Planetarium",
+    "source": "12.407p1-D1c-30-23",
+    "period": 98.9491401203332,
+    "digest": "e38ff69cbdb67a1b0fd9e920e52a7ecaa6d725f726bbbc8c996cc1159a9811d0"
+  },
+  {
+    "id": "portal",
+    "title": "Portal",
+    "source": "0p1-D2c-24-6",
+    "period": 95.26143630016905,
+    "digest": "6f1c874dabf59e261c94aa84c1073895f1dd20ef1d7de00063450dc6493937f5"
+  },
+  {
+    "id": "manta",
+    "title": "Manta",
+    "source": "8.72p2-D1c-30",
+    "period": 75.79560320592661,
+    "digest": "96c1812dae3f6f8368c6672cd5d3c7a0a5df697c2cad918627003ce5f786f911"
+  },
+  {
+    "id": "cassini",
+    "title": "Cassini",
+    "source": "12.407p2-D2c-48",
+    "period": 87.52665495842211,
+    "digest": "147de215b17c39bfa77765c912c74d35fe941752dfa2f52522d9bb2d37bde158"
+  },
+  {
+    "id": "kaleidoscope",
+    "title": "Kaleidoscope",
+    "source": "0p1-D7c-42-2",
+    "period": 117.28212014562558,
+    "digest": "ec117d52260f133f79e5558fe7f085cfd483398a699520cd6ee9a99ab7fe8b22"
+  },
+  {
+    "id": "cosmos",
+    "title": "Cosmos",
+    "source": "0p1-D10c-60",
+    "period": 126.06826367831874,
+    "digest": "0709469eeda8dd4e619968abb35705a511c76f8a7c14e8d21bfb467795ae5237"
+  },
+  {
+    "id": "mandala",
+    "title": "Mandala",
+    "source": "0p1-D7c-42-6",
+    "period": 145.080909358035,
+    "digest": "b2030aaf2534df77391babafed82f856db49e8a9262caea91c6d1fb6c82d1a41"
+  },
+  {
+    "id": "wind-rose",
+    "title": "Wind Rose",
+    "source": "4.4p4-D4c-48-1",
+    "period": 145.02352484112654,
+    "digest": "6964661397b3f01eb6425b69093252a43f0274c40c8586f1f8d21dca6c41924b"
+  },
+  {
+    "id": "vortex",
+    "title": "Vortex",
+    "source": "0p1-C4c-48-1",
+    "period": 121.4842637711404,
+    "digest": "639adb94a9dcc5c284aa9dea4b6b16f6a25e7716f30bf832eae20dd600839990"
   }
 ]

@@ -30,7 +30,7 @@ struct Orbit {
       let json = try? Data(contentsOf: manifest),
       let entries = try? JSONDecoder().decode([Entry].self, from: json),
       let data = try? Data(contentsOf: url, options: .mappedIfSafe),
-      entries.count == 50, data.count == entries.count * count * 8,
+      entries.count == 150, data.count == entries.count * count * 8,
       Set(entries.map(\.id)).count == entries.count
     else {
       NSLog("ThreeBody: missing or invalid orbit catalogue, using Figure Eight")

@@ -20,8 +20,10 @@ final class OrbitDeckTests: XCTestCase {
     let fresh = Settings.load(defaults)
     XCTAssertEqual(fresh.mode, .cinematic)
     XCTAssertEqual(fresh.scenes, .choreography)
+    XCTAssertEqual(fresh.speed, 2)
     XCTAssertTrue(Scene.launch(settings: fresh).orbit != nil)
     var saved = fresh
+    saved.speed = 1
     saved.mode = .fabric
     saved.scenes = .auto
     saved.save(defaults)
@@ -54,9 +56,11 @@ final class OrbitDeckTests: XCTestCase {
   }
 
   func testAllOrbitsAndFraming() {
-    XCTAssertEqual(Orbit.catalog.count, 50)
-    XCTAssertEqual(Set(Orbit.ids).count, 50)
-    XCTAssertEqual(Set(Orbit.catalog.map { $0.entry.source }).count, 50)
+    XCTAssertEqual(Orbit.catalog.count, 150)
+    XCTAssertEqual(Set(Orbit.ids).count, 150)
+    XCTAssertEqual(Set(Orbit.catalog.map { $0.entry.source }).count, 150)
+    XCTAssertEqual(Set(Orbit.catalog.map { $0.entry.digest }).count, 150)
+    XCTAssertTrue(Set(Orbit.ids).isDisjoint(with: Preset.catalog.map { $0.id }))
     for orbit in Orbit.catalog {
       let n = Orbit.count
       for j in 0..<n {
@@ -80,12 +84,38 @@ final class OrbitDeckTests: XCTestCase {
     }
   }
 
+  func testUpgradeAddsNewOrbitsOnceWithoutReplayingSeenOnes() throws {
+    let suite = "ThreeBodyTest-" + UUID().uuidString
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let data = Data(#"{"current":"dragonfly","remaining":["infinity"]}"#.utf8)
+    defaults.set(data, forKey: "choreography.deck.v1")
+    let original = """
+      dragonfly infinity heart ram comet clover star-knot lantern hourglass lyre
+      quatrefoil crown lion lotus whirlpool chalice moth trinity starfish shuttle rabbit
+      iris compass bow-tie scissors mask trillium orchid trefoil spindle eclipse wild-rose
+      tumble arrow heron pendant cathedral water-lily gale seven-sisters harp lens canopy
+      dahlia spiral silk heartwood halo firefly monarch
+      """.split(whereSeparator: { $0.isWhitespace }).map(String.init)
+    XCTAssertEqual(Array(Orbit.ids.prefix(50)), original)
+    let pending = Set(Orbit.ids).subtracting(original).union(["infinity"])
+    let preview = OrbitDeck.draw(after: nil, random: 42, history: defaults, commit: false)
+    XCTAssertNil(defaults.data(forKey: "choreography.deck.v2"))
+    var seen = Set<String>()
+    for _ in pending {
+      let draw = try XCTUnwrap(OrbitDeck.draw(after: nil, random: 42, history: defaults))
+      if seen.isEmpty { XCTAssertEqual(draw, preview) }
+      XCTAssertTrue(seen.insert(draw.current).inserted)
+    }
+    XCTAssertEqual(seen, pending)
+  }
+
   func testRandomRoundsAndRestart() throws {
     let scene = Scene(settings: settings, seed: 42)
     var last: String?
     for _ in 0..<3 {
       var seen = Set<String>()
-      for _ in 0..<50 {
+      for _ in 0..<Orbit.ids.count {
         let id = try XCTUnwrap(scene.orbit?.entry.id)
         XCTAssertNotEqual(last, id)
         XCTAssertTrue(seen.insert(id).inserted)
@@ -110,7 +140,7 @@ final class OrbitDeckTests: XCTestCase {
     }
     let json = try JSONEncoder().encode(scene.replaySettings)
     let replay = Scene.launch(settings: try JSONDecoder().decode(Settings.self, from: json))
-    for _ in 0..<60 {
+    for _ in 0..<Orbit.ids.count {
       XCTAssertEqual(scene.title, replay.title)
       XCTAssertEqual(scene.positions, replay.positions)
       XCTAssertEqual(scene.paletteSeed, replay.paletteSeed)
@@ -129,12 +159,12 @@ final class OrbitDeckTests: XCTestCase {
     fixed.randomizeStart = false
     let expected = Scene.launch(settings: fixed).title
     var seen = Set<String>()
-    for seed in 1...50 {
+    for seed in 1...Orbit.ids.count {
       let scene = Scene.launch(settings: settings, randomSeed: UInt64(seed), history: defaults)
       XCTAssertTrue(seen.insert(scene.title).inserted)
       XCTAssertEqual(Scene.launch(settings: fixed, history: defaults).title, expected)
     }
-    XCTAssertEqual(seen.count, 50)
+    XCTAssertEqual(seen.count, 150)
   }
 
   func testRandomPreferencesDoNotPinExplicitOrbit() throws {
@@ -160,7 +190,7 @@ final class OrbitDeckTests: XCTestCase {
     XCTAssertEqual(scene.replaySettings.orbitReplay, replay.replaySettings.orbitReplay)
     finishFade(scene)
     XCTAssertEqual(replay.positions, scene.positions)
-    XCTAssertEqual(scene.replaySettings.orbitReplay?.remaining.count, 49)
+    XCTAssertEqual(scene.replaySettings.orbitReplay?.remaining.count, Orbit.ids.count - 1)
   }
 
   func testTwoDisplaysShareRoundsWithoutRepeatingAtTheBoundary() throws {
@@ -171,7 +201,7 @@ final class OrbitDeckTests: XCTestCase {
     let b = Scene.launch(settings: settings, randomSeed: 21, history: defaults)
     for _ in 0..<3 {
       var seen = Set<String>()
-      for _ in 0..<25 {
+      for _ in 0..<(Orbit.ids.count / 2) {
         for scene in [a, b] {
           XCTAssertTrue(seen.insert(scene.title).inserted)
           let old = scene.title

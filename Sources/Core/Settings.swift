@@ -35,6 +35,7 @@ public struct Settings: Codable, Equatable, Sendable {
     var settings = Settings()
     settings.mode = .cinematic
     settings.scenes = .choreography
+    settings.speed = 2
     return settings
   }
 

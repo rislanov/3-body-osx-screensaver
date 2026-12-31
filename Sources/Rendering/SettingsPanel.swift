@@ -11,7 +11,7 @@ final class SettingsPanel: NSObject {
   private var trail = NSSlider(), glow = NSSlider(), grid = NSSlider()
   private let seed = NSTextField()
   private let orbitCredit = NSTextField(
-    labelWithString: "50 orbits · Three-Body Catalogue · M. Šuvakov · CC BY 4.0")
+    labelWithString: "\(Orbit.ids.count) orbits · Three-Body Catalogue · M. Šuvakov · CC BY 4.0")
   private var randomStart = NSButton(
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
   init(

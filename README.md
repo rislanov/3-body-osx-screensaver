@@ -1,14 +1,14 @@
 # ThreeBody
 
-A native macOS screensaver with three stars, live Newtonian dynamics, 50 precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
+A native macOS screensaver with three stars, live Newtonian dynamics, 150 precomputed orbits, and a gently deformed gravitational fabric. Two visual modes: Gravity Fabric and Cinematic. No network, account, sound, or background service.
 
 [![Three stars trace the butterfly-shaped wings of Dragonfly in Cinematic mode](docs/media/dragonfly.gif)](docs/gallery.md)
 
 *Dragonfly · Cinematic · accelerated playback*
 
-**Explore all 50 orbits** · [Cinematic gallery](docs/gallery.md) · [Gravity Fabric gallery](docs/gallery-fabric.md)
+**Explore all 150 orbits** · [Cinematic gallery](docs/gallery.md) · [Gravity Fabric gallery](docs/gallery-fabric.md)
 
-**Current version: 0.2.0.** Apple Silicon only; macOS 14 or later is the deployment target. See the [validation report](docs/ACCEPTANCE.md) for the hardware and OS versions actually tested.
+**Current version 0.3.0.** Apple Silicon only; macOS 14 or later is the deployment target. See the [validation report](docs/ACCEPTANCE.md) for the hardware and OS versions actually tested.
 
 ## Install
 
@@ -38,15 +38,15 @@ swift test -c release           # physics and scene tests
 ./script/verify.sh              # local GUI lifecycle and image checks
 ```
 
-Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.2.0-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
+Outputs: `dist/ThreeBodyPreview.app`, `dist/ThreeBody.saver`, and `dist/ThreeBody-0.3.0-macos-arm64.{pkg,zip,sha256}`. To package an existing build, use `./script/package.sh --no-build`; stale versions and diagnostic builds are rejected.
 
 The Codex Run action invokes `script/build_and_run.sh`. If Xcode's optional Metal compiler is missing, the build bundles shader source for local runtime compilation. With the compiler installed, the build also includes a compiled metallib.
 
 ## Choreography
 
-The first launch and **Reset** select **Cinematic** and **Scenes → Choreography**. Existing preferences are preserved. Each orbit uses one of five palettes. When two stars pass close together, their halos brighten. Three stars draw one of 50 handpicked paths, from the wings of Dragonfly to the seven petals of Dahlia. A faint line remains as their colored trails fade. After two full periods the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
+The first launch and **Reset** select **Cinematic** and **Scenes → Choreography** at **2×**. Existing preferences are preserved. Each orbit uses one of five palettes. When two stars pass close together, their halos brighten. Three stars draw one of 150 handpicked paths, from the wings of Blue Morpho to the ten petals of Chrysanthemum. A faint line remains as their colored trails fade. After two full periods the scene fades to the next orbit. In the preview, press **N** to move on or **R** to redraw the current orbit.
 
-Each random round shows all 50 once. The next round starts with a different orbit from the last one shown. With **Randomize each start** enabled, the preview app and full screen saver remember their progress separately across launches. System Settings previews have a temporary queue. Turn randomization off for a repeatable sequence. JSON exports include the current orbit, its phase seed and the remaining choices.
+Each random round shows all 150 once. Upgrading from 0.2.0 adds the 100 new paths to the unfinished round. The next round starts with a different orbit from the last one shown. With **Randomize each start** enabled, the preview app and full screen saver remember their progress separately across launches. System Settings previews have a temporary queue. Turn randomization off for a repeatable sequence. JSON exports include the current orbit, its phase seed and the remaining choices.
 
 ## Scientific Background & Credits
 
@@ -54,7 +54,7 @@ In a three-body choreography, three equal masses follow the same closed path, ea
 
 Thank you to **Milovan Šuvakov** for making the [Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/) and its [data and tools on GitHub](https://github.com/suvakov/three-body-catalogue) publicly available. His paper, [*A catalogue of over a million periodic orbits of the planar three-body problem*](https://arxiv.org/abs/2612.44942), describes the research behind the catalogue.
 
-- **Orbit data** © 2026 Milovan Šuvakov, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 50 sets of initial conditions, integrated the trajectories, rotated the curves and resampled them for offline playback. [Orbit credits](Resources/Orbits.txt) match each display name to its catalogue ID and list earlier publications where applicable.
+- **Orbit data** © 2026 Milovan Šuvakov, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). We selected 150 sets of initial conditions, integrated the trajectories, rotated the curves and resampled them for offline playback. [Orbit credits](Resources/Orbits.txt) match each display name to its catalogue ID and list earlier publications where applicable.
 - **Numerical solver** adapted from Šuvakov’s `data/check_orbit.py` under the [MIT License](https://opensource.org/license/mit). The offline generator `script/make_orbits.py` retains the original copyright and license notice.
 
 ## Controls and settings

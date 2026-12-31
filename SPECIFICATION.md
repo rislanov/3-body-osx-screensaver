@@ -62,7 +62,7 @@ This is an artistic depiction of Newtonian potential, not general relativity. Gr
 
 ### Cinematic
 
-Use Cinematic with Choreography on first launch and Reset. Keep saved visual and scene preferences when updating.
+Use Cinematic with Choreography at 2× on first launch and Reset. Preserve saved preferences when updating.
 
 Use the same stars and physics without the grid: clean dark space, expressive trails, and light. This is a finished composition, not a debug mode.
 

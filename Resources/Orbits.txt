@@ -7,7 +7,7 @@ three-body problem", https://arxiv.org/abs/2612.44942
 The selected rows in script/orbits.csv and the derived Orbits.bin and Orbits.json
 are licensed under CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 Changes include selection, numerical integration, rotation by the catalogue
-display angle, quarter turns for three narrow curves, resampling and conversion to single precision for playback.
+display angle, quarter turns for narrow curves, resampling and conversion to single precision for playback.
 
 The titles below are display names chosen for ThreeBody. Numbers in brackets
 refer to the original publications listed below.
@@ -62,6 +62,106 @@ Heartwood · 4.4p1-D1c-36-1
 Halo · 0p1-D1c-6-7
 Firefly · 28.1273p1-D1c-42
 Monarch · 20.2209p1-D1c-36
+Glasswing · 20.3934p1-D1c-30
+Pulsar · 24.914p1-C2c-36-1 [22]
+Damselfly · 16.1415p1-D1c-36-1
+Snowdrop · 0p1-D1c-24-11
+Meridian · 4.4p1-D1c-24-10
+Sunbird · 24.188p1-D1c-36-2
+Bighorn · 4.4p2-C1c-24
+Peony · 0p1-D1c-18-4
+Swallowtail · 12.641p2-D1c-36
+Locket · 0p1-D1c-24-9
+Voyager · 4.4p1-C1c-24-15
+Fleur-de-Lis · 24.962p1-D1c-36
+Astrolabe · 4.4p1-D1c-24-21
+Anchor · 4.4p1-D1c-18-3
+Scepter · 32.1284p1-D1c-48-1
+Lacewing · 4.4p2-D1c-36 [5]
+Hummingbird · 24.449p1-C1c-36
+Trident · 0p1-D1c-18-17 [5]
+Nautilus · 0p1-C1c-18-2
+Sextant · 4.4p1-D1c-36-6
+Ankh · 16.1415p1-D1c-24
+Gemini · 4.4p2-D2c-24-2 [5]
+Fire Opal · 8.72p1-D1c-30-1
+Magnolia · 24.962p1-D1c-36-1
+Owl · 4.4p1-D1c-18-10
+Paper Kite · 0p1-C1c-24-6
+Camellia · 4.4p2-D1c-18-1
+Aurora · 32.1090p1-C2c-48-1 [22]
+Cameo · 0p1-D2c-12-1
+Jackrabbit · 24.1020p1-C1c-36
+Diadem · 0p1-D1c-18-9
+Pearl · 4.4p1-D1c-12-1 [5]
+Kestrel · 4.4p1-D1c-42
+Aster · 4.4p1-D1c-30-5
+Foil · 20.2209p1-D1c-30
+Caldera · 4.4p1-D1c-24-16
+Snowman · 8.72p1-D1c-36-3
+Keyhole · 4.4p1-D1c-24-23
+Pansy · 8.72p1-D1c-36
+Caduceus · 32.1090p1-C2c-48 [24]
+Rose Window · 0p1-D1c-12-5
+Moonrise · 0p1-D1c-6-1
+Mouse · 4.4p1-D1c-18-2
+Snowbell · 0p1-D1c-24-1
+Glider · 28.709p1-C1c-42
+Tidal Pool · 4.4p1-C1c-18-5
+Viola · 4.4p2-D1c-24-1 [5]
+Scarab · 8.72p1-D1c-24-4
+Stag · 0p1-D1c-24-13
+Sunrise · 4.4p2-D1c-18-5 [5]
+Marigold · 4.4p8-D8c-48
+Blue Morpho · 44.10506p1-D2c-66
+Solstice · 16.1415p2-D2c-48
+Chrysanthemum · 4.4p10-D10c-60
+Catherine Wheel · 48.12742p1-C2c-72 [24]
+Kingfisher · 36.1982p1-C1c-54
+North Star · 8.72p4-D4c-48
+Sundial · 0p1-D5c-30-4
+Constellation · 36.2284p1-D2c-54 [24]
+Silk Road · 4.4p10-C2c-60 [24]
+Primrose · 0p1-D7c-42-1
+Crossroads · 0p1-D4c-24-2
+Tiger Moth · 20.3814p2-D2c-60
+Albatross · 40.5506p1-C2c-60
+Periwinkle · 0p1-D5c-30-3
+Kinetic · 40.5671p1-C2c-60-1 [24]
+Pentacle · 0p1-D5c-30-1
+Clematis · 20.3858p2-D2c-60
+Pinwheel · 4.4p10-C2c-60-1 [24]
+Anemone · 0p1-D8c-48
+Snow Crystal · 20.3825p2-D2c-60
+Twin Suns · 0p1-D2c-12-9
+Arabesque · 4.4p11-D2c-66 [24]
+Sunflare · 40.5597p1-C2c-60
+Turbine · 0p1-D4c-24-1
+Whirligig · 40.5671p1-C2c-60
+Bumblebee · 32.1768p1-D1c-48
+Hibiscus · 32.1912p1-D1c-48
+Lark · 32.1912p1-D1c-48-3
+Night Owl · 32.1797p1-D1c-48
+Horizon · 0p1-D1c-18-31
+Mayfly · 32.1534p1-D1c-48
+Hare · 36.2606p1-D1c-54
+Pineapple · 32.344p1-D1c-48
+Fencer · 40.4207p1-D1c-60
+Skipper · 4.4p2-D1c-36-11
+Palm · 32.107p1-D1c-48-2
+Swift · 32.284p1-D1c-48-1
+Hour Lily · 40.6261p1-D1c-60
+Azalea · 4.4p10-D1c-60-4
+Barn Owl · 8.72p2-D1c-36-4
+Planetarium · 12.407p1-D1c-30-23
+Portal · 0p1-D2c-24-6
+Manta · 8.72p2-D1c-30
+Cassini · 12.407p2-D2c-48
+Kaleidoscope · 0p1-D7c-42-2
+Cosmos · 0p1-D10c-60
+Mandala · 0p1-D7c-42-6
+Wind Rose · 4.4p4-D4c-48-1
+Vortex · 0p1-C4c-48-1
 
 [4] Moore, C. (1993). Braids in classical dynamics. Physical Review Letters, 70(24), 3675–3679. https://doi.org/10.1103/PhysRevLett.70.3675
 
@@ -70,3 +170,5 @@ Monarch · 20.2209p1-D1c-36
 [14] Šuvakov, M., & Shibayama, M. (2016). Three topologically nontrivial choreographic motions of three bodies. Celestial Mechanics and Dynamical Astronomy, 124(2), 155–162. https://doi.org/10.1007/s10569-015-9657-9
 
 [22] Hristov, I., & Hristova, R. (2024). An efficient approach for searching three-body periodic orbits passing through Eulerian configuration. Astronomy and Computing, 49, 100880. https://doi.org/10.1016/j.ascom.2024.100880
+
+[24] Hristov, I., Hristova, R., Puzynin, I., Puzynina, T., Sharipov, Z., & Tukhliev, Z. (2024). Searching for new nontrivial choreographies for the planar three-body problem. Physics of Particles and Nuclei, 55(3), 495–497. https://doi.org/10.1134/S1063779624030444

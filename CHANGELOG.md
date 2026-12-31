@@ -2,6 +2,12 @@
 
 Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labels were internal development builds; historical evidence keeps those labels.
 
+## [0.3.0] - 2026-12-31
+
+- Add 100 choreographies and include them in the current shuffle without repeating previously shown orbits. A fixed seed produces a repeatable sequence within this version, but its order can differ from 0.2.0.
+- Start in Cinematic with Choreography at 2× on first launch and Reset. Preserve saved settings on upgrade.
+- Soften colored trails while keeping the stars and progressive outline at their previous brightness.
+
 ## [0.2.0] - 2026-12-30
 
 - Default to Cinematic and Choreography on first launch and Reset. Add five replayable palettes, brighter contours, soft close-pass lighting and a slow zoom.

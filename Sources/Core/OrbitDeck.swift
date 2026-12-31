@@ -4,7 +4,7 @@ import Foundation
 /// an exported episode resume the same sequence at the next transition.
 struct OrbitDeck: Codable, Equatable, Sendable {
   let current: String
-  let remaining: [String]
+  private(set) var remaining: [String]
 
   init?(startingWith id: String) {
     guard Orbit.ids.contains(id) else { return nil }
@@ -31,7 +31,20 @@ struct OrbitDeck: Codable, Equatable, Sendable {
     remaining = choices
   }
 
-  private static let key = "choreography.deck.v1"
+  private static let key = "choreography.deck.v2"
+
+  // The first 50 entries are unchanged from v1. Extend only the stored random
+  // round, leaving imported replay queues and fixed seeds alone.
+  private static func savedRound(in history: UserDefaults) -> OrbitDeck? {
+    let current = history.data(forKey: key)
+    guard let data = current ?? history.data(forKey: "choreography.deck.v1"),
+      var saved = try? JSONDecoder().decode(Self.self, from: data)
+    else { return nil }
+    if current == nil, Orbit.ids.count == 150 {
+      saved.remaining.append(contentsOf: Orbit.ids.dropFirst(50))
+    }
+    return saved.valid ? saved : nil
+  }
   private static let lock = NSLock()
 
   // Views in the same host can share defaults. Read and advance at the fade midpoint.
@@ -41,12 +54,7 @@ struct OrbitDeck: Codable, Equatable, Sendable {
     guard !Orbit.ids.isEmpty else { return nil }
     lock.lock()
     defer { lock.unlock() }
-    var last = previous
-    if let data = history?.data(forKey: key),
-      let saved = try? JSONDecoder().decode(Self.self, from: data), saved.valid
-    {
-      last = saved
-    }
+    let last = history.flatMap { savedRound(in: $0) } ?? previous
     let next = OrbitDeck(previous: last, onDisplay: previous?.current, random: random)
     if commit, let history, let data = try? JSONEncoder().encode(next) {
       history.set(data, forKey: key)

@@ -74,7 +74,8 @@ vertex Out trailVertex(uint id [[vertex_id]], const device TrailVertex *v [[buff
         float t=smoothstep(-1.5,1.5,a.point.x + .45*a.point.y);
         o.color=mix(float3(.17,.26,.46),mix(u.palette[0].rgb,u.palette[1].rgb,t),.24);
     } else {
-        o.color=u.palette[slot-1].rgb;
+        // Dim only the moving trails, leaving the orbit guide and star halos intact.
+        o.color=u.palette[slot-1].rgb * .55;
     }
     return o;
 }

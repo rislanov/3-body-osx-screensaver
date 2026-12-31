@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate all 50 closed curves offline with Python 3. See Resources/Orbits.txt.
+"""Regenerate all 150 closed curves offline with Python 3. See Resources/Orbits.txt.
 
 Taylor solver adapted from data/check_orbit.py in
 https://github.com/suvakov/three-body-catalogue/tree/f1b85b8883e3b884a1753710277eda0fcc652ab0
@@ -177,8 +177,8 @@ if __name__ == "__main__":
     folder = Path(__file__).resolve().parent
     with (folder / "orbits.csv").open(encoding="utf8") as f:
         rows = list(csv.DictReader(f))
-    if len(rows) != 50 or any(len({r[k] for r in rows}) != 50 for k in ("id", "title")):
-        raise ValueError("Expected 50 distinct choreographies")
+    if len(rows) != 150 or any(len({r[k] for r in rows}) != 150 for k in ("id", "title")):
+        raise ValueError("Expected 150 distinct choreographies")
     with ProcessPoolExecutor(max_workers=6) as pool:
         entries, data = zip(*pool.map(generate, rows))
     output = folder.parent / "Sources/Core/Resources"
