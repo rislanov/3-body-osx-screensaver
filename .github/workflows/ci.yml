@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   build:
+    name: macOS Build & Test
     runs-on: macos-15
     timeout-minutes: 20
     steps:
