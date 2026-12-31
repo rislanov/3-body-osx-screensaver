@@ -1,0 +1,116 @@
+import XCTest
+
+@testable import ThreeBodyCore
+
+final class SaverSettingsTests: XCTestCase {
+  func testDraftWarnsOnlyForNewUnappliedEdits() {
+    var kept = Settings.appDefaults
+    kept.scenes = .eight
+    let draft = SaverSettings.Draft(initial: kept, published: .appDefaults)
+    XCTAssertTrue(draft.differsFromPublication(kept))
+    XCTAssertFalse(draft.needsConfirmation(kept))
+    XCTAssertFalse(draft.needsConfirmation(.appDefaults))
+    kept.glow = 1.2
+    XCTAssertTrue(draft.needsConfirmation(kept))
+    let first = SaverSettings.Draft(initial: kept, published: nil)
+    XCTAssertTrue(first.needsConfirmation(.appDefaults))
+  }
+
+  func testDraftIgnoresOnlyRandomSeeds() {
+    var original = Settings.appDefaults
+    var next = original
+    next.seed = 125
+    next.randomizeStart = nil
+    let draft = SaverSettings.Draft(initial: original, published: original)
+    XCTAssertFalse(draft.differsFromPublication(next))
+    XCTAssertFalse(draft.needsConfirmation(next))
+    next.randomizeStart = false
+    XCTAssertTrue(draft.needsConfirmation(next))
+    original.randomizeStart = false
+    XCTAssertTrue(SaverSettings.Draft(initial: original, published: original).needsConfirmation(next))
+  }
+
+  func testFailedApplyDoesNotChangePublishedSettings() throws {
+    try withStore { store, _, _ in
+      try store.publish(.appDefaults)
+      var bad = Settings()
+      bad.presetID = String(repeating: "a", count: 70_000)
+      XCTAssertThrowsError(try store.publish(bad))
+      XCTAssertEqual(store.lastPublished, .appDefaults)
+    }
+  }
+
+  private func withStore(_ test: (SaverSettings, URL, UserDefaults) throws -> Void) throws {
+    let id = "ThreeBodyTest-" + UUID().uuidString
+    let directory = FileManager.default.temporaryDirectory.appendingPathComponent(id)
+    let url = directory.appendingPathComponent("applied-v1.json")
+    let defaults = try XCTUnwrap(UserDefaults(suiteName: id))
+    defer {
+      defaults.removePersistentDomain(forName: id)
+      try? FileManager.default.removeItem(at: directory)
+    }
+    try test(SaverSettings(url: url), url, defaults)
+  }
+
+  func testApplyAndNativeOptionsPrecedence() throws {
+    try withStore { store, url, defaults in
+      XCTAssertEqual(store.load(defaults).settings, .appDefaults)
+      var native = Settings()
+      native.scenes = .eight
+      native.save(defaults)
+      XCTAssertEqual(store.load(defaults).settings, native)
+      XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
+      XCTAssertTrue(store.saveOptions(native, basedOn: nil, in: defaults))
+
+      var draft = Settings.appDefaults
+      draft.scenes = .newYear
+      try store.publish(draft)
+      let first = store.load(defaults)
+      XCTAssertNotNil(first.revision)
+      XCTAssertEqual(first.settings, draft)
+      XCTAssertFalse(store.saveOptions(native, basedOn: nil, in: defaults))
+      XCTAssertTrue(store.saveOptions(native, basedOn: first.revision, in: defaults))
+      XCTAssertEqual(store.load(defaults).settings, native)
+
+      try store.publish(draft)
+      XCTAssertNotEqual(store.load(defaults).revision, first.revision)
+      XCTAssertFalse(store.saveOptions(native, basedOn: first.revision, in: defaults))
+      XCTAssertEqual(store.load(defaults).settings, draft)
+    }
+  }
+
+  func testApplyPreservesFixedReplayButDoesNotPinRandomOrbit() throws {
+    try withStore { store, _, defaults in
+      var draft = Settings.appDefaults
+      draft.seed = UInt64.max
+      draft.orbitReplay = try XCTUnwrap(OrbitDeck(startingWith: "dragonfly"))
+      draft.randomizeStart = false
+      try store.publish(draft)
+      XCTAssertEqual(store.load(defaults).settings, draft)
+      draft.randomizeStart = true
+      draft.glow = 100
+      try store.publish(draft)
+      let saved = store.load(defaults).settings
+      XCTAssertNil(saved.orbitReplay)
+      XCTAssertEqual(saved.glow, 2)
+      XCTAssertNil(defaults.data(forKey: "choreography.deck.v2"))
+    }
+  }
+
+  func testMissingOrBadSnapshotKeepsNativeOptions() throws {
+    try withStore { store, url, defaults in
+      let native = Settings()
+      try store.publish(.appDefaults)
+      XCTAssertTrue(store.saveOptions(native, basedOn: store.load(defaults).revision, in: defaults))
+      for data in [Data("{}".utf8), Data("bad".utf8), Data(repeating: 32, count: 70_000)] {
+        try data.write(to: url)
+        XCTAssertEqual(store.load(defaults).settings, native)
+      }
+      try FileManager.default.removeItem(at: url)
+      XCTAssertEqual(store.load(defaults).settings, native)
+      try FileManager.default.createDirectory(at: url, withIntermediateDirectories: false)
+      XCTAssertThrowsError(try store.publish(.appDefaults))
+      XCTAssertEqual(store.load(defaults).settings, native)
+    }
+  }
+}

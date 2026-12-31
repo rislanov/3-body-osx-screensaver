@@ -25,10 +25,27 @@ python3 - "$WORK/expanded" <<'PY'
 import os, pathlib, plistlib, struct, subprocess, sys
 import xml.etree.ElementTree as ET
 root = pathlib.Path(sys.argv[1])
+for suffix in ('', '_RU', '_SR'):
+    notes = pathlib.Path('docs', 'RELEASE-NOTES' + suffix + '.md').read_text(encoding='utf-8')
+    assert notes.startswith('# ThreeBody ' + os.environ['VERSION'] + ' ')
+    for label in ('Choose Screen Saver in macOS', 'Customize Animation', 'Apply to Screen Saver',
+                  'Keep in Preview', 'Check in macOS'):
+        assert label in notes
 distribution = ET.parse(root / 'Distribution').getroot()
 assert distribution.find('options').get('hostArchitectures') == 'arm64'
 assert distribution.find('allowed-os-versions/os-version').get('min') == '14.0'
+conclusion = distribution.find('conclusion')
+assert conclusion.get('file') == 'Conclusion.html' and conclusion.get('mime-type') == 'text/html'
+assert distribution.find("pkg-ref[@id='studio.threebody.installer']/must-close/app").get('id') == 'studio.threebody.preview'
+for language in ('en', 'ru', 'sr'):
+    relative = pathlib.Path(language + '.lproj', 'Conclusion.html')
+    page = (root / 'Resources' / relative).read_text(encoding='utf-8')
+    assert page == (pathlib.Path('Resources/Installer') / relative).read_text(encoding='utf-8')
+    for label in ('href="threebodypreview://open"', 'ThreeBodyPreview', 'Choose Screen Saver in macOS',
+                  'Other', 'Show All', 'Customize Animation', 'Apply to Screen Saver'):
+        assert label in page
 info = ET.parse(root / 'payload.pkg/PackageInfo').getroot()
+assert info.find('scripts') is None
 assert info.get('version') == os.environ['VERSION']
 assert info.get('install-location') == '/'
 payload = root / 'payload.pkg/Payload'
@@ -43,6 +60,9 @@ for relative in ('Applications/ThreeBodyPreview.app', 'Library/Screen Savers/Thr
                   'Sources/Core/Resources/NewYear.bin', 'Resources/NewYear.png'):
         path = pathlib.Path(asset)
         assert (bundle / 'Contents/Resources' / path.name).read_bytes() == path.read_bytes()
+    if bundle.suffix == '.app':
+        assert metadata['CFBundleName'] == 'ThreeBodyPreview'
+        assert metadata['CFBundleURLTypes'][0]['CFBundleURLSchemes'] == ['threebodypreview']
     if bundle.suffix == '.saver':
         assert metadata['ScreenSaverThumbnail'] == 'thumbnail.png'
         for name, dimensions in [('thumbnail.png', (480, 312)), ('thumbnail@2x.png', (960, 624))]:

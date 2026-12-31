@@ -53,10 +53,14 @@ public struct Settings: Codable, Equatable, Sendable {
     s.sanitize()
     return s
   }
-  public func save(_ defaults: UserDefaults) {
+  var forStorage: Settings {
     // A one-off --preset should not pin a randomized launch to that orbit.
     var saved = self
+    saved.sanitize()
     if saved.randomizeStart != false { saved.orbitReplay = nil }
-    if let d = try? JSONEncoder().encode(saved) { defaults.set(d, forKey: "configuration") }
+    return saved
+  }
+  public func save(_ defaults: UserDefaults) {
+    if let d = try? JSONEncoder().encode(forStorage) { defaults.set(d, forKey: "configuration") }
   }
 }

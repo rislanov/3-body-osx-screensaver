@@ -1,11 +1,16 @@
 import AppKit
 import UniformTypeIdentifiers
 
-final class SettingsPanel: NSObject {
+final class SettingsPanel: NSObject, NSWindowDelegate {
   let window: NSWindow
   private var value: Settings
-  private let changed: (Settings, _ importing: Bool) -> Void
+  private let changed: (Settings, _ importing: Bool) -> Bool
   private let replay: (() -> Settings?)?
+  private let applyToSaver: ((Settings) throws -> String)?
+  private let draft: SaverSettings.Draft?
+  private let checkInMacOS: (() -> Void)?
+  private var confirming = false
+  private let status = NSTextField(wrappingLabelWithString: "")
   private var mode = NSPopUpButton(), scenes = NSPopUpButton(), speed = NSPopUpButton(),
     quality = NSPopUpButton()
   private var trail = NSSlider(), glow = NSSlider(), grid = NSSlider()
@@ -15,24 +20,36 @@ final class SettingsPanel: NSObject {
     checkboxWithTitle: "Randomize each start", target: nil, action: nil)
   init(
     settings: Settings, replay: (() -> Settings?)? = nil,
-    changed: @escaping (Settings, _ importing: Bool) -> Void
+    applyToSaver: ((Settings) throws -> String)? = nil,
+    checkInMacOS: (() -> Void)? = nil,
+    changed: @escaping (Settings, _ importing: Bool) -> Bool
   ) {
     value = settings
     self.changed = changed
     self.replay = replay
+    self.applyToSaver = applyToSaver
+    self.checkInMacOS = checkInMacOS
+    draft = applyToSaver == nil ? nil :
+      SaverSettings.Draft(initial: settings, published: SaverSettings.current.lastPublished)
     window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 460, height: 540), styleMask: [.titled, .closable],
+      contentRect: NSRect(x: 0, y: 0, width: 460, height: 530), styleMask: [.titled, .closable],
       backing: .buffered, defer: false)
     window.title = "ThreeBody · Settings"
     window.isReleasedWhenClosed = false
     super.init()
+    if draft != nil {
+      window.delegate = self
+      // Allow Cmd-Q to reach the same confirmation as Close and Escape.
+      window.preventsApplicationTerminationWhenModal = false
+    }
     let root = NSStackView()
     root.orientation = .vertical
     root.alignment = .leading
-    root.spacing = 16
+    root.spacing = 12
     root.edgeInsets = NSEdgeInsets(top: 24, left: 28, bottom: 24, right: 28)
     window.contentView = root
-    let title = NSTextField(labelWithString: "A little gravity. A lot of quiet.")
+    let title = NSTextField(
+      labelWithString: applyToSaver == nil ? "Screen Saver Options" : "Customize Animation")
     title.font = .systemFont(ofSize: 18, weight: .medium)
     root.addArrangedSubview(title)
     mode.addItems(withTitles: VisualMode.allCases.map(\.rawValue))
@@ -79,12 +96,48 @@ final class SettingsPanel: NSObject {
     buttons.spacing = 10
     for (name, action) in [
       ("Reset", #selector(reset)), ("Import…", #selector(importSettings)),
-      ("Export…", #selector(exportSettings)), ("Done", #selector(done)),
+      ("Export…", #selector(exportSettings)),
     ] { buttons.addArrangedSubview(NSButton(title: name, target: self, action: action)) }
     root.addArrangedSubview(buttons)
+    let done = NSButton(title: "Done", target: self, action: #selector(done))
+    if draft != nil {
+      done.title = "Close"
+      done.keyEquivalent = "\u{1b}"
+      let apply = NSButton(title: "Apply to Screen Saver", target: self, action: #selector(apply))
+      apply.keyEquivalent = "\r"
+      let spacer = NSView()
+      let actions = NSStackView(views: [spacer, done, apply])
+      actions.spacing = 10
+      actions.widthAnchor.constraint(equalToConstant: 400).isActive = true
+      status.font = .systemFont(ofSize: 12, weight: .medium)
+      root.addArrangedSubview(status)
+      root.addArrangedSubview(actions)
+    } else {
+      done.keyEquivalent = "\r"
+      buttons.addArrangedSubview(done)
+      status.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+      status.textColor = .secondaryLabelColor
+      root.addArrangedSubview(status)
+    }
+    status.widthAnchor.constraint(equalToConstant: 400).isActive = true
     sync()
   }
+  func reload(_ settings: Settings, message: String = "") {
+    value = settings
+    sync()
+    status.stringValue = message
+  }
+  private func clearStatus() {
+    guard let draft else {
+      status.stringValue = ""
+      return
+    }
+    status.stringValue = draft.differsFromPublication(value) || draft.needsConfirmation(value)
+      ? "Preview only. Apply to use these changes in your screen saver."
+      : "Apply to use this animation next time ThreeBody starts."
+  }
   private func sync() {
+    clearStatus()
     mode.selectItem(withTitle: value.mode.rawValue)
     scenes.selectItem(withTitle: value.scenes.rawValue)
     speed.selectItem(at: [0.5, 1, 2].firstIndex(of: value.speed) ?? 1)
@@ -107,7 +160,9 @@ final class SettingsPanel: NSObject {
     orbitCredit.stringValue = "\(credit) · Three-Body Catalogue · M. Šuvakov · CC BY 4.0"
     orbitCredit.isHidden = !tree && value.scenes != .choreography
   }
-  @objc private func update() {
+  @objc private func update() { _ = commitEdits() }
+  private func commitEdits() -> Bool {
+    let previous = value
     value.mode = VisualMode(rawValue: mode.titleOfSelectedItem ?? "") ?? value.mode
     let selection = SceneMode(rawValue: scenes.titleOfSelectedItem ?? "") ?? value.scenes
     if selection != value.scenes || (randomStart.state == .on && value.randomizeStart == false)
@@ -124,17 +179,75 @@ final class SettingsPanel: NSObject {
     value.randomizeStart = randomStart.state == .on
     syncSceneControls()
     value.sanitize()
-    changed(value, false)
+    if previous == value { return true }
+    clearStatus()
+    return changed(value, false)
   }
   @objc private func reset() {
     value = .appDefaults
     sync()
-    changed(value, false)
+    _ = changed(value, false)
   }
-  @objc private func done() {
-    update()
+  @objc private func apply() {
+    guard commitEdits() else { return }
+    _ = publish()
+  }
+
+  private func publish() -> Bool {
+    guard let applyToSaver else { return false }
+    do {
+      let message = try applyToSaver(value)
+      let saved = NSAlert()
+      saved.messageText = "Screen saver settings saved"
+      saved.informativeText = message
+      saved.addButton(withTitle: "Done")
+      if checkInMacOS != nil { saved.addButton(withTitle: "Check in macOS") }
+      saved.window.preventsApplicationTerminationWhenModal = true
+      let check = saved.runModal() == .alertSecondButtonReturn
+      finish()
+      if check { checkInMacOS?() }
+      return true
+    } catch {
+      status.stringValue = "Could not confirm your changes. Try applying again."
+      NSAlert(error: error).beginSheetModal(for: window)
+      return false
+    }
+  }
+
+  @objc private func done() { _ = requestClose() }
+
+  func windowShouldClose(_ sender: NSWindow) -> Bool {
+    _ = requestClose()
+    return false // requestClose ends the sheet itself
+  }
+
+  func requestClose() -> Bool {
+    guard !confirming, window.attachedSheet == nil, commitEdits() else { return false }
+    if draft?.needsConfirmation(value) == true {
+      confirming = true
+      defer { confirming = false }
+      let alert = NSAlert()
+      alert.messageText = "Apply changes to your screen saver?"
+      alert.informativeText =
+        "Keep in Preview saves your changes in ThreeBodyPreview only. Your screen saver stays as it is."
+      alert.addButton(withTitle: "Apply to Screen Saver")
+      alert.addButton(withTitle: "Keep in Preview")
+      alert.addButton(withTitle: "Cancel").keyEquivalent = "\u{1b}"
+      alert.window.preventsApplicationTerminationWhenModal = true
+      switch alert.runModal() {
+      case .alertFirstButtonReturn: return publish()
+      case .alertSecondButtonReturn: break
+      default: return false
+      }
+    }
+    finish()
+    return true
+  }
+
+  private func finish() {
     if let parent = window.sheetParent { parent.endSheet(window) } else { window.close() }
   }
+
   @objc private func importSettings() {
     let p = NSOpenPanel()
     p.allowedContentTypes = [.json]
@@ -150,7 +263,7 @@ final class SettingsPanel: NSObject {
         s.sanitize()
         self.value = s
         self.sync()
-        self.changed(s, true)
+        _ = self.changed(s, true)
       } catch {
         let a = NSAlert(error: error)
         a.beginSheetModal(for: self.window)
@@ -158,7 +271,7 @@ final class SettingsPanel: NSObject {
     }
   }
   @objc private func exportSettings() {
-    update()
+    guard commitEdits() else { return }
     let p = NSSavePanel()
     p.allowedContentTypes = [.json]
     p.nameFieldStringValue = "ThreeBody.json"

@@ -30,7 +30,12 @@ import os
 import plistlib
 for folder,exe,identifier,kind,principal in [('ThreeBodyPreview.app','ThreeBodyPreview','studio.threebody.preview','APPL','NSApplication'),('ThreeBody.saver','ThreeBody','studio.threebody.saver','BNDL','ThreeBodySaver.ThreeBodyView')]:
     d=dict(CFBundleExecutable=exe,CFBundleIdentifier=identifier,CFBundleName='ThreeBody',CFBundlePackageType=kind,CFBundleVersion=os.environ['BUILD_NUMBER'],CFBundleShortVersionString=os.environ['VERSION'],LSMinimumSystemVersion='14.0',NSPrincipalClass=principal,NSHighResolutionCapable=True,CFBundleIconFile='ThreeBody',NSHumanReadableCopyright='ThreeBody contributors')
-    if kind == 'BNDL': d['ScreenSaverThumbnail'] = 'thumbnail.png'
+    if kind == 'BNDL':
+        d['ScreenSaverThumbnail'] = 'thumbnail.png'
+    else:
+        d['CFBundleName'] = exe
+        d['CFBundleURLTypes'] = [dict(CFBundleURLName=identifier, CFBundleTypeRole='Viewer',
+                                      CFBundleURLSchemes=['threebodypreview'])]
     with open('dist/'+folder+'/Contents/Info.plist','wb') as f: plistlib.dump(d,f)
 PY
 rm -f dist/ThreeBody.saver/Contents/Resources/DiagnosticsEnabled.txt

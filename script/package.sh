@@ -43,13 +43,18 @@ cat > "$PACKAGE_WORK/distribution.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
   <title>ThreeBody $VERSION</title>
+  <conclusion file="Conclusion.html" mime-type="text/html"/>
   <options customize="never" require-scripts="false" hostArchitectures="arm64"/>
   <domains enable_localSystem="true" enable_currentUserHome="false" enable_anywhere="false"/>
   <allowed-os-versions><os-version min="14.0"/></allowed-os-versions>
   <choices-outline><line choice="default"/></choices-outline>
   <choice id="default" visible="false"><pkg-ref id="studio.threebody.installer"/></choice>
   <pkg-ref id="studio.threebody.installer" version="$VERSION" onConclusion="none">payload.pkg</pkg-ref>
+  <pkg-ref id="studio.threebody.installer">
+    <must-close><app id="studio.threebody.preview"/></must-close>
+  </pkg-ref>
 </installer-gui-script>
 XML
-productbuild --distribution "$PACKAGE_WORK/distribution.xml" --package-path "$PACKAGE_WORK" "dist/$NAME.pkg"
+productbuild --distribution "$PACKAGE_WORK/distribution.xml" --resources Resources/Installer \
+  --package-path "$PACKAGE_WORK" "dist/$NAME.pkg"
 ./script/package-zip.sh

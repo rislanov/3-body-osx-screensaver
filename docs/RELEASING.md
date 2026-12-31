@@ -48,15 +48,19 @@ Replace the example version with the new version. Check the commit and version b
 
 The PKG is restricted to Apple Silicon and macOS 14+, installs system-wide, and contains no installer scripts. Bundles are non-relocatable so upgrades target `/Applications/ThreeBodyPreview.app` and `/Library/Screen Savers/ThreeBody.saver` rather than copies elsewhere. Packaging and verification never install anything. The ZIP includes both bundles, license, credits, version files, changelog and the release notes as a standalone README. The image galleries stay online.
 
+The final Installer page explains how to select ThreeBody and apply settings. `verify-package.sh` compares the English, Russian and Serbian pages against `Resources/Installer`. Check that the localized page appears after installation. The package leaves the active saver and lock settings alone.
+
+Test the **Open ThreeBodyPreview** link from the actual completion page. Verify that the new copy in Applications runs. Installer requests that Preview quit before replacing it. The link only activates Preview. If the link does not work, open the app in Applications.
+
 To uninstall a system-wide installation, select another screen saver and remove only `/Library/Screen Savers/ThreeBody.saver` and `/Applications/ThreeBodyPreview.app`. Log out and back in if macOS still has the previous module loaded.
 
 To check a download, put the PKG, ZIP and checksum file in one directory. Substitute the downloaded version below.
 
 ```sh
-shasum -a 256 -c ThreeBody-0.4.1-macos-arm64.sha256
+shasum -a 256 -c ThreeBody-0.5.1-macos-arm64.sha256
 ```
 
-Checksums detect corruption. To verify the stapled ticket, run `xcrun stapler validate ThreeBody-0.4.1-macos-arm64.pkg` or use the same command on each extracted ZIP bundle.
+Checksums detect corruption. To verify the stapled ticket, run `xcrun stapler validate ThreeBody-0.5.1-macos-arm64.pkg` or use the same command on each extracted ZIP bundle.
 
 ## Signing and notarization
 

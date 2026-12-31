@@ -21,6 +21,8 @@ final class ThreeBodyView: ScreenSaverView {
   private var recoveredPreview = false
 
   private var settingsPanel: SettingsPanel?
+  private var optionsRevision: UUID?
+  private var renderedRevision: UUID?
   private var powerCheck = 0
   private var statsStart = 0.0
   private var statsFrames = 0
@@ -47,7 +49,7 @@ final class ThreeBodyView: ScreenSaverView {
     wantsLayer = true
     layer?.backgroundColor = NSColor.black.cgColor
     guard renderer == nil else { return }
-    let settings = Settings.load(defaults)
+    let configuration = SaverSettings.current.load(defaults)
     // A Settings thumbnail can report isPreview == false. Only full-screen
     // sessions advance the shared deck. The standalone lifecycle harness never does.
     let coversDisplay = window?.screen.map {
@@ -57,7 +59,7 @@ final class ThreeBodyView: ScreenSaverView {
       && !CommandLine.arguments.contains("--lifecycle-test")
     do {
       let r = try Renderer(
-        scene: Scene.launch(settings: settings, history: remember ? defaults : nil),
+        scene: Scene.launch(settings: configuration.settings, history: remember ? defaults : nil),
         bundle: Bundle(for: Self.self))
       let v = MTKView(frame: bounds, device: r.device)
       v.autoresizingMask = [.width, .height]
@@ -67,6 +69,7 @@ final class ThreeBodyView: ScreenSaverView {
       addSubview(v)
       metalView = v
       renderer = r
+      renderedRevision = configuration.revision
       animationTimeInterval =
         1 / Double(r.preferredFPS(pixelCount: Int(v.drawableSize.width * v.drawableSize.height)))
     } catch {
@@ -353,17 +356,37 @@ final class ThreeBodyView: ScreenSaverView {
   }
   override var hasConfigureSheet: Bool { true }
   override var configureSheet: NSWindow? {
+    if let panel = settingsPanel, panel.window.isVisible || panel.window.sheetParent != nil {
+      return panel.window
+    }
+    let configuration = SaverSettings.current.load(defaults)
+    optionsRevision = configuration.revision
     if settingsPanel == nil {
       settingsPanel = SettingsPanel(
-        settings: Settings.load(defaults),
-        replay: { [weak self] in self?.renderer?.scene.replaySettings }
+        settings: configuration.settings,
+        replay: { [weak self] in
+          // A retained thumbnail may still be running the scene from before Apply.
+          guard let self, self.renderedRevision == self.optionsRevision else { return nil }
+          return self.renderer?.scene.replaySettings
+        }
       ) { [weak self] settings, importing in
-        guard let self else { return }
-        settings.save(self.defaults)
-        self.defaults.synchronize()
+        guard let self else { return false }
+        guard SaverSettings.current.saveOptions(
+          settings, basedOn: self.optionsRevision, in: self.defaults)
+        else {
+          let latest = SaverSettings.current.load(self.defaults)
+          self.optionsRevision = latest.revision
+          self.settingsPanel?.reload(
+            latest.settings, message: "Settings changed in Preview. Review them and try again.")
+          return false
+        }
         self.renderer?.scene.apply(settings, importing: importing)
+        self.renderedRevision = self.optionsRevision
         self.lastTime = nil
+        return true
       }
+    } else {
+      settingsPanel?.reload(configuration.settings)
     }
     return settingsPanel?.window
   }

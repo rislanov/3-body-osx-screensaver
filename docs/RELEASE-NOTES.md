@@ -1,31 +1,33 @@
-# ThreeBody 0.4.1 · Signed and notarized for macOS
+# ThreeBody 0.5.1 · Screen saver settings in ThreeBodyPreview
 
 [English](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES.md) · [Русский](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES_RU.md) · [Српски](https://github.com/rislanov/3-body-osx-screensaver/blob/main/docs/RELEASE-NOTES_SR.md)
 
-This is the first ThreeBody release signed with Developer ID and notarized by Apple. The installer includes a notarization ticket for the package. In the ZIP, the preview app and screen saver each include their own ticket. The scenes, controls and saved settings are unchanged from 0.4.0.
+The installer now offers to open **ThreeBodyPreview**. Use **Choose Screen Saver in macOS** to select ThreeBody and **Customize Animation** to change its appearance.
 
 [Try New Year in your browser](https://rislanov.github.io/3-body-osx-screensaver/#new-year) or install ThreeBody to see the tree on your Mac.
 
-![Three gold stars moving along the branches of a glowing evergreen](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.4.1/docs/media/new-year.gif)
+![Three gold stars moving along the branches of a glowing evergreen](https://raw.githubusercontent.com/rislanov/3-body-osx-screensaver/v0.5.1/docs/media/new-year.gif)
 
 *The first 12 seconds at the default 2× speed, captured from the Metal renderer.*
 
 ## Turn on New Year
 
-- **Screen saver** — Select ThreeBody in System Settings → Screen Saver. Open **Options** and choose **Scenes → New Year**.
-- **Preview** — Open ThreeBodyPreview.app, press **⌘,** and choose **Scenes → New Year**. Press **R** to return the stars to their opening positions.
+1. Open **ThreeBodyPreview** from the last page of Installer or from Applications.
+2. Click **Choose Screen Saver in macOS**. Choose **Custom** if shown. Scroll down to **Other → Show All**, scroll down again, select **ThreeBody** and click **Done**.
+3. In **ThreeBodyPreview → Customize Animation** (⌘,), choose **Scenes → New Year**. Adjust Speed, Glow and Quality, then click **Apply to Screen Saver**.
+4. After saving, click **Check in macOS**. Make sure ThreeBody is selected and click the preview at the top to play it full screen. The small image may be black or show the previous scene. If the old animation still plays, exit the full-screen preview and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it.
 
-The preview and screen saver save their settings separately. You can adjust Speed, Glow and Quality. The tree repeats continuously until you choose another scene. Upgrading preserves your settings and the 150-orbit shuffle.
+**Apply to Screen Saver** saves your animation for the next time ThreeBody starts. You can quit ThreeBodyPreview. If you close **Customize Animation** or quit with new edits, choose **Apply to Screen Saver**, **Keep in Preview** to save only in the app, or **Cancel** to continue editing.
 
 ## Installation
 
-Build 26 targets Apple Silicon and macOS 14 or later. Stop the saver before updating. If macOS still shows the old version, log out and back in to reload the module.
+Build 28 targets Apple Silicon and macOS 14 or later. Stop the saver before updating. If macOS still shows the old version, log out and back in to reload the module.
 
 - **ZIP** — Open ThreeBodyPreview.app to try it. Open ThreeBody.saver for the system installation dialog.
 - **PKG** — The installer requires administrator authorization. It installs ThreeBodyPreview.app in `/Applications` and ThreeBody.saver in `/Library/Screen Savers`.
 
 To uninstall, select a different saver and remove only the installed ThreeBody.saver and ThreeBodyPreview.app bundles.
 
-For the signed downloads, use the [GitHub release assets](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.4.1). Local builds and development artifacts use ad hoc signatures.
+For the signed downloads, use the [GitHub release assets](https://github.com/rislanov/3-body-osx-screensaver/releases/tag/v0.5.1). Local builds and development artifacts use ad hoc signatures.
 
-The precomputed paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). We integrated, rotated and resampled the data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Scientific Background & Credits](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.4.1/README.md#scientific-background--credits) for the paper and sources.
+The precomputed paths come from [Milovan Šuvakov’s Three-Body Catalogue](https://suvakov.github.io/three-body-catalogue/). We integrated, rotated and resampled the data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [Scientific Background & Credits](https://github.com/rislanov/3-body-osx-screensaver/blob/v0.5.1/README.md#scientific-background--credits) for the paper and sources.
