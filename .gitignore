@@ -34,7 +34,22 @@ __pycache__/
 # Keep Package.resolved, Resources/, docs/media/, docs/validation/, and the
 # shared .codex/environments/environment.toml configuration in version control.
 
-# Local signing material
+# Local environment files and tracked examples
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+# Local signing material and private keys
 *.p12
+*.pfx
 *.p8
+*.pem
+*.key
+*.keychain
 *.keychain-db
+*.certSigningRequest
+*.csr
+*.mobileprovision
+*.provisionprofile
