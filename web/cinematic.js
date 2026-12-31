@@ -35,11 +35,12 @@ const stripVertex = project + `
     gl_Position = vec4(p + normal * side * radius * 2. / viewport, 0., 1.);
   }`;
 const stripFragment = `
+  uniform float opacity;
   in vec3 tint;
   in float side, age;
   void main() {
     float aa = 1. - smoothstep(.2, 1., abs(side));
-    color = vec4(tint * aa * pow(max(age,0.),1.6) * 1.5, 1.);
+    color = vec4(tint * opacity * aa * pow(max(age,0.),1.6) * 1.5, 1.);
   }`;
 const starVertex = project + `
   uniform vec3 stars[3];
@@ -56,6 +57,7 @@ const starVertex = project + `
   }`;
 const starFragment = `
   in vec2 uv;
+  uniform float opacity;
   in vec3 tint;
   in float proximity;
   void main() {
@@ -65,7 +67,7 @@ const starFragment = `
     float halo = exp(-r*5.5)*.135*(1.-smoothstep(.65,1.,r));
     float rays = exp(-abs(uv.x)*230.-abs(uv.y)*26.) + exp(-abs(uv.y)*230.-abs(uv.x)*26.);
     float glow = corona*(1.+.28*proximity) + halo*(1.+.85*proximity) + rays*.055;
-    color = vec4(mix(tint,vec3(1.),.5)*core*4.8 + tint*glow, 1.);
+    color = vec4((mix(tint,vec3(1.),.5)*core*4.8 + tint*glow) * opacity, 1.);
   }`;
 const fullscreen = `
   out vec2 uv;
@@ -147,7 +149,7 @@ export function webgl(canvas) {
     for (const name of names) result[name] = gl.getUniformLocation(id, name);
     return result;
   }
-  const common = ['viewport', 'camera', 'colors'];
+  const common = ['viewport', 'camera', 'colors', 'opacity'];
   const sky = program(fullscreen, background);
   const lines = program(stripVertex, stripFragment, [...common, 'body']);
   const stars = program(starVertex, starFragment, [...common, 'stars']);
@@ -198,6 +200,7 @@ export function webgl(canvas) {
       gl.uniform2f(shader.viewport, width, height);
       gl.uniform3f(shader.camera, frame.x, frame.z, frame.scale);
       gl.uniform3fv(shader.colors, colors);
+      gl.uniform1f(shader.opacity, frame.opacity);
     }
     pass(hdr, width, height, sky);
     gl.enable(gl.BLEND);

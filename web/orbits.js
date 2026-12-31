@@ -59,7 +59,7 @@ export function scene(orbit, phase, seconds, width, height) {
     const t = Math.max(0, Math.min(1, (nearest - .32) / .96));
     return 1 - t * t * (3 - 2 * t);
   });
-  return { orbit, phase, width, height, x, z, scale, bodies, proximity };
+  return { orbit, phase, width, height, x, z, scale, bodies, proximity, opacity: 1 };
 }
 
 // A rolling window of the periodic curve, including a sample exactly at the star.
@@ -106,12 +106,14 @@ export function project(frame, x, y) {
 }
 
 export function draw2D(ctx, frame) {
-  const { width, height, orbit, bodies, proximity } = frame;
+  const { width, height, orbit, bodies, proximity, opacity } = frame;
   const background = ctx.createRadialGradient(width / 2, height / 2, 0, width / 2, height / 2, Math.hypot(width, height) / 2);
   background.addColorStop(0, '#060a16');
   background.addColorStop(1, '#030510');
   ctx.fillStyle = background;
   ctx.fillRect(0, 0, width, height);
+  ctx.save();
+  ctx.globalAlpha = opacity;
   const guide = ctx.createLinearGradient(0, 0, width, 0);
   guide.addColorStop(0, '#305d70');
   guide.addColorStop(1, '#634769');
@@ -122,7 +124,6 @@ export function draw2D(ctx, frame) {
   for (let i = 0; i < orbit.points.length; i += 4) ctx.lineTo(...project(frame, orbit.points[i], orbit.points[i + 1]));
   ctx.closePath();
   ctx.stroke();
-  ctx.save();
   ctx.globalCompositeOperation = 'screen';
   const points = new Float32Array(trailSize * 2);
   bodies.forEach((p, body) => {
@@ -131,7 +132,7 @@ export function draw2D(ctx, frame) {
     ctx.strokeStyle = 'rgb(' + rgb + ')';
     for (let i = 0; i < steps; i += 12) {
       const age = (i + 6) / steps;
-      ctx.globalAlpha = age ** .9;
+      ctx.globalAlpha = opacity * age ** .9;
       ctx.lineWidth = Math.max(1.38, (.35 + 1.1 * Math.sqrt(age)) * 1.5 * height / 1080);
       ctx.beginPath();
       for (let j = i; j <= i + 12; j++) ctx.lineTo(...project(frame, points[2 * j], points[2 * j + 1]));
@@ -146,7 +147,7 @@ export function draw2D(ctx, frame) {
     light.addColorStop(.24, 'rgba(' + rgb + ',' + (.22 + .09 * proximity[body]) + ')');
     light.addColorStop(.65, 'rgba(' + rgb + ',.05)');
     light.addColorStop(1, 'rgba(' + rgb + ',0)');
-    ctx.globalAlpha = 1;
+    ctx.globalAlpha = opacity;
     ctx.fillStyle = light;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
   });

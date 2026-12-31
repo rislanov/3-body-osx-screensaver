@@ -18,6 +18,8 @@ function start(orbits) {
   const controls = find('.controls');
   let canvas = stage.querySelector('canvas'), render;
   let current, elapsed, viewTime, duration, last, frame;
+  const fadeDuration = 1500; // milliseconds per half, independent of playback speed
+  let fade = fadeDuration;
   let playing = !reduced.matches;
   const number = n => String(n).padStart(2, '0');
   // Start with separated stars on the wings and tail of Dragonfly.
@@ -52,6 +54,8 @@ function start(orbits) {
     const orbit = orbits[current];
     const phase = (initial(orbit) + elapsed / duration) % 1;
     const state = scene(orbit, phase, viewTime, canvas.width, canvas.height);
+    const alpha = fade / fadeDuration;
+    state.opacity = alpha * alpha * (3 - 2 * alpha);
     try {
       render(state);
     } catch (error) {
@@ -86,13 +90,14 @@ function start(orbits) {
     draw();
   }
 
-  function select(index, redraw = true) {
+  function select(index, { redraw = true, fadeIn = false } = {}) {
     current = (index + orbits.length) % orbits.length;
     const orbit = orbits[current];
     elapsed = 0;
     viewTime = 0;
+    fade = fadeIn ? 0 : fadeDuration;
     // Keep the native time parameter within each curve. Compress long periods for the demo.
-    duration = Math.max(18, Math.min(66, orbit.period));
+    duration = 1000 * Math.max(18, Math.min(66, orbit.period));
     find('h1').textContent = orbit.title;
     find('#count').textContent = number(current + 1) + ' / ' + number(orbits.length);
     buttons.forEach((button, i) => {
@@ -110,18 +115,26 @@ function start(orbits) {
     if (redraw) layout();
   }
 
-  function fromHash(redraw = true) {
-    select(Math.max(0, orbits.findIndex(orbit => orbit.id === location.hash.slice(1))), redraw);
+  function fromHash(options) {
+    select(Math.max(0, orbits.findIndex(orbit => orbit.id === location.hash.slice(1))), options);
   }
   function tick(now) {
-    if (last !== undefined) {
-      const delta = Math.min(100, now - last) / 1000;
-      elapsed += delta * Number(speed.value);
-      viewTime += delta; // Native camera zoom is independent of playback speed.
-    }
+    const delta = last === undefined ? 0 : Math.min(100, now - last);
     last = now;
-    if (elapsed >= duration) select(current + 1);
-    else draw();
+    // Scene.advance freezes both clocks during the two halves of an automatic fade.
+    if (elapsed >= duration) {
+      fade = Math.max(0, fade - delta);
+    } else if (fade < fadeDuration) {
+      fade = Math.min(fadeDuration, fade + delta);
+    } else {
+      elapsed = Math.min(duration, elapsed + delta * Number(speed.value));
+      viewTime += delta / 1000;
+    }
+    if (elapsed >= duration && (fade === 0 || reduced.matches)) {
+      select(current + 1, { fadeIn: !reduced.matches });
+    } else {
+      draw();
+    }
     frame = requestAnimationFrame(tick);
   }
   // Let the fullscreen view become a screensaver. Pointer, touch and keyboard
@@ -144,6 +157,11 @@ function start(orbits) {
   function sync() {
     reveal();
     cancelAnimationFrame(frame);
+    // Pausing at the dark midpoint should still show the selected orbit.
+    if (!playing && fade < fadeDuration) {
+      fade = fadeDuration;
+      draw();
+    }
     play.classList.toggle('paused', !playing);
     play.setAttribute('aria-label', playing ? 'Pause' : 'Play');
     play.title = play.getAttribute('aria-label') + ' (Space)';
@@ -206,7 +224,7 @@ function start(orbits) {
   find('#about').addEventListener('click', sync);
   controls.hidden = rail.hidden = false;
   message.remove();
-  fromHash(false);
+  fromHash({ redraw: false });
   resize();
   new ResizeObserver(resize).observe(stage);
   sync();
