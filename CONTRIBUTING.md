@@ -1,12 +1,10 @@
 # Contributing to ThreeBody
 
-[English](CONTRIBUTING.md) · [Русский](CONTRIBUTING_RU.md) · [Српски](CONTRIBUTING_SR.md)
-
 Open a pull request (PR) from a branch into `main`. Describe the change, how you tested it and any checks you skipped. See the [development guide](docs/DEVELOPMENT.md) and [hardware checks](docs/ACCEPTANCE.md).
 
-## Documentation in three languages
+## Documentation
 
-Update the English, Russian and Serbian (Cyrillic) versions of every affected README and guide in the same PR. For new documents, use `Guide.md`, `Guide_RU.md` and `Guide_SR.md` in the same directory. Link the three versions below the title and keep links to other guides in the reader’s language. If you need translation help, mention the language and file in the PR.
+Write technical guides and reports in English. For the README, changelog, release notes, galleries and installer pages, you can contribute in English, Russian or Serbian (Cyrillic). One language is enough for a PR. Mention any translations that need updating so maintainers can finish them before release.
 
 ## Privacy
 

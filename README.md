@@ -21,28 +21,9 @@ ThreeBody is a native **macOS screen saver**. Three stars chase each other along
 
 **Apple Silicon · macOS 14 or later**
 
-1. [Download the latest installer](https://rislanov.github.io/3-body-osx-screensaver/download.html). Stop the screen saver first if you’re upgrading.
-2. Open the `.pkg` and approve the installation. It installs ThreeBodyPreview in Applications and ThreeBody in `/Library/Screen Savers`.
-
-**Using 0.4.1?** Check the version in the downloaded filename. In 0.4.1, open ThreeBodyPreview from Applications, click **Open Screen Saver Settings**, select ThreeBody and use **Options** in macOS. **Settings** in the app only changes the preview. If Options won’t open, close the screen saver panel, quit System Settings (⌘Q) and reopen it.
-
-### Set up ThreeBody 0.5.1
-
-The installer leaves your current screen saver selected. If you already use ThreeBody, skip step 2 below.
-
-1. Open **ThreeBodyPreview** from the last page of Installer or from Applications.
-2. Click **Choose Screen Saver in macOS**. Select **Custom** if shown. Scroll down to **Other → Show All**, scroll down again and select **ThreeBody**. Choose how long your Mac should wait before starting the screen saver and click **Done**.
+1. [Download the latest installer](https://rislanov.github.io/3-body-osx-screensaver/download.html). Stop the screen saver first if you’re upgrading. Open the `.pkg` and approve installation. Open **ThreeBodyPreview** from the last page of Installer or from Applications.
+2. If ThreeBody isn’t already selected, click **Choose Screen Saver in macOS**. Choose **Custom** if shown, scroll to **Other → Show All**, then scroll down to **ThreeBody**. Select it, set the idle time and click **Done**.
 3. Back in ThreeBodyPreview, click **Customize Animation** (⌘,), choose a scene and click **Apply to Screen Saver**.
-
-**Optional check.** Click **Check in macOS**, make sure ThreeBody is selected and click the picture at the top to play it full screen, even if the picture is black.
-
-**Still seeing the old scene?** Exit full screen and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it. If the problem persists after an upgrade, save your work, log out of macOS and log back in.
-
-**[ZIP](https://github.com/rislanov/3-body-osx-screensaver/releases/latest)** — Open **ThreeBodyPreview.app** in the extracted folder to try the animation. To use it as a screen saver, open **ThreeBody.saver** to install it, then select ThreeBody in macOS.
-
-Starting with 0.4.1, official releases use Developer ID signing and Apple notarization. The installer carries a ticket for the package. In the ZIP, the preview app and screen saver each carry their own ticket.
-
-[Upgrading from a per-user installation](docs/RELEASING.md#moving-from-a-per-user-installation) · [Verify or remove a download](docs/RELEASING.md#artifacts-and-installation)
 
 ## One orbit, two views
 
@@ -78,6 +59,18 @@ You can also use **Options** in System Settings. Those edits take precedence unt
 | N / R | Next scene / restart |
 | F / H | Toggle fullscreen / hide controls |
 | D | Toggle diagnostics |
+
+## Troubleshooting
+
+**Black thumbnail?** Click **Check in macOS**, make sure ThreeBody is selected and click the picture at the top to play it full screen.
+
+**Still seeing the old scene?** Exit full screen and click the picture again. If needed, close the panel, quit System Settings (⌘Q) and reopen it. If the problem persists after an upgrade, save your work, log out of macOS and log back in.
+
+## ZIP, upgrades and removal
+
+**[ZIP](https://github.com/rislanov/3-body-osx-screensaver/releases/latest)** — Open **ThreeBodyPreview.app** in the extracted folder to try the animation. To use it as a screen saver, open **ThreeBody.saver** to install it, then select ThreeBody in macOS.
+
+[Upgrading from a per-user installation](docs/RELEASING.md#moving-from-a-per-user-installation) · [Verify or remove a download](docs/RELEASING.md#artifacts-and-installation)
 
 ## Engineering
 

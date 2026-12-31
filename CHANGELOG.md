@@ -6,13 +6,10 @@ Public versions follow MAJOR.MINOR.PATCH, starting at 0.1.0. Previous 1.0.x labe
 
 ## [0.5.1] - 2026-12-31
 
-- The installer now offers to open **ThreeBodyPreview**. Use **Choose Screen Saver in macOS** to select ThreeBody and **Customize Animation** to change its appearance.
-- Apply is the default action. Closing with pending edits offers a choice. **Check in macOS** opens the system preview after saving.
-
-## [0.5.0] - Internal build
-
-- You can now configure the screen saver in **ThreeBodyPreview**, even when the macOS **Options** button won’t open. The installer ends with instructions in English, Russian or Serbian.
-- **Settings → Apply to Screen Saver**. Your changes take effect the next time the screen saver starts. You can quit Preview. Later edits in **Options** remain in effect until you apply again.
+- The installer now offers instructions in English, Russian and Serbian and a link to open **ThreeBodyPreview**.
+- Use **Choose Screen Saver in macOS** to select ThreeBody and **Customize Animation** to edit a scene even if **Options** won’t open.
+- **Apply to Screen Saver** is the default action. Changes take effect the next time the saver starts, even if you quit the app. Later edits in **Options** take precedence until you apply again.
+- When you close the editor with unsaved changes, you can apply them or keep them in Preview. After saving, **Check in macOS** opens the system screen saver settings.
 
 ## [0.4.1] - 2026-12-31
 

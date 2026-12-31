@@ -1,7 +1,5 @@
 # Why the screensaver went black
 
-[English](ENGINEERING.md) · [Русский](ENGINEERING_RU.md) · [Српски](ENGINEERING_SR.md)
-
 The captured frames showed all three stars. On the same Mac, at the same time, the fullscreen screensaver was black.
 
 ThreeBody runs in two places. The preview app owns its window. The installed saver runs inside a macOS host that can keep a view alive after the user returns to the desktop. A snapshot from the renderer tells us what Metal drew. It takes a second launch in that host to find out what survived the first one.
