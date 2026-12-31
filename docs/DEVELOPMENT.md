@@ -75,3 +75,20 @@ Camera center follows the center of mass slowly. Scale correction has an 8% outw
 ## Screen saver gallery thumbnail
 
 `Resources/thumbnail.png` (480×312) and `thumbnail@2x.png` (960×624) provide the System Settings gallery artwork. The saver bundle declares `ScreenSaverThumbnail`; this is separate from the app icon and live preview. Regenerate the illustrative three-body figure eight with `swift script/make_thumbnail.swift Resources`. Package verification checks the metadata and both PNG dimensions.
+
+## Browser demo
+
+Run the static player locally with Python 3 from the repository root.
+
+```sh
+python3 script/build_web.py
+python3 -m http.server 8000 --bind 127.0.0.1 --directory build/site
+```
+
+Open [localhost:8000](http://localhost:8000/). Use the arrow keys or swipe to change paths, Space to pause and F for fullscreen where supported. The URL fragment selects the orbit, for example [Blue Morpho](https://rislanov.github.io/3-body-osx-screensaver/#blue-morpho). Reduced motion starts paused.
+
+The exporter reads the eight IDs in `FEATURED`, verifies their SHA-256 digests and copies the original 12,288 little-endian float pairs per orbit. The web player uses the same periodic Catmull–Rom interpolation and one-third-period offsets as the saver. It draws the whole path in a flat view using WebGL2, with Canvas 2D as a fallback. At 1× the demo uses one second per catalogue time unit, limiting periods to 18–66 seconds.
+
+Run `node --test Tests/Web/orbits.mjs` with Node.js 22 or newer after exporting to check that the browser loader reproduces the source samples and preserves the center of mass.
+
+The Orbit demo workflow publishes only `build/site` to GitHub Pages on relevant changes to `main`. To check a deployment, load the direct link in a fresh tab, switch orbits, pause and resume, and try the mobile layout. The native release workflow remains separate.

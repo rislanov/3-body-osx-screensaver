@@ -1,10 +1,12 @@
 # ThreeBody
 
+**[Play the interactive demo →](https://rislanov.github.io/3-body-osx-screensaver/)** · Eight orbits in your browser, no installation required.
+
 Three stars follow a single path. Together they draw the wings of a dragonfly, the petals of a chrysanthemum and 148 other shapes.
 
 ThreeBody is a native macOS screensaver built with Swift and Metal. It starts with **150 precomputed three-body choreographies**. Switch to Auto, Chaotic or Figure Eight for live Newtonian simulation. Everything runs offline, with no account, audio or background service.
 
-[![Three stars trace the butterfly-shaped wings of Dragonfly in Cinematic mode](docs/media/dragonfly.gif)](docs/gallery.md)
+[![Three stars trace the butterfly-shaped wings of Dragonfly in Cinematic mode](docs/media/dragonfly.gif)](https://rislanov.github.io/3-body-osx-screensaver/#dragonfly)
 
 *Dragonfly · Cinematic · accelerated playback*
 
